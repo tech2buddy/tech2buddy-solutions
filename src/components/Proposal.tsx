@@ -1,11 +1,10 @@
 "use client";
 
-import PageTag from "./PageTag";
+import { PageIntro } from "./PageTag";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import Mark from "./Mark";
 import Button from "./Button";
-import { RevealLines } from "./Reveal";
 import { site, waLink } from "@/lib/site";
 import { offerFor } from "@/lib/pricing";
 
@@ -137,17 +136,16 @@ export default function Proposal() {
   };
 
   return (
-    <section id="proposal" className="mx-auto max-w-[1280px] px-5 pb-28 pt-32 md:px-8 md:pb-36 md:pt-40">
-      <div className="grid gap-12 lg:grid-cols-12">
+    <section id="proposal" className="mx-auto max-w-[1280px] px-5 pb-28 pt-24 md:px-8 md:pb-36 md:pt-28">
+      <PageIntro
+        page="contact"
+        title="Tell us what"
+        muted="you're building."
+        sub="Share a few details and we'll reply within 24 hours with next steps and, where possible, a ballpark quote."
+      />
+      <div className="mt-8 grid gap-8 lg:grid-cols-12 lg:gap-12">
         <div className="lg:col-span-5">
-          <PageTag page="contact" />
-          <h1 className="h-section mt-5">
-            <RevealLines lines={["Tell us what", <span key="2" className="text-muted">you&apos;re building.</span>]} />
-          </h1>
-          <p className="mt-6 max-w-md text-lg leading-relaxed text-muted">
-            Share a few details and we&apos;ll reply within 24 hours with next steps and, where possible, a ballpark quote.
-          </p>
-          <div className="mt-8 max-w-[400px] lg:sticky lg:top-28">
+          <div className="max-w-[400px] lg:sticky lg:top-28">
             <Brief type={type} budget={budget} timeline={timeline} />
           </div>
         </div>
@@ -180,20 +178,23 @@ export default function Proposal() {
             <Chips options={timelines} value={timeline} onChange={setTimeline} />
           </div>
           <textarea name="message" required rows={4} placeholder="Tell us about the project, the problem it solves and who it's for." className={`${input} resize-none`} />
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            <Button type="submit" size="lg" arrow>
+          {/* side by side on every screen; on phones they share the width equally */}
+          <div className="grid grid-cols-2 gap-2 sm:flex sm:gap-3">
+            <Button type="submit" size="lg" arrow className="w-full max-sm:px-3 max-sm:text-[15px] sm:w-auto">
               Send request
             </Button>
             <Button
               variant="ghost"
               size="lg"
+              className="w-full max-sm:px-3 max-sm:text-[15px] sm:w-auto"
               onClick={(e) => {
                 const form = e.currentTarget.form!;
                 if (!form.reportValidity()) return;
                 window.open(waLink(compose(form)), "_blank", "noopener");
               }}
             >
-              Send via WhatsApp
+              <span className="sm:hidden">WhatsApp</span>
+              <span className="max-sm:hidden">Send via WhatsApp</span>
             </Button>
           </div>
           {sent && <p className="text-[14px] text-muted">Your email app should open with the request ready to send. Prefer WhatsApp? Use the button above.</p>}

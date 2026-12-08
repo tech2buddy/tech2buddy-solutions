@@ -7,6 +7,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { Lockup } from "./EyeWordmark";
 import Button from "./Button";
 import { openGuide } from "./Guide";
+import { ThemeToggle } from "./Theme";
 
 export const links = [
   { href: "/work", label: "Work" },
@@ -106,6 +107,7 @@ export default function Nav() {
             <button type="button" onClick={openGuide} className={`hidden rounded-full px-4 py-2 text-[14px] transition-colors xl:inline-flex ${light ? "text-white/75 hover:bg-white/15 hover:text-white" : "text-ink/65 hover:bg-black/[0.05] hover:text-ink"}`}>
               Not sure? Help me choose
             </button>
+            <ThemeToggle className={light ? "bg-white/15 text-white backdrop-blur" : "bg-black/[0.04] text-ink"} />
             <span className="hidden sm:inline-flex">
               <Button href="/contact" size="sm" arrow>
                 Start a project
@@ -113,13 +115,13 @@ export default function Nav() {
             </span>
             <button
               onClick={() => setOpen((o) => !o)}
-              className={`grid h-11 w-11 place-items-center rounded-full transition active:scale-90 lg:hidden ${light ? "bg-white/15 backdrop-blur" : "bg-black/[0.04]"}`}
+              className={`grid h-11 w-11 place-items-center rounded-full transition active:scale-90 lg:hidden ${light ? "bg-white/15 backdrop-blur" : "bg-black/[0.04] text-ink"}`}
               aria-label="Menu"
               aria-expanded={open}
             >
               <span className="relative block h-3 w-4">
-                <span className={`absolute left-0 h-[1.5px] w-4 ${light ? "bg-white" : "bg-ink"} transition-all duration-300 ${open ? "top-1.5 rotate-45" : "top-0"}`} />
-                <span className={`absolute left-0 h-[1.5px] w-4 ${light ? "bg-white" : "bg-ink"} transition-all duration-300 ${open ? "top-1.5 -rotate-45" : "top-3"}`} />
+                <span className={`absolute left-0 h-[1.5px] w-4 ${light ? "bg-white" : "bg-current"} transition-all duration-300 ${open ? "top-1.5 rotate-45" : "top-0"}`} />
+                <span className={`absolute left-0 h-[1.5px] w-4 ${light ? "bg-white" : "bg-current"} transition-all duration-300 ${open ? "top-1.5 -rotate-45" : "top-3"}`} />
               </span>
             </button>
           </div>

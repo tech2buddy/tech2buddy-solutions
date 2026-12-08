@@ -35,7 +35,7 @@ const empty: Form = { firstName: "", lastName: "", email: "", phone: "", street:
 
 function Thumb({ p, small = false }: { p: Product; small?: boolean }) {
   return (
-    <span className={`relative grid shrink-0 place-items-center overflow-hidden rounded-2xl bg-white ${small ? "h-10 w-10" : "h-14 w-14"}`}>
+    <span className={`relative grid shrink-0 place-items-center overflow-hidden rounded-2xl bg-[#fff] ${small ? "h-10 w-10" : "h-14 w-14"}`}>
       {p.image ? <Image src={p.image} alt="" fill sizes="56px" className="object-contain p-1.5" /> : <PowerBank className="!h-[70%] !w-[40%]" />}
     </span>
   );
@@ -71,8 +71,8 @@ const methods: { name: string; src: string; w: number; h: number; tall?: boolean
 /** Every way to pay, sliding past at the top of checkout. */
 function PayLogos() {
   return (
-    <div className="mt-4 flex items-center gap-4 border-y border-line py-3">
-      <span className="shrink-0 text-[12px] font-semibold uppercase tracking-[0.12em] text-muted">We accept</span>
+    <div className="mt-4 flex items-center gap-4 border-y border-line py-3 dark:rounded-2xl dark:border-0 dark:bg-[#f4f4f6] dark:px-4">
+      <span className="shrink-0 text-[12px] font-semibold uppercase tracking-[0.12em] text-muted dark:text-[#6e6e73]">We accept</span>
       <div className="marquee-mask min-w-0 flex-1 overflow-hidden" aria-label={`Ways to pay: ${methods.map((m) => m.name).join("; ")}`} role="img">
         <div className="marquee-row animate-marquee flex w-max items-center" style={{ animationDuration: "26s" }}>
           {[0, 1].map((copy) => (
@@ -228,7 +228,7 @@ export default function Checkout() {
     <div className="space-y-3">
       <ul className="space-y-2">
         {order.lines.map(({ p, n }) => (
-          <li key={p.code} className="flex items-center gap-3 rounded-[20px] bg-white/70 p-2 pr-3">
+          <li key={p.code} className="flex items-center gap-3 rounded-[20px] bg-white/70 p-2 pr-3 dark:bg-white/[0.06]">
             <Thumb p={p} />
             <span className="min-w-0 flex-1">
               <span className="block truncate text-[14px] font-semibold">{p.name}</span>
@@ -296,7 +296,7 @@ export default function Checkout() {
       ) : (
         <div className="mt-5 grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:mt-6 lg:grid-cols-[1fr_400px] lg:gap-x-6">
           {/* the Buddy Pass, filling in as you type */}
-          <div className="relative overflow-hidden rounded-[28px] bg-[radial-gradient(120%_120%_at_50%_0%,#eef2ff,#f5f5f7_60%)] px-4 pb-4 pt-6 sm:px-8 sm:pt-8 lg:col-start-1">
+          <div className="relative overflow-hidden rounded-[28px] bg-[radial-gradient(120%_120%_at_50%_0%,#eef2ff,#f5f5f7_60%)] dark:bg-[radial-gradient(120%_120%_at_50%_0%,#1a2140,#1c1c1e_60%)] px-4 pb-4 pt-6 sm:px-8 sm:pt-8 lg:col-start-1">
             <BuddyPass
               name={[f.firstName, f.lastName].filter((x) => x.trim()).join(" ")}
               email={f.email}
@@ -386,7 +386,7 @@ export default function Checkout() {
                     role="radio"
                     aria-checked={method === o.id}
                     onClick={() => choose(o.id)}
-                    className={`relative rounded-2xl p-4 text-left transition-all ${method === o.id ? "bg-white ring-2 ring-blue" : "bg-white/60 ring-1 ring-black/[0.07] hover:bg-white"}`}
+                    className={`relative rounded-2xl p-4 text-left transition-all ${method === o.id ? "bg-white ring-2 ring-blue" : "bg-white/60 ring-1 ring-black/[0.07] hover:bg-white dark:bg-white/[0.04] dark:ring-white/10"}`}
                   >
                     <span className={`absolute right-3 top-3 grid h-5 w-5 place-items-center rounded-full ${method === o.id ? "bg-blue" : "ring-1 ring-black/15"}`}>
                       {method === o.id && <span className="h-2 w-2 rounded-full bg-white" />}
@@ -424,7 +424,7 @@ export default function Checkout() {
                     </div>
                   </motion.div>
                 ) : (
-                  <motion.p key="collect" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="mt-4 rounded-2xl bg-white/70 px-4 py-3 text-[14px] text-ink/75">
+                  <motion.p key="collect" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="mt-4 rounded-2xl bg-white/70 px-4 py-3 text-[14px] text-ink/75 dark:bg-white/[0.06]">
                     {delivery.collectNote}
                   </motion.p>
                 )}
@@ -449,7 +449,7 @@ export default function Checkout() {
 
           {/* phones: the pay button stays in reach (portalled: page transitions would pin it to the page) */}
           {createPortal(
-            <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/90 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur lg:hidden">
+            <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/90 px-4 dark:bg-[#0b0b0d]/90 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur lg:hidden">
               <PayButton paying={paying} total={order.total} />
             </div>,
             document.body,

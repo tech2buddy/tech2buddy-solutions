@@ -30,10 +30,10 @@ export function Paths() {
       <Swipe className="mt-10 md:mt-12" bp="md" grid="md:grid-cols-3 md:gap-4" item="w-[84%] max-w-[360px]" label="Ways to work with us">
         {paths.map((p, i) => (
           <FadeUp key={p.href} delay={i * 0.08} className="h-full">
-            <Link href={p.href} className="group relative flex h-full flex-col overflow-hidden rounded-[28px] p-6 md:rounded-[32px] md:p-7 transition-shadow duration-500 hover:shadow-[0_30px_60px_-30px_rgba(0,0,0,.3)]" style={{ background: p.tint }}>
+            <Link href={p.href} className="group relative flex h-full flex-col overflow-hidden rounded-[28px] p-6 md:rounded-[32px] md:p-7 transition-shadow duration-500 hover:shadow-[0_30px_60px_-30px_rgba(0,0,0,.3)] tint" style={{ background: p.tint }}>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="eyebrow">{p.eyebrow}</p>
-                <span className="rounded-full bg-white/70 px-2.5 py-1 text-[12px] font-medium text-ink/70">{p.who}</span>
+                <span className="rounded-full bg-white/70 px-2.5 py-1 text-[12px] font-medium text-ink/70 dark:bg-white/10">{p.who}</span>
               </div>
               <h3 className="mt-2 text-[28px] font-semibold tracking-[-0.035em] md:text-3xl">{p.title}</h3>
               <p className="mt-2 max-w-[28ch] text-[15px] leading-relaxed text-muted">{p.body}</p>
@@ -140,7 +140,7 @@ export function FeaturedWork() {
       </div>
       <div className="mx-auto mt-6 flex max-w-[1280px] gap-1.5 px-5 md:px-8">
         {projects.map((p, i) => (
-          <motion.span key={p.slug} animate={{ width: i === at ? 28 : 8, opacity: i === at ? 1 : 0.25 }} className="h-2 rounded-full bg-ink" />
+          <motion.span key={p.slug} animate={{ width: i === at ? 28 : 8, opacity: i === at ? 1 : 0.25 }} className="h-2 rounded-full bg-current text-ink" />
         ))}
       </div>
     </section>
@@ -197,43 +197,31 @@ export function Promises() {
 }
 
 export function HomeCTA() {
-  const eyes = useRef<{ look: (x: number, y: number) => void; blink: () => void } | null>(null);
   return (
-    <section className="mx-auto max-w-[1280px] px-5 py-20 md:px-8 md:py-36">
-      <div className="panel relative grid items-center gap-8 overflow-hidden p-7 md:grid-cols-12 md:gap-10 md:p-14">
-        <div className="relative md:col-span-7">
-          <div className="mb-5 md:hidden">
-            <Mark size={52} />
-          </div>
-          <h2 className="h-section">
-            <RevealLines lines={["Got an idea?", <span key="2" className="text-muted">We&apos;re all eyes.</span>]} />
-          </h2>
-          <p className="mt-5 max-w-md text-lg leading-relaxed text-muted">
-            Tell us what you&apos;re building. Within 24 hours you get a reply from the person who&apos;ll build it, with next steps and a ballpark.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Button href="/contact" size="lg" pulse arrow>
-              Start a project
-            </Button>
-            <Button href={waLink("Hi Tech2Buddy! I have a project idea.")} variant="light" size="lg">
-              WhatsApp us
-            </Button>
-          </div>
+    <section className="mx-auto max-w-[1280px] px-5 py-16 md:px-8 md:py-24">
+      <div className="relative isolate overflow-hidden rounded-[28px] bg-blue px-7 py-10 text-white sm:px-10 md:rounded-[36px] md:px-14 md:py-14">
+        {/* the owl, big and faint behind the words, still watching your cursor */}
+        <div aria-hidden className="pointer-events-none absolute -right-[18%] top-1/2 -z-10 w-[85%] max-w-[460px] -translate-y-1/2 opacity-[0.16] sm:-right-[6%] sm:w-[55%] md:right-[2%] md:w-[38%]">
+          <Mark size="100%" tone="onBlue" />
         </div>
-        <div className="relative mx-auto hidden aspect-square w-full max-w-[340px] place-items-center md:col-span-5 md:grid">
-          {/* soft halo rings behind the mark */}
-          {[1, 0.78, 0.56].map((s, i) => (
-            <motion.span
-              key={s}
-              className="absolute rounded-full border border-blue/15"
-              style={{ width: `${s * 100}%`, height: `${s * 100}%` }}
-              animate={{ scale: [1, 1.04, 1], opacity: [0.6, 1, 0.6] }}
-              transition={{ duration: 4, repeat: Infinity, delay: i * 0.5, ease: "easeInOut" }}
-            />
-          ))}
-          <button type="button" aria-label="Blink" onClick={() => eyes.current?.blink()} className="relative w-[52%] transition-transform duration-500 ease-[cubic-bezier(.34,1.56,.64,1)] hover:scale-105 active:scale-95">
-            <Mark size="100%" lookRef={eyes} />
-          </button>
+        <h2 className="text-[clamp(2.2rem,5vw,3.8rem)] font-semibold leading-[0.95] tracking-[-0.045em]">
+          <RevealLines lines={["Got an idea?", <span key="2" className="text-white/60">We&apos;re all eyes.</span>]} />
+        </h2>
+        <p className="mt-4 max-w-md text-[16px] leading-relaxed text-white/80 md:text-[17px]">
+          Tell us what you&apos;re building. Within 24 hours you get a reply from the person who&apos;ll build it, with next steps and a ballpark.
+        </p>
+        <div className="mt-7 flex flex-wrap gap-3">
+          <Button href="/contact" variant="light" size="lg" arrow>
+            Start a project
+          </Button>
+          <a
+            href={waLink("Hi Tech2Buddy! I have a project idea.")}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex h-14 items-center rounded-full px-6 text-[16px] font-medium text-white ring-1 ring-white/40 transition-colors hover:bg-white/10"
+          >
+            WhatsApp us
+          </a>
         </div>
       </div>
     </section>

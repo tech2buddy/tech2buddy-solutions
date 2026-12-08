@@ -81,7 +81,7 @@ export default function Hero() {
             style={reduce ? undefined : { scale: sunScale }}
             className="pointer-events-none absolute bottom-[-6%] left-1/2 aspect-square w-[118%] max-w-[560px] -translate-x-1/2 rounded-full lg:hidden"
           >
-            <div className="absolute inset-0 rounded-full bg-[radial-gradient(circle_at_50%_42%,#c9d6ff_0%,#e3eaff_30%,#f2f5ff_50%,rgba(242,245,255,0)_70%)]" />
+            <div className="absolute inset-0 rounded-full bg-[radial-gradient(circle_at_50%_42%,#c9d6ff_0%,#e3eaff_30%,#f2f5ff_50%,rgba(242,245,255,0)_70%)] dark:bg-[radial-gradient(circle_at_50%_42%,rgba(47,91,255,.42)_0%,rgba(47,91,255,.16)_35%,rgba(47,91,255,0)_68%)]" />
             <div className="absolute inset-[18%] rounded-full bg-[radial-gradient(closest-side,rgba(47,91,255,.2),rgba(47,91,255,.08)_55%,transparent)]" />
             <div className="absolute inset-[12%] rounded-full border border-blue/15" />
             {/* a slow orbit with two satellites */}
@@ -102,13 +102,13 @@ export default function Hero() {
             className="relative mx-auto aspect-[4/4.6] max-w-[360px] sm:max-w-[460px] lg:max-w-[560px]"
           >
             {/* Soft halo */}
-            <div className="absolute inset-[8%] hidden rounded-full bg-gradient-to-b from-[#eef2ff] to-white lg:block" />
+            <div className="absolute inset-[8%] hidden rounded-full bg-gradient-to-b from-[#eef2ff] to-white lg:block dark:from-[#1a2140] dark:to-[#0b0b0d]" />
             <div className="absolute left-1/2 top-[30%] h-[62%] w-[62%] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(47,91,255,.1),rgba(47,91,255,.04)_55%,transparent)]" />
             {/* phones: he rises out of the sunrise, so his legs fade into it like a horizon */}
             <div className="animate-float relative h-full w-full [mask-image:linear-gradient(to_bottom,#000_70%,transparent_88%)] lg:[mask-image:none]">
               <Owl
                 pose="wave"
-                cutout={!wide}
+                cutout
                 priority
                 className="h-full w-full"
                 sizes="(max-width: 1024px) 90vw, 560px"

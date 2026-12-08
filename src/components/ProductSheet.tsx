@@ -60,7 +60,7 @@ function Slide({ p, v, thumb = false }: { p: Product; v: View; thumb?: boolean }
     // the product beside its headline numbers, like a box-art infographic
     const facts = p.specs.slice(0, 3);
     return (
-      <div className="relative grid h-full w-full grid-cols-[1fr_1.1fr] items-center gap-2 overflow-hidden bg-[linear-gradient(160deg,#f4f6ff,#e7ecff)] px-3 sm:px-6">
+      <div className="light-zone relative grid h-full w-full grid-cols-[1fr_1.1fr] items-center gap-2 overflow-hidden bg-[linear-gradient(160deg,#f4f6ff,#e7ecff)] px-3 sm:px-6">
         <div className="relative h-[70%]">
           {p.image ? (
             <Image src={p.image} alt={thumb ? "" : `${p.name}, key specs`} fill sizes={thumb ? "64px" : "300px"} className="object-contain" />
@@ -85,7 +85,7 @@ function Slide({ p, v, thumb = false }: { p: Product; v: View; thumb?: boolean }
     );
   }
   return (
-    <div className={`relative grid h-full w-full place-items-center overflow-hidden ${bg}`}>
+    <div className={`light-zone relative grid h-full w-full place-items-center overflow-hidden ${bg}`}>
       <span aria-hidden className="absolute inset-x-[18%] bottom-[12%] h-[10%] rounded-[50%] bg-black/[0.06] blur-xl" />
       {p.image ? (
         <Image
@@ -283,7 +283,7 @@ export default function ProductSheet({
               type="button"
               onClick={onClose}
               aria-label="Close"
-              className="absolute right-3 top-3 z-10 grid h-10 w-10 place-items-center rounded-full bg-white/90 text-xl shadow-[0_0_0_1px_rgba(0,0,0,.06)] backdrop-blur transition-colors hover:bg-ink hover:text-white lg:right-4 lg:top-4"
+              className="absolute right-3 top-3 z-10 grid h-10 w-10 place-items-center rounded-full bg-white/90 text-xl shadow-[0_0_0_1px_rgba(0,0,0,.06)] backdrop-blur dark:bg-[#2c2c2e]/90 transition-colors hover:bg-ink hover:text-white lg:right-4 lg:top-4"
             >
               ×
             </button>

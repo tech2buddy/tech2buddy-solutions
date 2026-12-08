@@ -49,13 +49,15 @@ export default function BuddyHelper() {
             exit={{ opacity: 0, y: 12, scale: 0.96 }}
             transition={{ type: "spring", stiffness: 380, damping: 30 }}
             style={{ transformOrigin: "bottom right" }}
-            className="card w-[min(340px,calc(100vw-2rem))] overflow-hidden"
+            className="liquid-glass w-[min(340px,calc(100vw-2rem))] overflow-hidden rounded-[28px]"
             role="dialog"
             aria-label="Buddy quick help"
           >
-            <div className="flex items-center gap-3 bg-surface px-5 pt-4">
-              <Owl pose="portrait" className="aspect-square w-24 shrink-0" sizes="96px" tilt={false} />
-              <div className="pb-3">
+            <div className="flex items-center gap-4 border-b border-white/50 p-4 dark:border-white/10">
+              <span className="block shrink-0 overflow-hidden rounded-2xl bg-[#fff] shadow-[0_6px_16px_-8px_rgba(20,24,60,.35)] ring-1 ring-white">
+                <Owl pose="portrait" className="aspect-square w-[72px]" sizes="72px" tilt={false} />
+              </span>
+              <div>
                 <p className="text-lg font-semibold tracking-tight">Howzit! I&apos;m Buddy.</p>
                 <p className="text-[14px] text-muted">How can I help today?</p>
               </div>
@@ -68,7 +70,7 @@ export default function BuddyHelper() {
                     setOpen(false);
                     openGuide();
                   }}
-                  className="group flex w-full items-center justify-between rounded-2xl bg-[#eef2ff] px-4 py-3 text-left transition-colors hover:bg-[#e2e9ff]"
+                  className="group flex w-full items-center justify-between rounded-2xl bg-white/60 px-4 py-3 text-left shadow-[inset_0_1px_0_rgba(255,255,255,.9),0_1px_2px_rgba(20,24,60,.06)] transition-colors hover:bg-white/80 dark:bg-white/10 dark:shadow-[inset_0_1px_0_rgba(255,255,255,.12)] dark:hover:bg-white/15"
                 >
                   <span>
                     <span className="block font-medium">Help me find what I need</span>
@@ -87,7 +89,7 @@ export default function BuddyHelper() {
                     <span className="text-ink/30 transition-transform duration-300 group-hover:translate-x-1 group-hover:text-blue">→</span>
                   </>
                 );
-                const cls = "group flex items-center justify-between rounded-2xl px-4 py-3 transition-colors hover:bg-surface";
+                const cls = "group flex items-center justify-between rounded-2xl px-4 py-3 transition-colors hover:bg-white/50 dark:hover:bg-white/10";
                 return (
                   <motion.li key={a.label} initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.08 + i * 0.06 }}>
                     {a.external ? (

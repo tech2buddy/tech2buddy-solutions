@@ -28,7 +28,7 @@ export default function Crossroads({ current }: { current: Place }) {
       <Swipe className="mt-6" bp="sm" grid={`sm:grid-cols-2 sm:gap-3 ${others.length > 2 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`} item="w-[78%] max-w-[300px]" label="Other parts of Tech2Buddy">
         {others.map((d, i) => (
           <FadeUp key={d.id} delay={i * 0.05} className="h-full">
-            <Link href={d.href} className="group flex h-full items-start justify-between gap-4 rounded-[24px] p-6 transition-transform duration-500 ease-[cubic-bezier(.34,1.56,.64,1)] hover:-translate-y-1" style={{ background: d.tint }}>
+            <Link href={d.href} className="group flex h-full items-start justify-between gap-4 rounded-[24px] p-6 transition-transform duration-500 ease-[cubic-bezier(.34,1.56,.64,1)] hover:-translate-y-1 tint" style={{ background: d.tint }}>
               <span>
                 <span className="eyebrow block">{d.eyebrow}</span>
                 <span className="mt-1.5 block text-xl font-semibold tracking-tight">{d.title}</span>

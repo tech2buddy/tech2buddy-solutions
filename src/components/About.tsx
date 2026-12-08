@@ -1,6 +1,6 @@
 "use client";
 
-import PageTag from "./PageTag";
+import { PageIntro } from "./PageTag";
 import { motion } from "motion/react";
 import Mark from "./Mark";
 import Button from "./Button";
@@ -24,23 +24,16 @@ const model = [
 export default function About() {
   const f = site.founder;
   return (
-    <section className="mx-auto max-w-[1280px] px-5 pb-28 pt-32 md:px-8 md:pb-36 md:pt-40">
-      <div className="grid items-end gap-10 lg:grid-cols-12">
-        <div className="lg:col-span-8">
-          <PageTag page="about" />
-          <h1 className="h-section mt-5">
-            <RevealLines onLoad lines={["Started in a varsity res.", <span key="2" className="text-muted">Built to last.</span>]} />
-          </h1>
-        </div>
-        <FadeUp onLoad delay={0.3} className="lg:col-span-4">
-          <p className="text-lg leading-relaxed text-muted">
-            One brand, two businesses that feed each other: a tech store that has traded since {site.founded}, and a software studio that builds what South African businesses run on.
-          </p>
-        </FadeUp>
-      </div>
+    <section className="mx-auto max-w-[1280px] px-5 pb-28 pt-24 md:px-8 md:pb-36 md:pt-28">
+      <PageIntro
+        page="about"
+        title="Started in a varsity res."
+        muted="Built to last."
+        sub={`One brand, two businesses that feed each other: a tech store that has traded since ${site.founded}, and a software studio that builds what South African businesses run on.`}
+      />
 
       {/* Story and plan */}
-      <Swipe className="mt-14 md:mt-20" bp="md" grid="md:grid-cols-2 md:gap-4 lg:grid-cols-4" item="w-[78%] max-w-[300px]" label="Our story">
+      <Swipe className="mt-6 md:mt-8" bp="md" grid="md:grid-cols-2 md:gap-4 lg:grid-cols-4" item="w-[78%] max-w-[300px]" label="Our story">
         {story.map((s, i) => (
           <FadeUp key={s.when} delay={i * 0.07} className="h-full">
             <div className={`relative flex h-full flex-col rounded-[28px] p-6 md:p-7 ${s.done ? "panel" : "border border-dashed border-ink/15"}`}>
@@ -126,29 +119,26 @@ export default function About() {
         </Swipe>
       </div>
 
-      {/* Partners & investors */}
-      <div className="mt-28 overflow-hidden rounded-[32px] bg-ink p-8 text-white md:p-14">
-        <div className="grid items-center gap-10 md:grid-cols-12">
-          <div className="md:col-span-8">
-            <p className="text-[13px] font-semibold text-[#7ea0ff]">Partners & investors</p>
-            <h2 className="h-section mt-4">
-              <RevealLines lines={["Building something", <span key="2" className="text-white/50">worth backing.</span>]} />
-            </h2>
-            <p className="mt-6 max-w-lg text-lg leading-relaxed text-white/60">
-              Main contractors, suppliers and early investors: we&apos;d love to talk. Ask for our company profile and plan.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Button href={`mailto:${site.email}?subject=${encodeURIComponent("Partnership / investor enquiry")}`} variant="light" size="lg" arrow>
-                Email us
-              </Button>
-              <Button href={waLink("Hi Tech2Buddy, I'd like to talk about a partnership.")} variant="dark" size="lg" className="ring-1 ring-white/20">
-                WhatsApp
-              </Button>
-            </div>
-          </div>
-          <div className="mx-auto w-40 md:col-span-4 md:w-56">
-            <Mark size="100%" tone="white" />
-          </div>
+      {/* Partners & investors (the footer links straight here) */}
+      <div id="partners" className="relative isolate mt-24 scroll-mt-28 overflow-hidden rounded-[28px] bg-ink px-7 py-10 text-white sm:px-10 md:rounded-[36px] md:px-14 md:py-14">
+        {/* the owl, big and faint behind the words */}
+        <div aria-hidden className="pointer-events-none absolute -right-[18%] top-1/2 -z-10 w-[85%] max-w-[460px] -translate-y-1/2 opacity-[0.1] sm:-right-[6%] sm:w-[55%] md:right-[2%] md:w-[38%]">
+          <Mark size="100%" tone="white" />
+        </div>
+        <p className="text-[13px] font-semibold text-[#7ea0ff]">Partners & investors</p>
+        <h2 className="mt-3 text-[clamp(2.2rem,5vw,3.8rem)] font-semibold leading-[0.95] tracking-[-0.045em]">
+          <RevealLines lines={["Building something", <span key="2" className="text-white/50">worth backing.</span>]} />
+        </h2>
+        <p className="mt-4 max-w-lg text-[16px] leading-relaxed text-white/60 md:text-[17px]">
+          Main contractors, suppliers and early investors: we&apos;d love to talk. Ask for our company profile and plan.
+        </p>
+        <div className="mt-7 flex flex-wrap gap-3">
+          <Button href={`mailto:${site.email}?subject=${encodeURIComponent("Partnership / investor enquiry")}`} variant="light" size="lg" arrow>
+            Email us
+          </Button>
+          <Button href={waLink("Hi Tech2Buddy, I'd like to talk about a partnership.")} variant="dark" size="lg" className="ring-1 ring-white/20">
+            WhatsApp
+          </Button>
         </div>
       </div>
     </section>

@@ -1,11 +1,11 @@
 "use client";
 
-import PageTag from "./PageTag";
+import { PageIntro } from "./PageTag";
 import { useRef } from "react";
 import { motion, useScroll, useTransform, useReducedMotion } from "motion/react";
 import { projects, clients, type Project } from "@/lib/work";
 import { Browser, Phone } from "./Mockups";
-import { RevealLines, FadeUp } from "./Reveal";
+import { FadeUp } from "./Reveal";
 
 export function Showcase({ p }: { p: Project }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -122,14 +122,9 @@ function Clients() {
 
 export default function Work() {
   return (
-    <section id="work" className="mx-auto max-w-[1280px] px-5 pt-32 md:px-8 md:pt-40">
-      <div className="max-w-3xl">
-        <PageTag page="work" />
-        <h1 className="h-section mt-5">
-          <RevealLines lines={["Built to perform.", <span key="2" className="text-muted">Designed to last.</span>]} />
-        </h1>
-      </div>
-      <div className="mt-16 space-y-24 md:mt-20 md:space-y-32">
+    <section id="work" className="mx-auto max-w-[1280px] px-5 pt-24 md:px-8 md:pt-28">
+      <PageIntro page="work" title="Built to perform." muted="Designed to last." sub="A look at projects from the studio." />
+      <div className="mt-12 space-y-24 md:mt-16 md:space-y-32">
         {projects.map((p, i) => (
           <ProjectRow key={p.slug} p={p} index={i} />
         ))}

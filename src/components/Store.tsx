@@ -116,7 +116,7 @@ function Faq() {
 function ProductTile({ p, qty, onOpen, onAdd }: { p: Product; qty: number; onOpen: () => void; onAdd: () => void }) {
   return (
     <div className="group flex flex-col">
-      <button type="button" onClick={onOpen} aria-label={`${p.name}: see details`} className="relative block aspect-[4/5] overflow-hidden rounded-2xl lg:aspect-[5/4]" style={{ background: GREY }}>
+      <button type="button" onClick={onOpen} aria-label={`${p.name}: see details`} className="relative block aspect-[4/5] overflow-hidden rounded-2xl lg:aspect-[5/4] tint tint-product light-zone" style={{ background: GREY }}>
         {p.badge && (
           <span className={`absolute left-3 top-3 z-10 rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold ${p.badge === "Low stock" ? "text-[#c2410c]" : "text-ink"}`}>{p.badge}</span>
         )}
@@ -148,7 +148,7 @@ function Bundle({ b, onAdd, added, onPick }: { b: (typeof bundles)[number]; onAd
   const items = b.codes.map(byCode);
   const total = items.reduce((s, p) => s + p.price, 0);
   return (
-    <div className="flex h-full flex-col rounded-2xl p-6 sm:p-8" style={{ background: GREY }}>
+    <div className="flex h-full flex-col rounded-2xl p-6 sm:p-8 tint tint-product light-zone" style={{ background: GREY }}>
       <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-muted">Bundle · {items.length} items</p>
       <h3 className="mt-2 text-[24px] font-semibold tracking-[-0.025em] sm:text-[28px]">{b.name}</h3>
       <p className="mt-1 max-w-[380px] text-[15px] text-muted">{b.line}</p>
@@ -283,7 +283,7 @@ export default function Store() {
             {cats.map(({ c, p }) => (
               <li key={c}>
                 <Link href={`/store/shop?cat=${encodeURIComponent(c)}`} className="group block">
-                  <span className="relative block aspect-square overflow-hidden rounded-2xl" style={{ background: GREY }}>
+                  <span className="relative block aspect-square overflow-hidden rounded-2xl tint tint-product light-zone" style={{ background: GREY }}>
                     <Shot p={p} sizes="(min-width:1024px) 200px, 33vw" className="absolute inset-[16%] transition-transform duration-700 ease-[cubic-bezier(.2,.7,.2,1)] group-hover:scale-[1.08]" />
                   </span>
                   <span className="mt-2.5 flex items-center gap-1 text-[14px] font-medium sm:text-[15px]">

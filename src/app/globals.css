@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+/* Dark mode is a class on <html>, set before first paint from the device setting or the visitor's choice
+   (see ThemeScript in layout.tsx). `dark:` utilities follow it. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
   --bg: #ffffff;
   --surface: #f5f5f7;
@@ -8,6 +12,23 @@
   --blue: #2f5bff;
   --amber: #f5a524;
   --line: rgba(0, 0, 0, 0.08);
+  --card: #ffffff; /* white cards and fields */
+  --tile: #1d1d1f; /* dark tiles and buttons (bg-ink) */
+  --div-store: #b45309;
+  --div-business: #047857;
+}
+
+html.dark {
+  --bg: #0b0b0d;
+  --surface: #1c1c1e;
+  --ink: #f5f5f7;
+  --muted: #a1a1a6;
+  --line: rgba(255, 255, 255, 0.12);
+  --card: #161618;
+  --tile: #2c2c2e;
+  --div-store: #fbbf72;
+  --div-business: #34d399;
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -279,6 +300,36 @@ html:not(.intro-done) [data-nav-mark] {
 }
 }
 
+/* Liquid glass (Buddy's help menu): see-through, blurred and colour-boosted behind,
+   with a bright rim and a soft sheen across the top, like a piece of curved glass. */
+.liquid-glass {
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.58));
+  -webkit-backdrop-filter: blur(24px) saturate(1.9) brightness(1.1);
+  backdrop-filter: blur(24px) saturate(1.9) brightness(1.1);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.35),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.45),
+    0 0 0 0.5px rgba(20, 24, 60, 0.12),
+    0 30px 60px -24px rgba(20, 24, 60, 0.4);
+}
+.liquid-glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 60% at 15% -10%, rgba(255, 255, 255, 0.75), transparent 55%),
+    radial-gradient(80% 50% at 100% 110%, rgba(47, 91, 255, 0.1), transparent 60%);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .liquid-glass { background: rgba(255, 255, 255, 0.96); }
+}
+
 @keyframes marquee {
   from { transform: translateX(0); }
   to { transform: translateX(-50%); }
@@ -331,4 +382,68 @@ html.lenis, html.lenis body { height: auto; }
 /* Buddy steps aside while the phone menu is open */
 .menu-open .buddy-helper {
   display: none;
+}
+
+/* ---------- Dark mode ----------
+   Most colours follow the variables above. These rules cover the places that name a light colour directly. */
+html.dark .card { background: var(--card); box-shadow: 0 0 0 1px var(--line), 0 24px 60px -30px rgba(0, 0, 0, 0.6); }
+/* white cards and fields turn dark grey */
+html.dark .bg-white { background-color: var(--card); }
+@media (hover: hover) { html.dark .hover\:bg-white:hover { background-color: #26262a; } }
+/* dark tiles and buttons stay dark (a raised grey), so their white text still reads */
+html.dark .bg-ink { background-color: var(--tile); }
+@media (hover: hover) {
+  html.dark .hover\:bg-ink:hover,
+  html.dark .group:hover .group-hover\:bg-ink { background-color: var(--tile); }
+}
+html.dark .border-ink { border-color: var(--tile); }
+/* pale tinted boxes become tinted dark boxes */
+html.dark .bg-\[\#eef2ff\], html.dark .bg-\[\#eef1fb\] { background-color: rgba(47, 91, 255, 0.16); }
+html.dark .bg-\[\#fff6e6\], html.dark .bg-\[\#fff3dc\] { background-color: rgba(245, 165, 36, 0.14); }
+html.dark .bg-\[\#fdecec\] { background-color: rgba(239, 68, 68, 0.16); }
+html.dark .bg-\[\#f5f5f7\], html.dark .bg-\[\#ececee\], html.dark .bg-\[\#e9eaee\] { background-color: var(--surface); }
+/* dark text colours on those boxes get brighter */
+html.dark .text-\[\#5b3a17\], html.dark .text-\[\#92400e\], html.dark .text-\[\#b45309\], html.dark .text-\[\#c2410c\] { color: #fbbf72; }
+html.dark .text-\[\#047857\], html.dark .text-\[\#0a8a60\] { color: #34d399; }
+html.dark .text-\[\#b42318\] { color: #f87171; }
+html.dark .text-\[\#1d1d1f\] { color: var(--ink); }
+/* faint black tints and rings become faint white ones */
+html.dark .bg-black\/\[0\.04\], html.dark .bg-black\/\[0\.05\] { background-color: rgba(255, 255, 255, 0.08); }
+html.dark .ring-black\/5, html.dark .ring-black\/10, html.dark .ring-black\/\[0\.06\] { --tw-ring-color: rgba(255, 255, 255, 0.1); }
+/* cards whose pale tint is set inline (path cards, product boxes) */
+html.dark .tint { background: var(--surface) !important; }
+/* Light zone: product photos were cut out against white (their pale parts are see-through),
+   so they only show their true colours on a light backdrop. These areas keep light colours in dark mode. */
+html.dark .light-zone {
+  --ink: #1d1d1f;
+  --muted: #6e6e73;
+  --surface: #f5f5f7;
+  --line: rgba(0, 0, 0, 0.08);
+  --card: #ffffff;
+  --tile: #1d1d1f;
+  color: var(--ink);
+  color-scheme: light;
+}
+html.dark .tint-product { background: #f5f5f7 !important; }
+/* Buddy is drawn on white: never blend him into a dark page */
+html.dark .owl { mix-blend-mode: normal; }
+/* buttons */
+html.dark .btn-ghost { background: rgba(255, 255, 255, 0.08); }
+@media (hover: hover) { html.dark .btn-ghost:hover { background: rgba(255, 255, 255, 0.14); } }
+html.dark .btn-light { background: #f5f5f7; color: #1d1d1f; box-shadow: 0 10px 24px -14px rgba(0, 0, 0, 0.6); }
+html.dark .btn-dark { background: var(--tile); color: #fff; }
+@media (hover: hover) { html.dark .btn-dark:hover { background: #3a3a3e; } }
+/* frosted bars and panels */
+html.dark .glass { background: rgba(28, 28, 30, 0.72); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 12px 30px -16px rgba(0, 0, 0, 0.6); }
+html.dark .liquid-glass {
+  background: linear-gradient(160deg, rgba(44, 44, 48, 0.78), rgba(28, 28, 30, 0.6));
+  -webkit-backdrop-filter: blur(24px) saturate(1.6) brightness(0.9);
+  backdrop-filter: blur(24px) saturate(1.6) brightness(0.9);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 0 0 1px rgba(255, 255, 255, 0.08), 0 30px 60px -24px rgba(0, 0, 0, 0.7);
+}
+html.dark .liquid-glass::before {
+  background: radial-gradient(120% 60% at 15% -10%, rgba(255, 255, 255, 0.12), transparent 55%), radial-gradient(80% 50% at 100% 110%, rgba(47, 91, 255, 0.18), transparent 60%);
+}
+@media (max-width: 767px) {
+  html.dark .glass { background: rgba(28, 28, 30, 0.86); }
 }

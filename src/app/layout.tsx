@@ -7,6 +7,7 @@ import Footer from "@/components/Footer";
 import BuddyHelper from "@/components/BuddyHelper";
 import Intro from "@/components/Intro";
 import Guide from "@/components/Guide";
+import { themeScript } from "@/components/Theme";
 
 // Runs before first paint: returning visitors, reduced-motion users and shoppers (store links) skip the intro.
 const introGate = `try{if(location.pathname.startsWith("/store")||sessionStorage.getItem("t2b-intro")||matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("intro-done")}catch(e){document.documentElement.classList.add("intro-done")}`;
@@ -33,6 +34,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} ${display.variable} antialiased`} suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <script dangerouslySetInnerHTML={{ __html: introGate }} />
       </head>
       <body className="min-h-screen">

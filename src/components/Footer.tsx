@@ -27,8 +27,7 @@ const columns = [
     title: "Company",
     links: [
       { label: "About", href: "/about" },
-      { label: "Brand", href: "/brand" },
-      { label: "Partners & investors", href: "/about" },
+      { label: "Partners & investors", href: "/about#partners" },
     ],
   },
 ];
@@ -40,7 +39,7 @@ function FooterLink({ href, children }: { href: string; children: React.ReactNod
     <>
       <span className="relative">
         {children}
-        <span className="absolute -bottom-0.5 left-0 h-px w-full origin-right scale-x-0 bg-ink transition-transform duration-500 ease-[cubic-bezier(.65,0,.35,1)] group-hover:origin-left group-hover:scale-x-100" />
+        <span className="absolute -bottom-0.5 left-0 h-px w-full origin-right scale-x-0 bg-current transition-transform duration-500 ease-[cubic-bezier(.65,0,.35,1)] group-hover:origin-left group-hover:scale-x-100" />
       </span>
     </>
   );
@@ -102,7 +101,6 @@ export default function Footer() {
                 <li>
                   <FooterLink href={`mailto:${site.email}`}>Email</FooterLink>
                 </li>
-                <li className="py-1.5 text-ink/60 sm:py-0">{site.location}</li>
               </ul>
             </div>
           </div>

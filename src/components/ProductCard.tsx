@@ -16,7 +16,7 @@ export function PowerBank({ className = "" }: { className?: string }) {
 /** The product floating in its card: a transparent cutout over a soft pool of light. */
 export function ProductVisual({ p }: { p: Product }) {
   return (
-    <div className="relative mx-auto my-2 grid aspect-square w-full place-items-center sm:my-4 sm:aspect-[4/3]">
+    <div className="light-zone relative mx-auto my-2 grid aspect-square w-full place-items-center sm:my-4 sm:aspect-[4/3] dark:rounded-2xl dark:bg-[#f5f5f7]">
       <span aria-hidden className="absolute inset-x-[12%] bottom-[8%] top-[18%] rounded-full bg-[radial-gradient(closest-side,#f2f3f7,transparent)] transition-transform duration-700 group-hover:scale-110" />
       {p.image ? (
         <Image

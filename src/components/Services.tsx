@@ -1,4 +1,4 @@
-import PageTag from "./PageTag";
+import { PageIntro } from "./PageTag";
 import { BuildPipeline } from "./Visuals";
 import { RevealLines, FadeUp } from "./Reveal";
 import Button from "./Button";
@@ -14,15 +14,20 @@ const services = [
 
 export default function Services() {
   return (
-    <section id="services" className="mx-auto max-w-[1280px] px-5 pt-28 md:px-8 md:pt-40">
-      <div className="max-w-3xl">
-        <PageTag page="services" />
-        <h1 className="h-section mt-5">
-          <RevealLines lines={["Everything you need,", <span key="2" className="text-muted">under one roof.</span>]} />
-        </h1>
-      </div>
+    <section id="services" className="mx-auto max-w-[1280px] px-5 pt-24 md:px-8 md:pt-28">
+      <PageIntro
+        page="services"
+        title="Everything you need,"
+        muted="under one roof."
+        sub="Websites, apps and business systems, designed, built and looked after by one team."
+        action={
+          <Button href="/contact" arrow>
+            Start a project
+          </Button>
+        }
+      />
 
-      <div className="mt-10 grid grid-cols-1 gap-3 md:mt-14 md:gap-4 lg:grid-cols-3">
+      <div className="mt-6 grid grid-cols-1 gap-3 md:mt-8 md:gap-4 lg:grid-cols-3">
         {/* Feature tile */}
         <FadeUp className="h-full min-w-0">
           {/* phones: stacked · tablets: words left, pipeline right · desktop: tall tile */}

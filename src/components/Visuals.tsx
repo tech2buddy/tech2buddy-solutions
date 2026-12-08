@@ -124,7 +124,7 @@ export function OrderOnline({ className = "" }: { className?: string }) {
             <AnimatePresence initial={false}>
               {items.map(({ p, n }) => (
                 <motion.div key={p.code} {...pop} className="flex items-center gap-3 rounded-2xl bg-surface p-2 pr-3">
-                  <span className="relative grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-xl bg-white">
+                  <span className="relative grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-xl bg-[#fff]">
                     {p.image && (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={p.image} alt="" className="h-full w-full object-contain p-1" />

@@ -1,11 +1,11 @@
 "use client";
 
-import PageTag from "./PageTag";
+import { PageIntro } from "./PageTag";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { RevealLines, FadeUp } from "./Reveal";
+import { FadeUp } from "./Reveal";
 import { ProductBody, Price, cardCls } from "./ProductCard";
 import { products, formatRand, type Product } from "@/lib/products";
 import { waLink } from "@/lib/site";
@@ -154,23 +154,11 @@ export default function Shop() {
   const count = lines.reduce((s, l) => s + l.n, 0);
   const total = lines.reduce((s, l) => s + l.n * l.p.price, 0);
   return (
-    <section className="mx-auto max-w-[1280px] px-5 pt-32 md:px-8 md:pt-40">
-      <PageTag page="shop" />
-      <div className="mt-5 flex flex-col justify-between gap-6 md:flex-row md:items-end">
-        <h1 className="h-section">
-          <RevealLines
-            lines={[
-              "Shop the",
-              <span key="2" className="text-muted">
-                full range.
-              </span>,
-            ]}
-          />
-        </h1>
-      </div>
+    <section className="mx-auto max-w-[1280px] px-5 pt-24 md:px-8 md:pt-28">
+      <PageIntro page="shop" title="Shop the" muted="full range." sub="Chargers, power, audio and accessories. Order online and pay securely." />
 
       {/* Filters */}
-      <FadeUp className="mt-10 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+      <FadeUp className="mt-6 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] lg:mx-0 lg:px-0">
           {categories.map((c) => (
             <button

@@ -10,7 +10,7 @@ export type Offer = {
 };
 
 export const offers: Offer[] = [
-  { type: "Website", from: "R15 000", duration: "2–4 weeks", includes: ["Up to 6 pages", "Mobile-first design", "WhatsApp & contact forms", "SEO basics"] },
+  { type: "Website", from: "R1 500", duration: "1 week", includes: ["1-page starter site", "Mobile-first design", "WhatsApp & contact buttons", "Bigger sites quoted per page"] },
   { type: "Web app / portal", from: "R60 000", duration: "6–12 weeks", includes: ["Logins & roles", "Dashboards", "Payments or bookings", "Admin panel"] },
   { type: "Mobile app", from: "R80 000", duration: "8–14 weeks", includes: ["iOS & Android", "Push notifications", "App Store publishing", "Analytics"] },
   { type: "Business system", from: "R45 000", duration: "6–10 weeks", includes: ["Stock, orders or quoting", "Reports & exports", "Staff accounts", "Training"] },

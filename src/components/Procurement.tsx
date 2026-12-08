@@ -1,12 +1,12 @@
 "use client";
 
-import PageTag from "./PageTag";
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import Mark from "./Mark";
+import { PageIntro } from "./PageTag";
 import Button from "./Button";
 import Swipe from "./Swipe";
-import { RevealLines, FadeUp } from "./Reveal";
+import { FadeUp } from "./Reveal";
 import { site } from "@/lib/site";
 
 const offer = [
@@ -20,7 +20,7 @@ const faqs = [
   { q: "How do payments work?", a: "For projects: a 50% deposit to start and 50% on launch, or milestone payments for larger work. Care plans are billed monthly. We can also work to your purchase-order process." },
   { q: "Who owns the code and design?", a: "You do. Once the project is paid, all code, designs, domains and accounts are yours, in writing." },
   { q: "Will you sign an NDA?", a: "Yes. We're happy to sign your NDA, or provide ours, before you share any details." },
-  { q: "How long does a project take?", a: "A business website typically takes 2–4 weeks; apps and systems 6–12 weeks. You get a timeline with your quote." },
+  { q: "How long does a project take?", a: "A one-page starter site takes about a week, a bigger business website 2–4 weeks, and apps and systems 6–12 weeks. You get a timeline with your quote." },
   { q: "What happens after launch?", a: "You can take over completely with full documentation, or stay on a care plan with agreed response times." },
   { q: "Do you work with the public sector?", a: "Yes. We respond to RFQs and tenders, and partner with larger contractors on bigger programmes." },
 ];
@@ -59,15 +59,20 @@ export default function Procurement() {
   ].filter(Boolean) as string[];
 
   return (
-    <section id="procurement" className="mx-auto max-w-[1280px] px-5 pt-32 md:px-8 md:pt-40">
-      <div className="max-w-3xl">
-        <PageTag page="business" />
-        <h1 className="h-section mt-5">
-          <RevealLines lines={["Easy to buy from.", <span key="2" className="text-muted">Easy to work with.</span>]} />
-        </h1>
-      </div>
+    <section id="procurement" className="mx-auto max-w-[1280px] px-5 pt-24 md:px-8 md:pt-28">
+      <PageIntro
+        page="business"
+        title="Quotes, contracts"
+        muted="and tenders."
+        sub="Easy to buy from, easy to work with."
+        action={
+          <Button href={`mailto:${site.email}?subject=${encodeURIComponent("Quotation request")}`} arrow>
+            Request a quote
+          </Button>
+        }
+      />
 
-      <Swipe className="mt-10 md:mt-14" bp="md" grid="md:grid-cols-2 md:gap-4 lg:grid-cols-4" item="w-[78%] max-w-[300px]" label="What you get">
+      <Swipe className="mt-6 md:mt-8" bp="md" grid="md:grid-cols-2 md:gap-4 lg:grid-cols-4" item="w-[78%] max-w-[300px]" label="What you get">
         {offer.map((o, i) => (
           <FadeUp key={o.title} delay={i * 0.06} className="h-full">
             <div className="panel h-full p-6 md:p-7">

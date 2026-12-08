@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FadeUp } from "./Reveal";
 
 /**
  * "You are here": the top of every page says which part of Tech2Buddy you're in and which page,
@@ -10,9 +11,9 @@ export type Page = "services" | "work" | "store" | "shop" | "checkout" | "busine
 
 const colours: Record<Division, { name: string; href: string; bg: string; fg: string }> = {
   studio: { name: "Studio", href: "/services", bg: "#eef2ff", fg: "#2f5bff" },
-  store: { name: "Store", href: "/store", bg: "#fff3dc", fg: "#b45309" },
-  business: { name: "For business", href: "/business", bg: "#e7f8ef", fg: "#047857" },
-  company: { name: "Company", href: "/about", bg: "#f0f0f3", fg: "#1d1d1f" },
+  store: { name: "Store", href: "/store", bg: "#fff3dc", fg: "var(--div-store)" },
+  business: { name: "For business", href: "/business", bg: "#e7f8ef", fg: "var(--div-business)" },
+  company: { name: "Company", href: "/about", bg: "#f0f0f3", fg: "var(--ink)" },
 };
 
 const icon = {
@@ -79,7 +80,7 @@ export default function PageTag({ page, className = "" }: { page: Page; classNam
             className="inline-flex items-center gap-2 rounded-full py-1.5 pl-2.5 pr-3.5 text-[14px] font-semibold"
             style={{ background: d.bg, color: d.fg }}
           >
-            <span className="grid h-6 w-6 place-items-center rounded-full bg-white/80">
+            <span className="grid h-6 w-6 place-items-center rounded-full bg-white/80 dark:bg-white/15">
               <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" aria-hidden>
                 <path d={icon[p.icon]} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
@@ -89,5 +90,46 @@ export default function PageTag({ page, className = "" }: { page: Page; classNam
         </li>
       </ol>
     </nav>
+  );
+}
+
+/**
+ * The top of an inner page, kept compact: the page's name in its division's colour,
+ * a one-line headline (the second half in grey), one short line under it, and an optional button on the right.
+ */
+export function PageIntro({
+  page,
+  title,
+  muted,
+  sub,
+  action,
+  className = "",
+}: {
+  page: Page;
+  title: string;
+  muted?: string;
+  sub?: React.ReactNode;
+  action?: React.ReactNode;
+  className?: string;
+}) {
+  const p = pages[page];
+  const d = colours[p.division];
+  return (
+    <FadeUp onLoad className={`flex flex-col gap-5 border-b border-line pb-6 md:flex-row md:items-end md:justify-between md:gap-10 md:pb-8 ${className}`}>
+      <div className="min-w-0">
+        <p className="inline-flex items-center gap-1.5 text-[13px] font-semibold" style={{ color: d.fg }}>
+          <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" aria-hidden>
+            <path d={icon[p.icon]} stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+          {p.parent ? `${d.name} · ${p.label}` : p.label}
+        </p>
+        <h1 className="mt-2.5 max-w-[22ch] text-[30px] font-semibold leading-[1.02] tracking-[-0.04em] sm:max-w-none sm:text-[38px] lg:text-[44px]">
+          {title}
+          {muted && <span className="text-muted"> {muted}</span>}
+        </h1>
+        {sub && <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-muted sm:text-[16px]">{sub}</p>}
+      </div>
+      {action && <div className="shrink-0">{action}</div>}
+    </FadeUp>
   );
 }

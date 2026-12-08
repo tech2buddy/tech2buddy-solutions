@@ -7,6 +7,8 @@ import { WordmarkSection } from "@/components/EyeWordmark";
 export const metadata: Metadata = {
   title: "Brand",
   description: "The Tech2Buddy mark, Buddy the owl, colours and type.",
+  // internal: for the Tech2Buddy team only. Not linked anywhere on the site, and kept out of search engines.
+  robots: { index: false, follow: false },
 };
 
 const poses: { pose: keyof typeof buddy; name: string; use: string }[] = [
@@ -45,7 +47,7 @@ export default function BrandPage() {
         <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {poses.map((p) => (
             <div key={p.pose} className="panel flex flex-col p-6">
-              <Owl pose={p.pose} className="aspect-[4/5] w-full" sizes="300px" />
+              <Owl pose={p.pose} className="aspect-[4/5] w-full rounded-2xl bg-[#fff]" sizes="300px" />
               <p className="font-display mt-4 text-xl font-semibold tracking-tight">{p.name}</p>
               <p className="text-[14px] text-muted">{p.use}</p>
             </div>
