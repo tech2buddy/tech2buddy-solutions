@@ -36,7 +36,7 @@ export function MarkHero() {
           aria-label="Redraw the mark"
           className="group relative mx-auto grid aspect-square w-full max-w-[520px] place-items-center rounded-[48px] bg-surface"
         >
-          <span className="absolute inset-[12%] rounded-full bg-blue/10 blur-3xl transition-opacity duration-700 group-hover:opacity-80" />
+          <span className="absolute inset-0 rounded-full bg-[radial-gradient(closest-side,rgba(47,91,255,.1),rgba(47,91,255,.04)_55%,transparent)] transition-opacity duration-700 group-hover:opacity-80" />
           <Mark key={k} size="62%" draw drawDelay={0.2} />
         </button>
       </div>

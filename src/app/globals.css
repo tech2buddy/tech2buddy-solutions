@@ -260,13 +260,15 @@ html:not(.intro-done) [data-nav-mark] {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  box-shadow: 0 0 0 0 rgba(47, 91, 255, 0.45);
+  /* a ring that grows and fades; done with scale + opacity so it never repaints */
+  box-shadow: 0 0 0 3px rgba(47, 91, 255, 0.4);
   animation: btn-pulse 2.8s ease-out infinite;
   pointer-events: none;
+  will-change: transform, opacity;
 }
 @keyframes btn-pulse {
-  0% { box-shadow: 0 0 0 0 rgba(47, 91, 255, 0.4); }
-  70%, 100% { box-shadow: 0 0 0 14px rgba(47, 91, 255, 0); }
+  0% { transform: scale(1); opacity: 1; }
+  70%, 100% { transform: scale(1.12, 1.35); opacity: 0; }
 }
 
 .glass {
@@ -304,6 +306,7 @@ html:not(.intro-done) [data-nav-mark] {
 
 @media (prefers-reduced-motion: reduce) {
   .animate-marquee, .animate-marquee-rev, .animate-float, .btn-pulse::after { animation: none; }
+  .btn-pulse::after { opacity: 0; }
 }
 @media (max-width: 767px) {
   .glass {

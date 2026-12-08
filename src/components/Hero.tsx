@@ -82,7 +82,7 @@ export default function Hero() {
             className="pointer-events-none absolute bottom-[-6%] left-1/2 aspect-square w-[118%] max-w-[560px] -translate-x-1/2 rounded-full lg:hidden"
           >
             <div className="absolute inset-0 rounded-full bg-[radial-gradient(circle_at_50%_42%,#c9d6ff_0%,#e3eaff_30%,#f2f5ff_50%,rgba(242,245,255,0)_70%)]" />
-            <div className="absolute inset-[30%] rounded-full bg-blue/20 blur-3xl" />
+            <div className="absolute inset-[18%] rounded-full bg-[radial-gradient(closest-side,rgba(47,91,255,.2),rgba(47,91,255,.08)_55%,transparent)]" />
             <div className="absolute inset-[12%] rounded-full border border-blue/15" />
             {/* a slow orbit with two satellites */}
             <motion.div
@@ -103,7 +103,7 @@ export default function Hero() {
           >
             {/* Soft halo */}
             <div className="absolute inset-[8%] hidden rounded-full bg-gradient-to-b from-[#eef2ff] to-white lg:block" />
-            <div className="absolute left-1/2 top-[38%] h-[46%] w-[46%] -translate-x-1/2 rounded-full bg-blue/10 blur-3xl" />
+            <div className="absolute left-1/2 top-[30%] h-[62%] w-[62%] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(47,91,255,.1),rgba(47,91,255,.04)_55%,transparent)]" />
             {/* phones: he rises out of the sunrise, so his legs fade into it like a horizon */}
             <div className="animate-float relative h-full w-full [mask-image:linear-gradient(to_bottom,#000_70%,transparent_88%)] lg:[mask-image:none]">
               <Owl
