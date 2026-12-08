@@ -1,26 +1,316 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #ffffff;
+  --surface: #f5f5f7;
+  --ink: #1d1d1f;
+  --muted: #6e6e73;
+  --blue: #2f5bff;
+  --amber: #f5a524;
+  --line: rgba(0, 0, 0, 0.08);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-blue: var(--blue);
+  --color-amber: var(--amber);
+  --color-line: var(--line);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-bricolage);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+html {
+  background: var(--bg);
+  /* stop iOS from inflating text in landscape */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* Touch: no grey flash on tap, no double-tap-zoom delay on controls */
+body {
+  -webkit-tap-highlight-color: transparent;
+}
+a,
+button,
+input,
+select,
+textarea,
+label,
+[role="button"] {
+  touch-action: manipulation;
+}
+:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
+
+/* iOS zooms the page when a field under 16px gets focus: keep fields at 16px on phones */
+@media (max-width: 767px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* Render the whole site at 90% on laptops and desktops (like browser zoom at 90%).
+   Phones and tablets stay at 100% so text remains comfortable to read. */
+@media (min-width: 1024px) {
+  html {
+    zoom: 0.9;
   }
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Display face: Bricolage Grotesque for the wordmark and every headline */
+h1,
+h2,
+h3,
+.font-display {
+  font-family: var(--font-bricolage), var(--font-geist-sans), system-ui, sans-serif;
+  font-optical-sizing: auto;
+}
+
+/* First-visit intro: the nav mark waits for the flying mark to land */
+html:not(.intro-done) [data-nav-mark] {
+  opacity: 0;
+}
+.intro-done .t2b-intro {
+  display: none;
+}
+
+::selection {
+  background: var(--blue);
+  color: #fff;
+}
+
+@layer components {
+.eyebrow {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--blue);
+}
+
+.h-section {
+  font-size: clamp(2.4rem, 5.2vw, 4.5rem);
+  line-height: 1.02;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+}
+
+/* Buddy renders are on white: multiply melts the white into light surfaces and keeps real shadows */
+.owl {
+  mix-blend-mode: multiply;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.panel {
+  background: var(--surface);
+  border-radius: 32px;
+}
+
+.card {
+  background: #fff;
+  border-radius: 28px;
+  box-shadow: 0 0 0 1px var(--line), 0 24px 60px -30px rgba(0, 0, 0, 0.18);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  font-weight: 500;
+  transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+}
+.btn:active {
+  transform: scale(0.97);
+}
+.btn-primary {
+  background: var(--blue);
+  color: #fff;
+  box-shadow: 0 12px 30px -12px rgba(47, 91, 255, 0.65);
+}
+@media (hover: hover) {
+.btn-primary:hover {
+  background: #1f49f0;
+  box-shadow: 0 16px 36px -12px rgba(47, 91, 255, 0.75);
+}
+}
+.btn-ghost {
+  background: rgba(0, 0, 0, 0.04);
+  color: var(--ink);
+}
+@media (hover: hover) {
+.btn-ghost:hover {
+  background: rgba(0, 0, 0, 0.08);
+}
+}
+.btn-light {
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 0 0 1px var(--line), 0 10px 24px -14px rgba(0, 0, 0, 0.25);
+}
+@media (hover: hover) {
+.btn-light:hover {
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12), 0 14px 30px -14px rgba(0, 0, 0, 0.3);
+}
+}
+.btn-dark {
+  background: var(--ink);
+  color: #fff;
+}
+@media (hover: hover) {
+.btn-dark:hover {
+  background: #000;
+}
+}
+
+/* Alive buttons: glow follows the pointer, light sweeps across, arrow slides through */
+.btn-live {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  white-space: nowrap;
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.25s ease, box-shadow 0.25s ease, color 0.25s ease;
+}
+.btn-live:active {
+  transform: scale(0.95);
+  transition-duration: 0.12s;
+}
+.btn-glow {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0;
+  background: radial-gradient(140px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.38), transparent 65%);
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+.btn-ghost .btn-glow,
+.btn-light .btn-glow {
+  background: radial-gradient(140px circle at var(--mx, 50%) var(--my, 50%), rgba(47, 91, 255, 0.14), transparent 65%);
+}
+@media (hover: hover) {
+.btn-live:hover .btn-glow {
+  opacity: 1;
+}
+}
+.btn-shine {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.5) 48%, transparent 66%);
+  transform: translateX(-130%);
+  pointer-events: none;
+}
+.btn-ghost .btn-shine,
+.btn-light .btn-shine {
+  background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.9) 48%, transparent 66%);
+}
+@media (hover: hover) {
+.btn-live:hover .btn-shine {
+  transform: translateX(130%);
+  transition: transform 0.85s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+}
+.btn-arrow {
+  position: relative;
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  overflow: hidden;
+}
+.btn-arrow svg {
+  position: absolute;
+  inset: 0;
+  width: 16px;
+  height: 16px;
+  transition: transform 0.45s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.btn-arrow svg:last-child {
+  transform: translateX(-120%);
+}
+@media (hover: hover) {
+.btn-live:hover .btn-arrow svg:first-child {
+  transform: translateX(120%);
+}
+}
+@media (hover: hover) {
+.btn-live:hover .btn-arrow svg:last-child {
+  transform: translateX(0);
+}
+}
+/* Idle "breathing" halo on the main call to action */
+.btn-pulse::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 0 0 rgba(47, 91, 255, 0.45);
+  animation: btn-pulse 2.8s ease-out infinite;
+  pointer-events: none;
+}
+@keyframes btn-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(47, 91, 255, 0.4); }
+  70%, 100% { box-shadow: 0 0 0 14px rgba(47, 91, 255, 0); }
+}
+
+.glass {
+  background: rgba(255, 255, 255, 0.72);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  backdrop-filter: blur(20px) saturate(1.6);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 12px 30px -16px rgba(0, 0, 0, 0.25);
+}
+}
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.animate-marquee {
+  animation: marquee 50s linear infinite;
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee, .animate-float, .btn-pulse::after { animation: none; }
+}
+@media (max-width: 767px) {
+  .glass {
+    -webkit-backdrop-filter: blur(12px) saturate(1.4);
+    backdrop-filter: blur(12px) saturate(1.4);
+    background: rgba(255, 255, 255, 0.82);
+  }
+}
+
+/* Lenis smooth scroll */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }

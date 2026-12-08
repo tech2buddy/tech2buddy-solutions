@@ -1,0 +1,14 @@
+import type { Metadata } from "next";
+import Work from "@/components/Work";
+import { HomeCTA } from "@/components/HomeSections";
+
+export const metadata: Metadata = { title: "Work", description: "Selected projects and the companies we work with." };
+
+export default function WorkPage() {
+  return (
+    <>
+      <Work />
+      <HomeCTA />
+    </>
+  );
+}

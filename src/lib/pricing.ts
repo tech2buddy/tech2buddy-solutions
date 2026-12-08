@@ -1,0 +1,22 @@
+// "Starting from" prices shown on Services and in the contact-form brief.
+// SUGGESTED South African ranges: change them to what you actually charge before launch.
+// Buyers use these to qualify themselves, so keep them honest (a real floor, not a teaser).
+export type Offer = {
+  type: string; // must match the chips on the contact form
+  from: string;
+  unit?: string;
+  duration: string;
+  includes: string[];
+};
+
+export const offers: Offer[] = [
+  { type: "Website", from: "R15 000", duration: "2–4 weeks", includes: ["Up to 6 pages", "Mobile-first design", "WhatsApp & contact forms", "SEO basics"] },
+  { type: "Web app / portal", from: "R60 000", duration: "6–12 weeks", includes: ["Logins & roles", "Dashboards", "Payments or bookings", "Admin panel"] },
+  { type: "Mobile app", from: "R80 000", duration: "8–14 weeks", includes: ["iOS & Android", "Push notifications", "App Store publishing", "Analytics"] },
+  { type: "Business system", from: "R45 000", duration: "6–10 weeks", includes: ["Stock, orders or quoting", "Reports & exports", "Staff accounts", "Training"] },
+  { type: "Care plan", from: "R1 500", unit: "/month", duration: "Monthly", includes: ["Hosting & backups", "Security updates", "Agreed response times", "Small changes"] },
+  { type: "Tender / partnership", from: "Per tender", duration: "Per brief", includes: ["Full bid documentation", "Subcontracting", "Formal quotations"] },
+  { type: "Bulk tech supply", from: "Per order", duration: "2–5 days", includes: ["Volume pricing", "Invoices on your PO", "Delivery"] },
+];
+
+export const offerFor = (type: string) => offers.find((o) => o.type === type);
