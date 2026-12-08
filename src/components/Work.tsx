@@ -1,5 +1,6 @@
 "use client";
 
+import PageTag from "./PageTag";
 import { useRef } from "react";
 import { motion, useScroll, useTransform, useReducedMotion } from "motion/react";
 import { projects, clients, type Project } from "@/lib/work";
@@ -123,10 +124,10 @@ export default function Work() {
   return (
     <section id="work" className="mx-auto max-w-[1280px] px-5 pt-32 md:px-8 md:pt-40">
       <div className="max-w-3xl">
-        <p className="eyebrow">Selected work</p>
-        <h2 className="h-section mt-4">
+        <PageTag page="work" />
+        <h1 className="h-section mt-5">
           <RevealLines lines={["Built to perform.", <span key="2" className="text-muted">Designed to last.</span>]} />
-        </h2>
+        </h1>
       </div>
       <div className="mt-16 space-y-24 md:mt-20 md:space-y-32">
         {projects.map((p, i) => (

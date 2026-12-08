@@ -1,3 +1,4 @@
+import Crossroads from "@/components/Crossroads";
 import type { Metadata } from "next";
 import Work from "@/components/Work";
 import { HomeCTA } from "@/components/HomeSections";
@@ -9,6 +10,7 @@ export default function WorkPage() {
     <>
       <Work />
       <HomeCTA />
+      <Crossroads current="work" />
     </>
   );
 }

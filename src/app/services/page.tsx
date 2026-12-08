@@ -1,3 +1,4 @@
+import Crossroads from "@/components/Crossroads";
 import type { Metadata } from "next";
 import Services from "@/components/Services";
 import Process from "@/components/Process";
@@ -11,6 +12,7 @@ export default function ServicesPage() {
       <Services />
       <Process />
       <HomeCTA />
+      <Crossroads current="studio" />
     </>
   );
 }

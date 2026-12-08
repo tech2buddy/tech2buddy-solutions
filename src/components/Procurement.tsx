@@ -1,9 +1,11 @@
 "use client";
 
+import PageTag from "./PageTag";
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import Mark from "./Mark";
 import Button from "./Button";
+import Swipe from "./Swipe";
 import { RevealLines, FadeUp } from "./Reveal";
 import { site } from "@/lib/site";
 
@@ -59,22 +61,22 @@ export default function Procurement() {
   return (
     <section id="procurement" className="mx-auto max-w-[1280px] px-5 pt-32 md:px-8 md:pt-40">
       <div className="max-w-3xl">
-        <p className="eyebrow">For procurement teams</p>
-        <h2 className="h-section mt-4">
+        <PageTag page="business" />
+        <h1 className="h-section mt-5">
           <RevealLines lines={["Easy to buy from.", <span key="2" className="text-muted">Easy to work with.</span>]} />
-        </h2>
+        </h1>
       </div>
 
-      <div className="mt-14 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <Swipe className="mt-10 md:mt-14" bp="md" grid="md:grid-cols-2 md:gap-4 lg:grid-cols-4" item="w-[78%] max-w-[300px]" label="What you get">
         {offer.map((o, i) => (
-          <FadeUp key={o.title} delay={i * 0.06}>
-            <div className="panel h-full p-7">
+          <FadeUp key={o.title} delay={i * 0.06} className="h-full">
+            <div className="panel h-full p-6 md:p-7">
               <h3 className="text-lg font-semibold tracking-tight">{o.title}</h3>
               <p className="mt-2 text-[15px] leading-relaxed text-muted">{o.body}</p>
             </div>
           </FadeUp>
         ))}
-      </div>
+      </Swipe>
 
       <FadeUp className="mt-4">
         <div className="card flex flex-col justify-between gap-6 p-7 md:flex-row md:items-center">

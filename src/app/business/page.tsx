@@ -1,3 +1,4 @@
+import Crossroads from "@/components/Crossroads";
 import type { Metadata } from "next";
 import Procurement from "@/components/Procurement";
 import { HomeCTA } from "@/components/HomeSections";
@@ -9,6 +10,7 @@ export default function BusinessPage() {
     <>
       <Procurement />
       <HomeCTA />
+      <Crossroads current="business" />
     </>
   );
 }

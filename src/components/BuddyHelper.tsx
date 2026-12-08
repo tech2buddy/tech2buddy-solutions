@@ -1,14 +1,16 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Owl, { Avatar } from "./Owl";
 import { waLink } from "@/lib/site";
+import { openGuide } from "./Guide";
 
 const actions = [
   { label: "Start a project", sub: "Get a quote in 24 hours", href: "/contact" },
-  { label: "Order tech", sub: "Chargers, audio, accessories", href: waLink("Hi Buddy, I'd like to order from the store."), external: true },
+  { label: "Shop tech", sub: "Order chargers, audio and accessories online", href: "/store/shop" },
   { label: "Ask a question", sub: "Chat to us on WhatsApp", href: waLink("Hi Buddy, I have a question."), external: true },
 ];
 
@@ -18,6 +20,7 @@ export default function BuddyHelper() {
   const [shown, setShown] = useState(false);
   const [open, setOpen] = useState(false);
   const [hint, setHint] = useState(false);
+  const path = usePathname();
 
   useEffect(() => {
     const a = setTimeout(() => setShown(true), 1600);
@@ -33,8 +36,11 @@ export default function BuddyHelper() {
     };
   }, []);
 
+  // stay out of the way while someone is paying
+  if (path.startsWith("/store/checkout")) return null;
+
   return (
-    <div className="fixed bottom-4 right-4 z-[60] flex flex-col items-end gap-3 md:bottom-6 md:right-6">
+    <div className="buddy-helper fixed bottom-4 right-4 z-[60] flex flex-col items-end gap-3 md:bottom-6 md:right-6">
       <AnimatePresence>
         {open && (
           <motion.div
@@ -55,6 +61,22 @@ export default function BuddyHelper() {
               </div>
             </div>
             <ul className="p-2">
+              <motion.li initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.02 }}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOpen(false);
+                    openGuide();
+                  }}
+                  className="group flex w-full items-center justify-between rounded-2xl bg-[#eef2ff] px-4 py-3 text-left transition-colors hover:bg-[#e2e9ff]"
+                >
+                  <span>
+                    <span className="block font-medium">Help me find what I need</span>
+                    <span className="block text-[13px] text-muted">Two quick questions</span>
+                  </span>
+                  <span className="text-blue transition-transform duration-300 group-hover:translate-x-1">→</span>
+                </button>
+              </motion.li>
               {actions.map((a, i) => {
                 const inner = (
                   <>
@@ -110,32 +132,53 @@ export default function BuddyHelper() {
                 setOpen((o) => !o);
                 setHint(false);
               }}
-              aria-label={open ? "Close Buddy" : "Open Buddy quick help"}
+              aria-label={open ? "Close help" : "Help and chat: open Buddy's quick help"}
               aria-expanded={open}
               initial={{ scale: 0, rotate: -30 }}
               animate={{ scale: 1, rotate: 0 }}
               transition={{ type: "spring", stiffness: 300, damping: 16 }}
-              whileHover={{ scale: 1.08, rotate: -6 }}
-              whileTap={{ scale: 0.9 }}
-              className="relative grid h-16 w-16 place-items-center rounded-full bg-white shadow-[0_0_0_1px_rgba(0,0,0,.06),0_16px_40px_-14px_rgba(0,0,0,.35)]"
+              whileHover={{ scale: 1.04 }}
+              whileTap={{ scale: 0.94 }}
+              className={`relative flex h-11 items-center justify-center rounded-full text-white shadow-[0_10px_24px_-10px_rgba(47,91,255,.7)] sm:h-12 transition-[background-color,width,padding] duration-300 ${
+                open ? "w-11 bg-ink sm:w-12" : "gap-2 bg-blue pl-3 pr-4"
+              }`}
             >
-              <motion.span
-                animate={reduce || open ? undefined : { y: [0, -3, 0] }}
-                transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
-                className="block"
-              >
-                <AnimatePresence mode="wait" initial={false}>
-                  {open ? (
-                    <motion.span key="x" initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }} className="block text-2xl leading-none">
-                      ×
-                    </motion.span>
-                  ) : (
-                    <motion.span key="a" initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.6, opacity: 0 }} className="block">
-                      <Avatar className="h-14 w-14" />
-                    </motion.span>
-                  )}
-                </AnimatePresence>
-              </motion.span>
+              <AnimatePresence mode="wait" initial={false}>
+                {open ? (
+                  <motion.span key="x" initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }} className="block text-xl leading-none">
+                    ×
+                  </motion.span>
+                ) : (
+                  <motion.span key="a" initial={{ scale: 0.7, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.7, opacity: 0 }} className="flex items-center gap-2">
+                    {/* a chat bubble with Buddy "typing" in it: reads as help/chat at a glance */}
+                    <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0" fill="none" aria-hidden>
+                      <path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.2 3.2A.5.5 0 0 1 5 19.8V17h-.5" fill="#fff" fillOpacity=".18" />
+                      <path d="M6.5 4h11A2.5 2.5 0 0 1 20 6.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.2 3.2a.5.5 0 0 1-.8-.4V17A2.5 2.5 0 0 1 4 14.5v-8A2.5 2.5 0 0 1 6.5 4Z" stroke="#fff" strokeWidth="1.8" strokeLinejoin="round" />
+                      {[8.5, 12, 15.5].map((cx, k) => (
+                        <motion.circle
+                          key={cx}
+                          cx={cx}
+                          cy="10.5"
+                          r="1.25"
+                          fill="#fff"
+                          animate={reduce ? undefined : { opacity: [0.35, 1, 0.35] }}
+                          transition={{ duration: 1.2, repeat: Infinity, delay: k * 0.18 }}
+                        />
+                      ))}
+                    </svg>
+                    <span className="whitespace-nowrap text-[14px] font-semibold">
+                      Help<span className="hidden sm:inline"> &amp; chat</span>
+                    </span>
+                  </motion.span>
+                )}
+              </AnimatePresence>
+              {/* Buddy's face on the corner, with an "online" dot */}
+              {!open && (
+                <span className="absolute -left-1.5 -top-1.5 block rounded-full bg-white p-[2px] shadow-[0_4px_10px_-4px_rgba(0,0,0,.4)]">
+                  <Avatar className="h-5 w-5" />
+                  <span className="absolute -bottom-px -right-px h-2 w-2 rounded-full bg-[#22c55e] ring-[1.5px] ring-white" />
+                </span>
+              )}
             </motion.button>
           )}
         </AnimatePresence>

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import PageTag from "./PageTag";
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import Mark from "./Mark";
 import Button from "./Button";
@@ -110,6 +111,15 @@ export default function Proposal() {
   const [timeline, setTimeline] = useState("");
   const [sent, setSent] = useState(false);
 
+  // Arriving from Buddy's guide (or any link) with ?type=...: start with that project picked.
+  useEffect(() => {
+    const t = setTimeout(() => {
+      const want = new URLSearchParams(window.location.search).get("type");
+      if (want && types.includes(want)) setType(want);
+    }, 0);
+    return () => clearTimeout(t);
+  }, []);
+
   const compose = (form: HTMLFormElement) => {
     const d = new FormData(form);
     return [
@@ -130,10 +140,10 @@ export default function Proposal() {
     <section id="proposal" className="mx-auto max-w-[1280px] px-5 pb-28 pt-32 md:px-8 md:pb-36 md:pt-40">
       <div className="grid gap-12 lg:grid-cols-12">
         <div className="lg:col-span-5">
-          <p className="eyebrow">Start a project</p>
-          <h2 className="h-section mt-4">
+          <PageTag page="contact" />
+          <h1 className="h-section mt-5">
             <RevealLines lines={["Tell us what", <span key="2" className="text-muted">you&apos;re building.</span>]} />
-          </h2>
+          </h1>
           <p className="mt-6 max-w-md text-lg leading-relaxed text-muted">
             Share a few details and we&apos;ll reply within 24 hours with next steps and, where possible, a ballpark quote.
           </p>

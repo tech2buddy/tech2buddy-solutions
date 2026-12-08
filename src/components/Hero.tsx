@@ -17,8 +17,21 @@ export default function Hero() {
   const [poke, setPoke] = useState<string | null>(null);
   const pokeN = useRef(0);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
-  const owlY = useTransform(scrollYProgress, [0, 1], [0, 120]);
-  const owlScale = useTransform(scrollYProgress, [0, 1], [1, 0.92]);
+  // desktop: Buddy drifts back as you scroll away. Phones: he rises up out of the "sunrise" as you scroll in.
+  const [wide, setWide] = useState(true);
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const sync = () => setWide(mq.matches);
+    const t = setTimeout(sync, 0);
+    mq.addEventListener("change", sync);
+    return () => {
+      clearTimeout(t);
+      mq.removeEventListener("change", sync);
+    };
+  }, []);
+  const owlY = useTransform(scrollYProgress, [0, 0.35, 1], wide ? [0, 42, 120] : [0, -70, -70]);
+  const owlScale = useTransform(scrollYProgress, [0, 0.35, 1], wide ? [1, 0.97, 0.92] : [0.94, 1.04, 1.04]);
+  const sunScale = useTransform(scrollYProgress, [0, 0.35], [0.85, 1.15]);
 
   useEffect(() => {
     const id = setInterval(() => setI((n) => (n + 1) % bubbles.length), 3200);
@@ -36,43 +49,66 @@ export default function Hero() {
       <div className="grid items-center gap-8 lg:grid-cols-12">
         <div className="relative z-10 lg:col-span-6">
           <h1 className="text-[clamp(2.25rem,12vw,4.5rem)] font-semibold leading-[0.98] tracking-[-0.05em] sm:text-7xl xl:text-[5.5rem]">
-            <RevealLines onLoad delay={0.1} lines={["Less paperwork.", <span key="2" className="text-muted">More business.</span>]} />
+            <RevealLines onLoad delay={0.1} lines={["Software, built.", <span key="2" className="text-muted">Tech, supplied.</span>]} />
           </h1>
           <FadeUp onLoad delay={0.35}>
             <p className="mt-7 max-w-lg text-lg leading-relaxed text-muted md:text-[21px]">
-              We build websites, apps and business systems for South African companies. Your spreadsheets, paperwork and
-              WhatsApp chaos become tools that run themselves.
+              <strong className="font-semibold text-ink">Tech2Buddy Solutions</strong> is a South African tech company. Our studio
+              builds websites, apps and business systems, and our store supplies the devices and accessories your team runs on.
+              For students, businesses and government.
             </p>
           </FadeUp>
-          <FadeUp onLoad delay={0.45} className="mt-9 flex flex-wrap gap-3">
-            <Button href="/contact" size="lg" pulse>
+          <FadeUp onLoad delay={0.45} className="mt-8 flex flex-wrap gap-2 sm:mt-9 sm:gap-3">
+            <Button href="/contact" size="lg" pulse className="max-sm:h-12 max-sm:px-4 max-sm:text-[15px]">
               Start a project
             </Button>
-            <Button href="/work" variant="ghost" size="lg" arrow>
+            <Button href="/work" variant="ghost" size="lg" arrow className="max-sm:h-12 max-sm:px-4 max-sm:text-[15px]">
               View our work
             </Button>
           </FadeUp>
-          <FadeUp onLoad delay={0.55}>
+          <FadeUp onLoad delay={0.55} className="hidden lg:block">
             <HeroProof />
           </FadeUp>
         </div>
 
         <motion.div
           style={reduce ? undefined : { y: owlY, scale: owlScale }}
-          className="relative lg:col-span-6"
+          className="relative -mt-2 lg:col-span-6 lg:mt-0"
         >
+          {/* Phones: a blue sunrise Buddy rises out of, right under the buttons */}
           <motion.div
-            initial={reduce ? false : { opacity: 0, y: 40 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1.2, delay: 0.25, ease: [0.2, 0.8, 0.2, 1] }}
-            className="relative mx-auto aspect-[4/4.6] max-w-[330px] sm:max-w-[460px] lg:max-w-[560px]"
+            aria-hidden
+            style={reduce ? undefined : { scale: sunScale }}
+            className="pointer-events-none absolute bottom-[-6%] left-1/2 aspect-square w-[118%] max-w-[560px] -translate-x-1/2 rounded-full lg:hidden"
+          >
+            <div className="absolute inset-0 rounded-full bg-[radial-gradient(circle_at_50%_42%,#c9d6ff_0%,#e3eaff_30%,#f2f5ff_50%,rgba(242,245,255,0)_70%)]" />
+            <div className="absolute inset-[30%] rounded-full bg-blue/20 blur-3xl" />
+            <div className="absolute inset-[12%] rounded-full border border-blue/15" />
+            {/* a slow orbit with two satellites */}
+            <motion.div
+              className="absolute inset-[4%] rounded-full border border-dashed border-blue/20"
+              animate={reduce ? undefined : { rotate: 360 }}
+              transition={{ duration: 40, ease: "linear", repeat: Infinity }}
+            >
+              <span className="absolute left-1/2 top-0 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-blue shadow-[0_0_0_5px_rgba(47,91,255,.15)]" />
+              <span className="absolute bottom-[14%] left-[6%] h-1.5 w-1.5 rounded-full bg-[#f5a524]" />
+            </motion.div>
+            <div className="absolute inset-[26%] rounded-full border border-blue/10" />
+          </motion.div>
+          <motion.div
+            initial={reduce ? false : { opacity: 0, y: 140, scale: 0.9 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ type: "spring", stiffness: 70, damping: 14, mass: 1.1, delay: 0.35 }}
+            className="relative mx-auto aspect-[4/4.6] max-w-[360px] sm:max-w-[460px] lg:max-w-[560px]"
           >
             {/* Soft halo */}
-            <div className="absolute inset-[8%] rounded-full bg-gradient-to-b from-[#eef2ff] to-white" />
+            <div className="absolute inset-[8%] hidden rounded-full bg-gradient-to-b from-[#eef2ff] to-white lg:block" />
             <div className="absolute left-1/2 top-[38%] h-[46%] w-[46%] -translate-x-1/2 rounded-full bg-blue/10 blur-3xl" />
-            <div className="animate-float relative h-full w-full">
+            {/* phones: he rises out of the sunrise, so his legs fade into it like a horizon */}
+            <div className="animate-float relative h-full w-full [mask-image:linear-gradient(to_bottom,#000_70%,transparent_88%)] lg:[mask-image:none]">
               <Owl
                 pose="wave"
+                cutout={!wide}
                 priority
                 className="h-full w-full"
                 sizes="(max-width: 1024px) 90vw, 560px"
@@ -101,6 +137,11 @@ export default function Hero() {
             </div>
           </motion.div>
         </motion.div>
+
+        {/* Phones: the promises come after Buddy, so he gets the first screen */}
+        <FadeUp onLoad delay={0.6} className="relative z-10 -mt-20 lg:hidden">
+          <HeroProof />
+        </FadeUp>
       </div>
     </section>
   );

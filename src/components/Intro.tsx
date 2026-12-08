@@ -69,14 +69,14 @@ export default function Intro() {
       finish();
     };
 
+    // kept short: one glance and a blink, then it gets out of the way
     const timers = [
-      setTimeout(() => eyes.current?.look(-1, 0.1), 1150),
-      setTimeout(() => eyes.current?.look(1, -0.1), 1450),
+      setTimeout(() => eyes.current?.look(1, -0.1), 1050),
       setTimeout(() => {
         eyes.current?.look(0, 0.15);
         eyes.current?.blink();
-      }, 1800),
-      setTimeout(fly, 2250),
+      }, 1300),
+      setTimeout(fly, 1550),
     ];
     const skip = () => fly();
     window.addEventListener("pointerdown", skip);
@@ -106,7 +106,7 @@ export default function Intro() {
             className="font-display mt-6 text-[28px] font-semibold tracking-[-0.035em] text-ink"
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: [0, 1, 1, 0], y: [8, 0, 0, -4] }}
-            transition={{ duration: 2.3, times: [0, 0.2, 0.85, 1], delay: 0.6 }}
+            transition={{ duration: 1.6, times: [0, 0.2, 0.85, 1], delay: 0.4 }}
           >
             Tech<span className="opacity-40">2</span>Buddy
           </motion.p>

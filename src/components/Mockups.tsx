@@ -42,7 +42,7 @@ export function Browser({ accent, image, className = "" }: { accent: string; ima
         <span className="ml-3 h-3.5 flex-1 rounded-md bg-white" />
       </div>
       <div className="relative aspect-[16/10]">
-        {image ? <Image src={image} alt="" fill className="object-cover object-top" /> : <FakeUI accent={accent} />}
+        {image ? <Image src={image} alt="" fill sizes="(min-width:1024px) 640px, 100vw" className="object-cover object-top" /> : <FakeUI accent={accent} />}
       </div>
     </div>
   );

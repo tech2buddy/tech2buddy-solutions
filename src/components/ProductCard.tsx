@@ -4,9 +4,9 @@ import Image from "next/image";
 import { formatRand, type Product } from "@/lib/products";
 
 /* Stand-in until the power bank's photo is shot: a matte magnetic pack drawn in CSS */
-function PowerBank() {
+export function PowerBank({ className = "" }: { className?: string }) {
   return (
-    <span aria-hidden className="relative h-[62%] w-[34%] -rotate-6 rounded-[22%/14%] bg-[linear-gradient(150deg,#55565c,#2a2b30_55%,#1d1d21)] shadow-[0_30px_40px_-24px_rgba(0,0,0,.55),inset_0_1px_0_rgba(255,255,255,.18)] transition-transform duration-700 ease-[cubic-bezier(.34,1.56,.64,1)] group-hover:-translate-y-2 group-hover:-rotate-3">
+    <span aria-hidden className={`relative h-[62%] w-[34%] -rotate-6 rounded-[22%/14%] bg-[linear-gradient(150deg,#55565c,#2a2b30_55%,#1d1d21)] shadow-[0_30px_40px_-24px_rgba(0,0,0,.55),inset_0_1px_0_rgba(255,255,255,.18)] transition-transform duration-700 ease-[cubic-bezier(.34,1.56,.64,1)] group-hover:-translate-y-2 group-hover:-rotate-3 ${className}`}>
       <span className="absolute left-1/2 top-[30%] aspect-square w-[58%] -translate-x-1/2 rounded-full border border-white/10 shadow-[inset_0_1px_2px_rgba(0,0,0,.5)]" />
       <span className="absolute bottom-[5%] left-1/2 h-[2.5%] w-[22%] -translate-x-1/2 rounded-full bg-black/60" />
     </span>

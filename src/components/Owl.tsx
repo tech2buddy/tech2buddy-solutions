@@ -57,6 +57,7 @@ export default function Owl({
   sizes = "(max-width: 768px) 80vw, 40vw",
   tilt = true,
   interactive = true,
+  cutout = false,
   onPoke,
 }: {
   pose: Pose;
@@ -65,6 +66,7 @@ export default function Owl({
   sizes?: string;
   tilt?: boolean;
   interactive?: boolean;
+  cutout?: boolean; // transparent version (public/buddy/<pose>-cut.png), for coloured backdrops
   onPoke?: () => void;
 }) {
   const reduce = useReducedMotion();
@@ -205,7 +207,7 @@ export default function Owl({
           whileHover={alive ? { scale: 1.02 } : undefined}
         >
           <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" style={fit ? { width: fit.w, height: fit.h } : { width: "100%", height: "100%" }}>
-            <Image src={img.src} alt={img.alt} width={img.w} height={img.h} priority={priority} sizes={sizes} className="h-full w-full object-contain" draggable={false} />
+            <Image src={cutout ? img.src.replace(".png", "-cut.png") : img.src} alt={img.alt} width={img.w} height={img.h} priority={priority} sizes={sizes} className="h-full w-full object-contain" draggable={false} />
             {fit && alive && boxes.map((b, i) => <Eye key={i} pose={pose} i={i} box={b} lookX={lookX} lookY={lookY} lid={lid} />)}
           </div>
         </motion.div>

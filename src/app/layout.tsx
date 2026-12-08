@@ -6,18 +6,20 @@ import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
 import BuddyHelper from "@/components/BuddyHelper";
 import Intro from "@/components/Intro";
+import Guide from "@/components/Guide";
 
-// Runs before first paint: returning visitors and reduced-motion users skip the intro.
-const introGate = `try{if(sessionStorage.getItem("t2b-intro")||matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("intro-done")}catch(e){document.documentElement.classList.add("intro-done")}`;
+// Runs before first paint: returning visitors, reduced-motion users and shoppers (store links) skip the intro.
+const introGate = `try{if(location.pathname.startsWith("/store")||sessionStorage.getItem("t2b-intro")||matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("intro-done")}catch(e){document.documentElement.classList.add("intro-done")}`;
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
-const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+// only used for small details (order numbers, labels), so it isn't worth preloading
+const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"], preload: false });
 const display = Bricolage_Grotesque({ variable: "--font-bricolage", subsets: ["latin"], axes: ["opsz"] });
 
 export const metadata: Metadata = {
-  title: { default: "Tech2Buddy | Premium software studio, South Africa", template: "%s | Tech2Buddy" },
+  title: { default: "Tech2Buddy Solutions | Software and tech supply, South Africa", template: "%s | Tech2Buddy" },
   description:
-    "Tech2Buddy designs, engineers and supports websites, apps and business systems for South African companies and the public sector.",
+    "Tech2Buddy Solutions is a South African tech company: we build websites, apps and business systems, and supply devices and accessories to students, businesses and government.",
 };
 
 export const viewport: Viewport = {
@@ -41,6 +43,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <Footer />
           <BuddyHelper />
         </SmoothScroll>
+        <Guide />
       </body>
     </html>
   );

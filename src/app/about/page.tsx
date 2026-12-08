@@ -1,3 +1,4 @@
+import Crossroads from "@/components/Crossroads";
 import type { Metadata } from "next";
 import About from "@/components/About";
 
@@ -7,5 +8,10 @@ export const metadata: Metadata = {
 };
 
 export default function AboutPage() {
-  return <About />;
+  return (
+    <>
+      <About />
+      <Crossroads current="about" />
+    </>
+  );
 }

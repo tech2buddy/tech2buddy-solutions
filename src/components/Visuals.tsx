@@ -99,60 +99,80 @@ export function CodeToUI({ className = "" }: { className?: string }) {
   );
 }
 
-/* ---------------------------------------------------------------- whatsapp order */
+/* ---------------------------------------------------------------- online order */
 
-const item = products[1];
-type Msg = { at: number; me?: boolean; text?: string; product?: boolean };
-const chat: Msg[] = [
-  { at: 1, text: `Hi! Do you have the ${item.name} in stock?` },
-  { at: 3, me: true, text: `Yes! ${formatRand(item.price)}, delivered tomorrow.` },
-  { at: 4, me: true, product: true },
-  { at: 5, text: "Perfect. 5 for the office please, with an invoice." },
-  { at: 7, me: true, text: "Done ✓ Invoice is on its way." },
+const basketDemo = [
+  { p: products[1], n: 1 },
+  { p: products[3], n: 2 },
 ];
+const basketTotal = basketDemo.reduce((t, l) => t + l.p.price * l.n, 0);
+const track = ["Order placed", "Packed", "Out for delivery", "Delivered"];
 
-export function OrderChat({ className = "" }: { className?: string }) {
-  const { ref, step } = useLoop(12, 950, 9);
-  const typing = step === 2 || step === 6;
-  const shown = chat.filter((m) => m.at <= step);
+/** Shopping online, start to finish: items drop into the basket, checkout, paid, then the order tracks itself home. */
+export function OrderOnline({ className = "" }: { className?: string }) {
+  const { ref, step } = useLoop(12, 900, 9);
+  const items = basketDemo.slice(0, Math.min(step, 2));
+  const paying = step === 4;
+  const done = step >= 5;
+  const tracked = Math.max(0, Math.min(track.length, step - 4));
   return (
-    <div ref={ref} className={`flex h-full w-full flex-col overflow-hidden rounded-[26px] bg-[#f4f1ec] shadow-[0_0_0_1px_rgba(0,0,0,.06),0_30px_60px_-30px_rgba(0,0,0,.25)] ${className}`}>
-      <div className="flex items-center gap-3 bg-white px-4 py-3">
-        <span className="grid h-9 w-9 place-items-center rounded-full bg-blue">
-          <Mark size={24} tone="onBlue" track={false} blink={false} />
-        </span>
-        <div className="leading-tight">
-          <p className="font-display text-[14px] font-semibold">Tech2Buddy</p>
-          <p className="text-[11px] text-[#10b981]">{typing ? "typing…" : "online"}</p>
-        </div>
-      </div>
-      <div className="flex flex-1 flex-col justify-end gap-2 overflow-hidden p-3">
-        <AnimatePresence initial={false}>
-          {shown.map((m) => (
-            <motion.div key={m.at} layout {...pop} className={`max-w-[82%] ${m.me ? "self-end" : "self-start"}`}>
-              {m.product ? (
-                <div className="flex items-center gap-3 rounded-2xl bg-white p-2.5 pr-4 shadow-sm">
-                  <span className="grid h-11 w-11 place-items-center rounded-xl bg-surface text-[11px] font-semibold text-blue">65W</span>
-                  <div className="leading-tight">
-                    <p className="text-[13px] font-semibold">{item.name}</p>
-                    <p className="text-[11px] text-muted">{item.spec}</p>
-                    <p className="mt-0.5 text-[12px] font-semibold">{formatRand(item.price)}</p>
-                  </div>
-                </div>
-              ) : (
-                <p className={`rounded-2xl px-3.5 py-2 text-[13px] leading-snug shadow-sm ${m.me ? "rounded-br-md bg-[#dbe4ff]" : "rounded-bl-md bg-white"}`}>{m.text}</p>
-              )}
-            </motion.div>
-          ))}
-          {typing && (
-            <motion.div key="typing" layout {...pop} className="flex gap-1 self-end rounded-2xl rounded-br-md bg-[#dbe4ff] px-3.5 py-3">
-              {[0, 1, 2].map((d) => (
-                <motion.span key={d} className="h-1.5 w-1.5 rounded-full bg-blue/60" animate={{ y: [0, -3, 0] }} transition={{ duration: 0.6, repeat: Infinity, delay: d * 0.12 }} />
+    <div ref={ref} className={`h-full w-full ${className}`}>
+      <Chrome title="tech2buddy.co.za/store/checkout">
+        <div className="flex flex-1 flex-col p-4">
+          <p className="font-display text-[15px] font-semibold tracking-tight">{done ? "Thanks! Your order is on its way." : "Your basket"}</p>
+          <div className="mt-3 space-y-2">
+            <AnimatePresence initial={false}>
+              {items.map(({ p, n }) => (
+                <motion.div key={p.code} {...pop} className="flex items-center gap-3 rounded-2xl bg-surface p-2 pr-3">
+                  <span className="relative grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-xl bg-white">
+                    {p.image && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={p.image} alt="" className="h-full w-full object-contain p-1" />
+                    )}
+                  </span>
+                  <span className="min-w-0 flex-1 leading-tight">
+                    <span className="block truncate text-[13px] font-semibold">{p.name}</span>
+                    <span className="block text-[11px] text-muted">Qty {n}</span>
+                  </span>
+                  <span className="font-mono text-[12px] font-semibold">{formatRand(p.price * n)}</span>
+                </motion.div>
               ))}
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
+            </AnimatePresence>
+          </div>
+
+          <div className="mt-auto pt-3">
+            <div className="flex justify-between border-t border-dashed border-line pt-3 text-[13px] transition-opacity duration-500" style={{ opacity: step >= 3 ? 1 : 0 }}>
+              <span className="text-muted">Total</span>
+              <span className="font-mono font-semibold">{formatRand(basketTotal)}</span>
+            </div>
+            <div className="mt-3 h-[112px]">
+              <AnimatePresence mode="wait" initial={false}>
+                {!done ? (
+                  <motion.div key="pay" {...pop} className={`grid h-11 place-items-center rounded-full text-[13px] font-semibold text-white transition-colors ${step >= 3 ? "bg-blue" : "bg-ink/15"}`}>
+                    {paying ? (
+                      <span className="flex items-center gap-2">
+                        <motion.span className="h-3.5 w-3.5 rounded-full border-2 border-white/40 border-t-white" animate={{ rotate: 360 }} transition={{ duration: 0.7, repeat: Infinity, ease: "linear" }} />
+                        Paying securely…
+                      </span>
+                    ) : (
+                      "Checkout"
+                    )}
+                  </motion.div>
+                ) : (
+                  <motion.ol key="track" {...pop} className="space-y-1.5">
+                    {track.map((t, i) => (
+                      <li key={t} className="flex items-center gap-2.5 text-[12.5px]">
+                        <span className={`grid h-5 w-5 place-items-center rounded-full text-[10px] text-white transition-colors duration-500 ${i < tracked ? "bg-[#10b981]" : "bg-ink/10"}`}>{i < tracked ? "✓" : ""}</span>
+                        <span className={i < tracked ? "font-medium" : "text-muted"}>{t}</span>
+                      </li>
+                    ))}
+                  </motion.ol>
+                )}
+              </AnimatePresence>
+            </div>
+          </div>
+        </div>
+      </Chrome>
     </div>
   );
 }
@@ -253,7 +273,7 @@ export function BuildPipeline({ className = "" }: { className?: string }) {
   const done = Math.min(step, stages.length);
   return (
     <div ref={ref} className={`flex w-full flex-col gap-4 ${className}`}>
-      <div className="rounded-[22px] bg-white p-5 shadow-[0_0_0_1px_rgba(0,0,0,.06)]">
+      <div className="rounded-[22px] bg-white px-3 py-4 shadow-[0_0_0_1px_rgba(0,0,0,.06)] sm:p-5">
         <div className="relative flex justify-between">
           <div className="absolute left-3 right-3 top-3 h-[2px] bg-line" />
           <motion.div className="absolute left-3 top-3 h-[2px] bg-blue" animate={{ width: `calc((100% - 1.5rem) * ${done / (stages.length - 1 || 1)})` }} transition={{ duration: 0.6, ease: "easeInOut" }} style={{ maxWidth: "calc(100% - 1.5rem)" }} />
@@ -265,16 +285,16 @@ export function BuildPipeline({ className = "" }: { className?: string }) {
                 <span className={`grid h-6 w-6 place-items-center rounded-full text-[11px] font-semibold transition-colors duration-500 ${ok ? "bg-blue text-white" : now ? "bg-white text-blue ring-2 ring-blue" : "bg-white text-ink/30 ring-1 ring-line"}`}>
                   {ok ? "✓" : i + 1}
                 </span>
-                <span className={`text-[11px] font-medium transition-colors ${ok || now ? "text-ink" : "text-ink/35"}`}>{s}</span>
+                <span className={`text-[10px] font-medium transition-colors min-[400px]:text-[11px] ${ok || now ? "text-ink" : "text-ink/35"}`}>{s}</span>
               </div>
             );
           })}
         </div>
       </div>
-      <div className="h-[132px] overflow-hidden rounded-[22px] bg-ink p-5 font-mono text-[12px] leading-[1.9] text-white/80">
+      <div className="h-[132px] overflow-hidden rounded-[22px] bg-ink p-4 font-mono text-[11px] leading-[1.9] text-white/80 sm:p-5 sm:text-[12px]">
         <AnimatePresence initial={false}>
           {logs.slice(Math.max(0, Math.min(step, logs.length - 1) - 3), Math.min(step, logs.length - 1) + 1).map((l) => (
-            <motion.p key={l} layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className={l.startsWith("$") ? "text-white/50" : ""}>
+            <motion.p key={l} layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className={`truncate ${l.startsWith("$") ? "text-white/50" : ""}`}>
               {l.startsWith("✓") ? (
                 <>
                   <span className="text-[#34d399]">✓</span>

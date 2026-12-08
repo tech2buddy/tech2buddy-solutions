@@ -103,7 +103,7 @@ html:not(.intro-done) [data-nav-mark] {
 }
 
 .h-section {
-  font-size: clamp(2.4rem, 5.2vw, 4.5rem);
+  font-size: clamp(2.1rem, 4.6vw + 0.9rem, 4.5rem);
   line-height: 1.02;
   font-weight: 600;
   letter-spacing: -0.04em;
@@ -284,6 +284,16 @@ html:not(.intro-done) [data-nav-mark] {
 .animate-marquee {
   animation: marquee 50s linear infinite;
 }
+.animate-marquee-rev {
+  animation: marquee 50s linear infinite reverse;
+}
+.marquee-mask {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+@media (hover: hover) {
+  .marquee-mask:hover .marquee-row { animation-play-state: paused; }
+}
 @keyframes float {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-10px); }
@@ -293,7 +303,7 @@ html:not(.intro-done) [data-nav-mark] {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-marquee, .animate-float, .btn-pulse::after { animation: none; }
+  .animate-marquee, .animate-marquee-rev, .animate-float, .btn-pulse::after { animation: none; }
 }
 @media (max-width: 767px) {
   .glass {
@@ -312,5 +322,10 @@ html.lenis, html.lenis body { height: auto; }
   scrollbar-width: none;
 }
 .no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Buddy steps aside while the phone menu is open */
+.menu-open .buddy-helper {
   display: none;
 }

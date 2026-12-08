@@ -1,5 +1,6 @@
 "use client";
 
+import PageTag from "./PageTag";
 import { useRef, useState } from "react";
 import { motion, useInView } from "motion/react";
 import Mark, { geo, type Tone } from "./Mark";
@@ -12,8 +13,8 @@ export function MarkHero() {
   return (
     <section className="mx-auto grid max-w-[1280px] items-center gap-10 px-5 pt-32 md:px-8 md:pt-40 lg:grid-cols-12">
       <div className="lg:col-span-6">
-        <p className="eyebrow">Brand guide</p>
-        <h1 className="mt-4 text-6xl font-semibold leading-[0.95] tracking-[-0.045em] md:text-8xl">
+        <PageTag page="brand" />
+        <h1 className="mt-5 text-6xl font-semibold leading-[0.95] tracking-[-0.045em] md:text-8xl">
           <RevealLines onLoad lines={["Meet the mark.", <span key="2" className="text-muted">It&apos;s watching.</span>]} />
         </h1>
         <p className="mt-6 max-w-md text-lg leading-relaxed text-muted md:text-xl">

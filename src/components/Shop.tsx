@@ -1,5 +1,6 @@
 "use client";
 
+import PageTag from "./PageTag";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
@@ -8,6 +9,7 @@ import { RevealLines, FadeUp } from "./Reveal";
 import { ProductBody, Price, cardCls } from "./ProductCard";
 import { products, formatRand, type Product } from "@/lib/products";
 import { waLink } from "@/lib/site";
+import ProductSheet, { useProductSheet } from "./ProductSheet";
 
 const KEY = "t2b-basket";
 const categories = [
@@ -62,14 +64,19 @@ function ShopCard({
   p,
   qty,
   setQty,
+  onOpen,
 }: {
   p: Product;
   qty: number;
   setQty: (n: number) => void;
+  onOpen: () => void;
 }) {
   return (
     <div className={cardCls}>
-      <ProductBody p={p} />
+      {/* tap the product to see everything about it */}
+      <button type="button" onClick={onOpen} aria-label={`${p.name}: see details`} className="flex flex-col text-left">
+        <ProductBody p={p} />
+      </button>
       <div className="mt-auto flex flex-col gap-2.5 pt-3 sm:h-10 sm:flex-row sm:items-center sm:justify-between sm:pt-8">
         <Price p={p} />
         {qty > 0 ? (
@@ -96,6 +103,7 @@ export default function Shop() {
   const [basket, setBasket] = useState<Basket>({});
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const sheet = useProductSheet();
 
   // Remember the basket on this device, so a refresh doesn't empty it.
   useEffect(() => {
@@ -108,6 +116,9 @@ export default function Shop() {
           ),
         );
       } catch {}
+      // links like /store/shop?cat=Audio open on that category
+      const wanted = new URLSearchParams(window.location.search).get("cat");
+      if (wanted && (categories as readonly string[]).includes(wanted)) setCat(wanted);
       setMounted(true);
     }, 0);
     return () => clearTimeout(t);
@@ -142,26 +153,10 @@ export default function Shop() {
     .filter((l) => l.p);
   const count = lines.reduce((s, l) => s + l.n, 0);
   const total = lines.reduce((s, l) => s + l.n * l.p.price, 0);
-  const order = waLink(
-    [
-      "Hi Tech2Buddy, I'd like to order:",
-      ...lines.map(
-        (l) =>
-          `• ${l.n} × ${l.p.name} (${l.p.code}) – ${formatRand(l.n * l.p.price)}`,
-      ),
-      `Total: ${formatRand(total)}`,
-    ].join("\n"),
-  );
-
   return (
     <section className="mx-auto max-w-[1280px] px-5 pt-32 md:px-8 md:pt-40">
-      <Link
-        href="/store"
-        className="-my-3 inline-block py-3 text-[14px] font-medium text-muted transition-colors hover:text-ink"
-      >
-        ← Store
-      </Link>
-      <div className="mt-6 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+      <PageTag page="shop" />
+      <div className="mt-5 flex flex-col justify-between gap-6 md:flex-row md:items-end">
         <h1 className="h-section">
           <RevealLines
             lines={[
@@ -268,6 +263,7 @@ export default function Shop() {
                 p={p}
                 qty={basket[p.code] ?? 0}
                 setQty={(n) => setQty(p.code, n)}
+                onOpen={() => sheet.open(p.code)}
               />
             </motion.div>
           ))}
@@ -290,6 +286,14 @@ export default function Shop() {
           </p>
         </div>
       )}
+
+      <ProductSheet
+        p={sheet.product}
+        onClose={sheet.close}
+        onPick={sheet.open}
+        qty={sheet.product ? (basket[sheet.product.code] ?? 0) : 0}
+        setQty={(n) => sheet.product && setQty(sheet.product.code, n)}
+      />
 
       {/* Basket: a bar that rises once something's in it, and opens into the order.
           Portalled to <body> so page-transition transforms can't pin it to the page instead of the screen. */}
@@ -373,14 +377,12 @@ export default function Shop() {
                         </span>
                       </span>
                     </button>
-                    <a
-                      href={order}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="flex h-12 shrink-0 items-center whitespace-nowrap rounded-full bg-white px-4 text-[15px] font-medium min-[360px]:px-5 text-ink transition-colors hover:bg-blue hover:text-white"
+                    <Link
+                      href="/store/checkout"
+                      className="flex h-12 shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-white px-5 text-[15px] font-semibold text-ink transition-colors hover:bg-blue hover:text-white"
                     >
-                      Order<span className="hidden min-[360px]:inline">&nbsp;on WhatsApp</span>
-                    </a>
+                      Checkout <span aria-hidden>→</span>
+                    </Link>
                   </div>
                 </div>
               </motion.div>

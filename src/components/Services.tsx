@@ -1,6 +1,8 @@
+import PageTag from "./PageTag";
 import { BuildPipeline } from "./Visuals";
 import { RevealLines, FadeUp } from "./Reveal";
 import Button from "./Button";
+import Swipe from "./Swipe";
 import { offers } from "@/lib/pricing";
 
 const services = [
@@ -12,34 +14,40 @@ const services = [
 
 export default function Services() {
   return (
-    <section id="services" className="mx-auto max-w-[1280px] px-5 pt-32 md:px-8 md:pt-40">
+    <section id="services" className="mx-auto max-w-[1280px] px-5 pt-28 md:px-8 md:pt-40">
       <div className="max-w-3xl">
-        <p className="eyebrow">Services</p>
-        <h2 className="h-section mt-4">
+        <PageTag page="services" />
+        <h1 className="h-section mt-5">
           <RevealLines lines={["Everything you need,", <span key="2" className="text-muted">under one roof.</span>]} />
-        </h2>
+        </h1>
       </div>
 
-      <div className="mt-14 grid gap-4 lg:grid-cols-3">
+      <div className="mt-10 grid grid-cols-1 gap-3 md:mt-14 md:gap-4 lg:grid-cols-3">
         {/* Feature tile */}
-        <FadeUp className="lg:row-span-2">
-          <div className="panel relative flex h-full min-h-[520px] flex-col overflow-hidden p-8 md:p-10">
-            <p className="eyebrow">Studio</p>
-            <h3 className="mt-3 text-3xl font-semibold tracking-[-0.035em] md:text-4xl">From idea to launch, and beyond.</h3>
-            <p className="mt-4 text-muted">
-              One team handles strategy, design, engineering and support. No hand-offs, no finger-pointing.
-            </p>
-            <BuildPipeline className="mt-auto pt-10" />
+        <FadeUp className="h-full min-w-0">
+          {/* phones: stacked · tablets: words left, pipeline right · desktop: tall tile */}
+          <div className="panel relative flex h-full flex-col overflow-hidden p-6 sm:grid sm:grid-cols-2 sm:items-center sm:gap-8 md:p-10 lg:flex lg:min-h-[520px] lg:gap-0">
+            <div>
+              <p className="eyebrow">Studio</p>
+              <h3 className="mt-3 text-[26px] font-semibold leading-tight tracking-[-0.035em] md:text-4xl">From idea to launch, and beyond.</h3>
+              <p className="mt-4 text-muted">
+                One team handles strategy, design, engineering and support. No hand-offs, no finger-pointing.
+              </p>
+            </div>
+            <BuildPipeline className="mt-auto min-w-0 pt-7 sm:mt-0 sm:pt-0 lg:mt-auto lg:pt-10" />
           </div>
         </FadeUp>
 
+        <Swipe bp="sm" className="lg:col-span-2" grid="sm:grid-cols-2 sm:gap-4" item="w-[80%] max-w-[320px]" label="What we build">
         {services.map((s, i) => (
-          <FadeUp key={s.title} delay={(i % 2) * 0.08}>
-            <div className="panel group flex h-full flex-col p-8 transition-colors duration-300 hover:bg-[#eef1fb]">
-              <span className="text-[13px] font-medium text-muted">0{i + 1}</span>
-              <h3 className="mt-10 text-2xl font-semibold tracking-[-0.03em]">{s.title}</h3>
-              <p className="mt-2 leading-relaxed text-muted">{s.body}</p>
-              <ul className="mt-6 flex flex-wrap gap-1.5">
+          <FadeUp key={s.title} delay={(i % 2) * 0.08} className="h-full">
+            <div className="panel group flex h-full flex-col p-6 transition-colors duration-300 hover:bg-[#eef1fb] md:p-8">
+              <div className="flex items-baseline gap-3 md:block">
+                <span className="text-[13px] font-medium text-muted">0{i + 1}</span>
+                <h3 className="text-[22px] font-semibold tracking-[-0.03em] md:mt-10 md:text-2xl">{s.title}</h3>
+              </div>
+              <p className="mt-2 text-[15px] leading-relaxed text-muted md:text-base">{s.body}</p>
+              <ul className="mt-4 flex flex-wrap gap-1.5 md:mt-6">
                 {s.tags.map((t) => (
                   <li key={t} className="rounded-full bg-white px-3 py-1 text-[13px] text-ink/70">
                     {t}
@@ -49,6 +57,7 @@ export default function Services() {
             </div>
           </FadeUp>
         ))}
+        </Swipe>
       </div>
 
       <Pricing />
@@ -60,7 +69,7 @@ export default function Services() {
 function Pricing() {
   const shown = offers.slice(0, 5);
   return (
-    <div id="pricing" className="mt-28 scroll-mt-28 md:mt-36">
+    <div id="pricing" className="mt-24 scroll-mt-28 md:mt-36">
       <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
         <div className="max-w-2xl">
           <p className="eyebrow">Pricing</p>
@@ -70,7 +79,7 @@ function Pricing() {
         </div>
         <p className="max-w-sm text-muted">Every project gets a fixed, itemised quote after a short call. These are honest starting points, not teasers.</p>
       </div>
-      <div className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-5">
+      <Swipe className="mt-8 md:mt-12" bp="md" grid="md:grid-cols-2 md:gap-4 lg:grid-cols-5" item="w-[76%] max-w-[300px]" label="Prices">
         {shown.map((o, i) => (
           <FadeUp key={o.type} delay={i * 0.05} className="h-full">
             <div className={`flex h-full flex-col rounded-[28px] p-6 ${o.unit ? "bg-ink text-white" : "card"}`}>
@@ -92,7 +101,7 @@ function Pricing() {
             </div>
           </FadeUp>
         ))}
-      </div>
+      </Swipe>
       <div className="mt-6 flex flex-col items-start justify-between gap-4 rounded-[28px] bg-surface p-6 sm:flex-row sm:items-center">
         <p className="text-[15px] text-muted">
           <span className="font-medium text-ink">Prices exclude VAT where applicable.</span> Payment 50% to start and 50% at launch, or by milestone.

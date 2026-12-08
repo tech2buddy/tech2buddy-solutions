@@ -79,3 +79,5 @@ export const projects: Project[] = [
 // Companies you've worked with. Add real names (and logos in /public/clients) as you land them.
 // While the list is empty, the site shows tasteful "your logo here" slots.
 export const clients: { name: string; logo?: string }[] = [];
+// e.g. { name: "Acme Logistics", logo: "/clients/acme.svg" }. A name alone works too: it shows as a wordmark.
+// Each one added here also drifts across the home page in the "Trusted by" strip.
