@@ -10,7 +10,7 @@ import { openGuide } from "./Guide";
 
 const actions = [
   { label: "Start a project", sub: "Get a quote in 24 hours", href: "/contact" },
-  { label: "Shop tech", sub: "Order chargers, audio and accessories online", href: "/store/shop" },
+  { label: "Shop tech", sub: "Chargers, earphones and accessories", href: "/store/shop" },
   { label: "Ask a question", sub: "Chat to us on WhatsApp", href: waLink("Hi Buddy, I have a question."), external: true },
 ];
 

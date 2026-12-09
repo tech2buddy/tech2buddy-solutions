@@ -1,3 +1,4 @@
+import { linesTotal, sum } from "./money";
 import { productByCode, type Product } from "./products";
 
 /**
@@ -22,9 +23,9 @@ export function priceOrder(basket: Record<string, number>, method: Method) {
   const lines: Line[] = Object.entries(basket)
     .map(([code, n]) => ({ p: productByCode(code), n: Math.floor(Number(n)) }))
     .filter((l): l is Line => !!l.p && l.n > 0 && l.n <= 99);
-  const subtotal = lines.reduce((s, l) => s + l.p.price * l.n, 0);
+  const subtotal = linesTotal(lines.map((l) => ({ price: l.p.price, qty: l.n })));
   const shipping = method === "collect" || subtotal >= delivery.freeFrom || subtotal === 0 ? 0 : delivery.fee;
-  return { lines, subtotal, shipping, total: subtotal + shipping };
+  return { lines, subtotal, shipping, total: sum([subtotal, shipping]) };
 }
 
 /** South African mobile numbers as 0XXXXXXXXX (accepts +27 / 27 / spaces). Null if it isn't one. */

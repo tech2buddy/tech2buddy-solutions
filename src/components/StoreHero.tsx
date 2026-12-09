@@ -44,7 +44,7 @@ export default function StoreHero() {
             Tech that keeps you going.
           </motion.h1>
           <motion.p {...rise(2)} className="mt-4 max-w-[480px] text-[16px] leading-relaxed text-white/80 sm:text-[18px]">
-            Chargers, power, audio and accessories, fairly priced. Order online, pay securely, and we bring it to you.
+            Chargers, power banks, earphones and accessories at fair prices. Order online, pay safely, and we&apos;ll bring it to you.
           </motion.p>
           <motion.div {...rise(3)} className="mt-7 flex flex-wrap gap-3">
             <Button href="/store/shop" size="lg" arrow className="max-sm:h-12 max-sm:px-6 max-sm:text-[15px]">

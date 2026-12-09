@@ -447,3 +447,91 @@ html.dark .liquid-glass::before {
 @media (max-width: 767px) {
   html.dark .glass { background: rgba(28, 28, 30, 0.86); }
 }
+
+/* Admin live map: a soft ping around each visitor dot (transform and opacity only) */
+@keyframes live-ping {
+  0% { transform: scale(0.6); opacity: 0.35; }
+  100% { transform: scale(1.8); opacity: 0; }
+}
+.live-ping { transform-box: fill-box; transform-origin: center; animation: live-ping 2.4s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) { .live-ping { animation: none; } }
+
+/* sideways-scrolling menus without a visible scrollbar */
+.scroll-quiet { scrollbar-width: none; }
+.scroll-quiet::-webkit-scrollbar { display: none; }
+
+/* ---------- Admin motion and focus (transform and opacity only) ---------- */
+@keyframes admin-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes admin-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes admin-sheet { from { transform: translateY(24px); opacity: 0.6; } to { transform: none; opacity: 1; } }
+@keyframes admin-toast { from { transform: translateY(12px) scale(0.98); opacity: 0; } to { transform: none; opacity: 1; } }
+.admin-page { animation: admin-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.admin-fade { animation: admin-fade 0.18s ease-out both; }
+.admin-sheet { animation: admin-sheet 0.26s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.admin-rise, .admin-toast { animation: admin-toast 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.admin-root { -webkit-tap-highlight-color: transparent; }
+.admin-root :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.admin-root input:focus-visible, .admin-root select:focus-visible, .admin-root textarea:focus-visible { outline: none; }
+@media (prefers-reduced-motion: reduce) {
+  .admin-page, .admin-fade, .admin-sheet, .admin-rise, .admin-toast { animation: none; }
+}
+
+/* Live map: one ripple when a visitor arrives in a city */
+@keyframes map-ping { 0% { transform: scale(1); opacity: 0.35; } 100% { transform: scale(2.6); opacity: 0; } }
+.map-ping { transform-box: fill-box; transform-origin: center; animation: map-ping 1.6s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .map-ping { display: none; } }
+
+/* Admin: the whole window is the admin's grey, so no white band shows below short pages */
+html:has(.admin-root), html:has(.admin-root) body { background: var(--surface); }
+
+/* ---------- Admin: Apple-style materials and motion ---------- */
+/* dark admin follows iOS: true black page, raised grey cards */
+html.dark:has(.admin-root) {
+  --surface: #000;
+  --card: #1c1c1e;
+  --tile: #2c2c2e;
+  --line: rgba(255, 255, 255, 0.1);
+}
+/* a card: hairline edge and a soft, wide shadow instead of an outline */
+.a-card {
+  background: var(--card);
+  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04), 0 10px 28px -14px rgba(0, 0, 0, 0.12);
+}
+html.dark .a-card { box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.08); }
+/* things you can tap give a little, then spring back */
+.a-press { transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.25), box-shadow 0.25s ease; }
+.a-press:active { transform: scale(0.97); transition-duration: 0.12s; }
+@media (hover: hover) {
+  .a-lift:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.06), 0 2px 4px rgba(0, 0, 0, 0.04), 0 18px 40px -16px rgba(0, 0, 0, 0.2);
+  }
+  html.dark .a-lift:hover { box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.16); }
+}
+/* cards arrive one after another */
+.a-stagger > * { animation: admin-in 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.a-stagger > *:nth-child(2) { animation-delay: 50ms; }
+.a-stagger > *:nth-child(3) { animation-delay: 100ms; }
+.a-stagger > *:nth-child(4) { animation-delay: 150ms; }
+.a-stagger > *:nth-child(5) { animation-delay: 200ms; }
+.a-stagger > *:nth-child(6) { animation-delay: 250ms; }
+.a-stagger > *:nth-child(n + 7) { animation-delay: 300ms; }
+/* numbers roll into place, digit by digit */
+@keyframes a-digit { from { transform: translateY(0.5em); opacity: 0; filter: blur(3px); } to { transform: none; opacity: 1; filter: none; } }
+.a-digit { display: inline-block; white-space: pre; animation: a-digit 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+/* chart bars grow up from the baseline */
+@keyframes a-grow { from { transform: scaleY(0); } to { transform: none; } }
+.a-grow { transform-origin: bottom; animation: a-grow 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+/* sheets slide all the way up from the bottom edge on phones, like iOS */
+@keyframes a-sheet-up { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes a-sheet-pop { from { transform: translateY(14px) scale(0.97); opacity: 0; } to { transform: none; opacity: 1; } }
+.admin-sheet { animation: a-sheet-up 0.5s cubic-bezier(0.32, 0.72, 0, 1) both; }
+@media (min-width: 640px) { .admin-sheet { animation: a-sheet-pop 0.32s cubic-bezier(0.32, 0.72, 0, 1) both; } }
+.a-seg-pill { transition: transform 0.45s cubic-bezier(0.32, 0.72, 0, 1), width 0.45s cubic-bezier(0.32, 0.72, 0, 1); }
+@media (prefers-reduced-motion: reduce) {
+  .a-stagger > *, .a-digit, .a-grow, .admin-sheet { animation: none; }
+  .a-press, .a-seg-pill { transition: none; }
+}
+/* Admin: slim scrollbars inside cards */
+.a-scroll { scrollbar-width: thin; scrollbar-color: rgba(0, 0, 0, 0.18) transparent; }
+html.dark .a-scroll { scrollbar-color: rgba(255, 255, 255, 0.22) transparent; }

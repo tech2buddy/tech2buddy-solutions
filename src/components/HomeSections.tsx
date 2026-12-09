@@ -14,9 +14,9 @@ import { projects } from "@/lib/work";
 import { site, waLink } from "@/lib/site";
 
 const paths: { href: string; visual: React.ReactNode; eyebrow: string; title: string; body: string; who: string; tint: string }[] = [
-  { href: "/services", visual: <CodeToUI />, eyebrow: "Studio", title: "Build software", body: "Websites, apps and business systems, engineered to last.", who: "For business owners and teams", tint: "#eef2ff" },
-  { href: "/store", visual: <OrderOnline />, eyebrow: "Store", title: "Buy tech", body: "Chargers, audio and accessories, delivered. Bulk orders welcome.", who: "For students, staff and anyone", tint: "#fff6e6" },
-  { href: "/business", visual: <QuoteDoc />, eyebrow: "For business", title: "Procure with us", body: "Quotes, contracts, RFQs and tenders, done properly.", who: "For procurement and government", tint: "#ecfdf5" },
+  { href: "/services", visual: <CodeToUI />, eyebrow: "Studio", title: "Build software", body: "Websites, apps and systems that keep working long after launch.", who: "For business owners and teams", tint: "#eef2ff" },
+  { href: "/store", visual: <OrderOnline />, eyebrow: "Store", title: "Buy tech", body: "Chargers, earphones and accessories, delivered to you. Buying in bulk? Just ask.", who: "For anyone who needs tech", tint: "#fff6e6" },
+  { href: "/business", visual: <QuoteDoc />, eyebrow: "For business", title: "Buy for your organisation", body: "Quotes, purchase orders, RFQs and tenders, with all the paperwork you need.", who: "For procurement teams and government", tint: "#ecfdf5" },
 ];
 
 export function Paths() {
@@ -91,7 +91,7 @@ export function FeaturedWork() {
         <div>
           <p className="eyebrow">Selected work</p>
           <h2 className="h-section mt-4">
-            <RevealLines lines={["Built to perform."]} />
+            <RevealLines lines={["Things we've built."]} />
           </h2>
         </div>
         <div className="flex items-center gap-3">
@@ -117,7 +117,7 @@ export function FeaturedWork() {
           const el = e.currentTarget;
           setAt(Math.round((el.scrollLeft / Math.max(1, el.scrollWidth - el.clientWidth)) * (projects.length - 1)));
         }}
-        className="no-scrollbar mt-12 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pb-4"
+        className="no-scrollbar mt-12 flex snap-x snap-mandatory gap-4 overflow-x-auto overflow-y-hidden overscroll-x-contain scroll-smooth pb-4"
         style={{ paddingInline: gutter, scrollPaddingInline: gutter }}
       >
         {projects.map((p) => (
@@ -149,9 +149,9 @@ export function FeaturedWork() {
 
 const promises = [
   { k: "Fixed price", v: "A clear quote before we start. No surprise invoices." },
-  { k: "Signed contract", v: "Scope, timeline and NDA agreed in writing." },
-  { k: "You own it", v: "All code, design and accounts handed over to you." },
-  { k: "Proper paperwork", v: "Formal quotes, invoices and your PO process, finance-ready." },
+  { k: "Signed contract", v: "What we'll build and by when, agreed in writing. We'll sign an NDA too." },
+  { k: "You own it", v: "When it's done, the code, designs and accounts are yours." },
+  { k: "Proper paperwork", v: "Proper quotes and invoices, and we work with your purchase orders." },
 ];
 
 export function Promises() {
@@ -159,13 +159,13 @@ export function Promises() {
     <section className="mx-auto max-w-[1280px] px-5 pt-28 md:px-8 md:pt-36">
       <div className="mb-12 flex flex-col justify-between gap-6 md:flex-row md:items-end">
         <div>
-          <p className="eyebrow">Why teams choose us</p>
+          <p className="eyebrow">Why people work with us</p>
           <h2 className="h-section mt-4">
             <RevealLines lines={["No surprises.", <span key="2" className="text-muted">In writing.</span>]} />
           </h2>
         </div>
         <p className="max-w-sm text-muted">
-          Trading since {site.founded}. We started by selling tech to students; now we build the software businesses run on.{" "}
+          We&apos;ve been in business since {site.founded}. We started out selling tech to fellow students, and today we build software for businesses too.{" "}
           <Link href="/about" className="font-medium text-ink underline decoration-line underline-offset-4 hover:decoration-ink">
             Our story
           </Link>
@@ -208,7 +208,7 @@ export function HomeCTA() {
           <RevealLines lines={["Got an idea?", <span key="2" className="text-white/60">We&apos;re all eyes.</span>]} />
         </h2>
         <p className="mt-4 max-w-md text-[16px] leading-relaxed text-white/80 md:text-[17px]">
-          Tell us what you&apos;re building. Within 24 hours you get a reply from the person who&apos;ll build it, with next steps and a ballpark.
+          Tell us what you have in mind. Within 24 hours, the person who&apos;ll build it will reply with next steps and a rough price.
         </p>
         <div className="mt-7 flex flex-wrap gap-3">
           <Button href="/contact" variant="light" size="lg" arrow>

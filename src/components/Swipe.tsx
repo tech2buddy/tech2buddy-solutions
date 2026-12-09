@@ -14,9 +14,9 @@ type Bp = "sm" | "md" | "lg";
 
 // Full class names (Tailwind only sees whole strings)
 const railReset: Record<Bp, string> = {
-  sm: "sm:mx-0 sm:grid sm:overflow-visible sm:px-0 sm:pb-0",
-  md: "md:mx-0 md:grid md:overflow-visible md:px-0 md:pb-0",
-  lg: "lg:mx-0 lg:grid lg:overflow-visible lg:px-0 lg:pb-0",
+  sm: "sm:mx-0 sm:grid sm:overflow-visible sm:px-0 sm:pb-0 sm:pt-0 sm:mt-0",
+  md: "md:mx-0 md:grid md:overflow-visible md:px-0 md:pb-0 md:pt-0 md:mt-0",
+  lg: "lg:mx-0 lg:grid lg:overflow-visible lg:px-0 lg:pb-0 lg:pt-0 lg:mt-0",
 };
 const itemReset: Record<Bp, string> = {
   sm: "sm:w-auto sm:max-w-none",
@@ -78,7 +78,7 @@ export default function Swipe({
         ref={rail}
         role="region"
         aria-label={label}
-        className={`no-scrollbar relative -mx-5 flex snap-x snap-proximity scroll-px-5 gap-3 overflow-x-auto overscroll-x-contain px-5 pb-1 ${railReset[bp]} ${grid}`}
+        className={`no-scrollbar relative -mx-5 flex touch-pan-x touch-pan-y snap-x snap-proximity scroll-px-5 gap-3 overflow-x-auto overflow-y-hidden overscroll-x-contain px-5 pb-2 pt-2 -mt-2 ${railReset[bp]} ${grid}`}
       >
         {items.map((c, i) => (
           <div key={i} className={`shrink-0 snap-start ${item} ${itemReset[bp]}`}>

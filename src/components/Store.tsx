@@ -1,5 +1,6 @@
 "use client";
 
+import { sum } from "@/lib/money";
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -146,7 +147,7 @@ function ProductTile({ p, qty, onOpen, onAdd }: { p: Product; qty: number; onOpe
 
 function Bundle({ b, onAdd, added, onPick }: { b: (typeof bundles)[number]; onAdd: () => void; added: boolean; onPick: (c: string) => void }) {
   const items = b.codes.map(byCode);
-  const total = items.reduce((s, p) => s + p.price, 0);
+  const total = sum(items.map((p) => p.price));
   return (
     <div className="flex h-full flex-col rounded-2xl p-6 sm:p-8 tint tint-product light-zone" style={{ background: GREY }}>
       <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-muted">Bundle · {items.length} items</p>

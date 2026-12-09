@@ -10,7 +10,7 @@ type Place = "studio" | "work" | "store" | "business" | "about";
 const doors: { id: Place; group: "studio" | "store" | "business" | "about"; href: string; eyebrow: string; title: string; body: string; tint: string }[] = [
   { id: "studio", group: "studio", href: "/services", eyebrow: "Studio", title: "Build software", body: "Websites, apps and business systems, with prices upfront.", tint: "#eef2ff" },
   { id: "store", group: "store", href: "/store/shop", eyebrow: "Store", title: "Buy tech", body: "Chargers, audio and accessories. Order online, delivered.", tint: "#fff6e6" },
-  { id: "business", group: "business", href: "/business", eyebrow: "For business", title: "Buy for your organisation", body: "Quotes, POs, RFQs, tenders and bulk supply.", tint: "#ecfdf5" },
+  { id: "business", group: "business", href: "/business", eyebrow: "For business", title: "Buy for your organisation", body: "Quotes, purchase orders, RFQs, tenders and bulk orders.", tint: "#ecfdf5" },
 ];
 
 /**
@@ -49,7 +49,7 @@ export default function Crossroads({ current }: { current: Place }) {
             <span>
               <span className="block text-[13px] font-semibold text-white/50">Not sure?</span>
               <span className="mt-1.5 block text-xl font-semibold tracking-tight">Help me choose</span>
-              <span className="mt-1 block text-[14px] leading-relaxed text-white/60">Two quick questions and Buddy points the way.</span>
+              <span className="mt-1 block text-[14px] leading-relaxed text-white/60">Answer two quick questions and Buddy will point the way.</span>
             </span>
             <span aria-hidden className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white text-ink transition-all duration-500 group-hover:-rotate-45 group-hover:bg-blue group-hover:text-white">
               →

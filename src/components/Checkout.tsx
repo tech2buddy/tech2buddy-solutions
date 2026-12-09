@@ -1,5 +1,6 @@
 "use client";
 
+import { lineTotal } from "@/lib/money";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -242,7 +243,7 @@ export default function Checkout() {
                 </button>
               </span>
             </span>
-            <span className="text-[14px] font-semibold tabular-nums">{formatRand(p.price * n)}</span>
+            <span className="text-[14px] font-semibold tabular-nums">{formatRand(lineTotal(p.price, n))}</span>
           </li>
         ))}
       </ul>

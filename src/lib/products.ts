@@ -147,5 +147,5 @@ export const products: Product[] = [
   },
 ];
 
-export const formatRand = (n: number) => `R${n.toLocaleString("en-ZA")}`;
+export { rand as formatRand } from "./money";
 export const productByCode = (code: string) => products.find((p) => p.code === code);

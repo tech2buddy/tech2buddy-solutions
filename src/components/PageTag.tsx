@@ -7,7 +7,7 @@ import { FadeUp } from "./Reveal";
  */
 
 type Division = "studio" | "store" | "business" | "company";
-export type Page = "services" | "work" | "store" | "shop" | "checkout" | "business" | "contact" | "about" | "brand";
+export type Page = "services" | "work" | "store" | "shop" | "checkout" | "business" | "contact" | "about" | "brand" | "ecommerce";
 
 const colours: Record<Division, { name: string; href: string; bg: string; fg: string }> = {
   studio: { name: "Studio", href: "/services", bg: "#eef2ff", fg: "#2f5bff" },
@@ -31,6 +31,7 @@ const icon = {
 const pages: Record<Page, { label: string; division: Division; icon: keyof typeof icon; parent?: boolean }> = {
   services: { label: "Services", division: "studio", icon: "code", parent: true },
   work: { label: "Our work", division: "studio", icon: "grid", parent: true },
+  ecommerce: { label: "E-commerce", division: "studio", icon: "bag", parent: true },
   store: { label: "Store", division: "store", icon: "bag" },
   shop: { label: "Shop", division: "store", icon: "basket", parent: true },
   checkout: { label: "Checkout", division: "store", icon: "lock", parent: true },

@@ -1,5 +1,6 @@
 "use client";
 
+import { lineTotal } from "@/lib/money";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -117,7 +118,7 @@ function Gallery({ p }: { p: Product }) {
         <div
           ref={rail}
           onScroll={(e) => setAt(Math.round(e.currentTarget.scrollLeft / Math.max(1, e.currentTarget.clientWidth)))}
-          className="no-scrollbar flex h-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain"
+          className="no-scrollbar flex h-full snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain"
           role="region"
           aria-label={`${p.name} pictures`}
         >
@@ -346,7 +347,7 @@ export default function ProductSheet({
                     </Section>
                     <Section title="Delivery and warranty">
                       <p>
-                        Order online through the basket and we&apos;ll confirm your order, deliver it or have it ready to collect, and send your invoice. Every
+                        Order through the basket and we&apos;ll confirm your order, deliver it or get it ready for you to collect, and send your invoice. Every
                         item is checked before it leaves us and comes with a {p.warranty} warranty.
                       </p>
                       <a href={waLink(`Hi Tech2Buddy, I have a question about the ${p.name} (${p.code}).`)} target="_blank" rel="noreferrer" className="mt-2 inline-block font-medium text-blue">
@@ -377,7 +378,7 @@ export default function ProductSheet({
                 <div className="sticky bottom-0 flex items-center gap-3 border-t border-line bg-white/95 px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur lg:static lg:px-8 lg:py-4">
                   <div className="min-w-0 flex-1">
                     <p className="text-[12px] text-muted">{setQty && qty ? `${qty} in your basket` : "Price"}</p>
-                    <p className="text-lg font-semibold tracking-tight">{formatRand(p.price * Math.max(1, qty ?? 0))}</p>
+                    <p className="text-lg font-semibold tracking-tight">{formatRand(lineTotal(p.price, Math.max(1, qty ?? 0)))}</p>
                   </div>
                   {setQty && qty && basketHref ? (
                     <a href={basketHref} className="flex h-12 items-center rounded-full bg-ink px-5 text-[15px] font-medium text-white transition-colors hover:bg-blue">

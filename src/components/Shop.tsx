@@ -155,11 +155,11 @@ export default function Shop() {
   const total = lines.reduce((s, l) => s + l.n * l.p.price, 0);
   return (
     <section className="mx-auto max-w-[1280px] px-5 pt-24 md:px-8 md:pt-28">
-      <PageIntro page="shop" title="Shop the" muted="full range." sub="Chargers, power, audio and accessories. Order online and pay securely." />
+      <PageIntro page="shop" title="Shop the" muted="full range." sub="Chargers, power banks, earphones and accessories. Order online and pay safely." />
 
       {/* Filters */}
       <FadeUp className="mt-6 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] lg:mx-0 lg:px-0">
+        <div className="-mx-5 flex gap-2 overflow-x-auto overflow-y-hidden overscroll-x-contain px-5 pb-1 [scrollbar-width:none] lg:mx-0 lg:px-0">
           {categories.map((c) => (
             <button
               key={c}
@@ -270,7 +270,7 @@ export default function Shop() {
             >
               Ask us on WhatsApp
             </a>
-            , we can usually source it.
+            . We can usually get it for you.
           </p>
         </div>
       )}

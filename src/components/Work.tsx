@@ -97,7 +97,7 @@ function Clients() {
       <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
         <h3 className="text-2xl font-semibold tracking-[-0.03em] md:text-3xl">Companies we work with</h3>
         <p className="max-w-sm text-muted">
-          {clients.length ? "Teams across South Africa trust us with their products." : "We're onboarding our first studio partners for 2027. Your logo could be here."}
+          {clients.length ? "Teams across South Africa trust us with their products." : "We're taking on our first studio clients for 2027. Your logo could be here."}
         </p>
       </div>
       <ul className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
@@ -123,7 +123,7 @@ function Clients() {
 export default function Work() {
   return (
     <section id="work" className="mx-auto max-w-[1280px] px-5 pt-24 md:px-8 md:pt-28">
-      <PageIntro page="work" title="Built to perform." muted="Designed to last." sub="A look at projects from the studio." />
+      <PageIntro page="work" title="Things we've built." muted="Designed to last." sub="Some of the projects our studio has worked on." />
       <div className="mt-12 space-y-24 md:mt-16 md:space-y-32">
         {projects.map((p, i) => (
           <ProjectRow key={p.slug} p={p} index={i} />

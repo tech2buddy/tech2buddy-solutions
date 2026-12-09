@@ -10,37 +10,37 @@ const models = [
   {
     name: "Project",
     price: "Fixed price",
-    best: "A defined build: a website, app or system.",
-    points: ["Written scope & quote", "50% deposit, 50% on launch", "Launch support included"],
+    best: "One clear job: a website, an app or a system.",
+    points: ["Written plan and quote", "Half to start, half at launch", "Launch support included"],
   },
   {
     name: "Care plan",
     price: "Monthly retainer",
-    best: "Keeping live products fast, secure and improving.",
-    points: ["Hosting, updates & backups", "Agreed response times (SLA)", "Monthly improvement hours"],
+    best: "We keep your site or app fast, safe and up to date.",
+    points: ["Hosting, updates & backups", "Agreed response times", "Hours each month for improvements"],
     featured: true,
   },
   {
     name: "Partner",
     price: "Contract / tender",
-    best: "Larger programmes, tenders and subcontracting.",
-    points: ["Dedicated delivery team", "Formal reporting & milestones", "Subcontracting for main contractors"],
+    best: "Bigger projects, tenders and work for main contractors.",
+    points: ["A team just for your project", "Regular reports and set milestones", "We can subcontract for main contractors"],
   },
 ];
 
 const steps = [
-  { title: "Discover", body: "We learn your business, users and goals.", gets: "Scope document & fixed quote" },
-  { title: "Design", body: "Wireframes, then polished screens.", gets: "Clickable prototype" },
-  { title: "Build", body: "Engineered properly, reviewed and tested.", gets: "Weekly staging links" },
-  { title: "Launch", body: "Go-live, analytics and full handover.", gets: "Live product & documentation" },
+  { title: "Discover", body: "We get to know your business, your customers and your goals.", gets: "A written plan and a fixed quote" },
+  { title: "Design", body: "Rough sketches first, then the finished screens.", gets: "A preview you can click through" },
+  { title: "Build", body: "We build it, check it and test it properly.", gets: "A link to try it every week" },
+  { title: "Launch", body: "We put it live, set up visitor stats and hand everything over.", gets: "Your live product and a how-to guide" },
   { title: "Support", body: "We stay on to keep it running and improving.", gets: "Monthly report" },
 ];
 
 const standards = [
-  "Code reviewed on every change",
-  "Automated testing before release",
-  "Daily backups & uptime monitoring",
-  "POPIA-conscious data handling",
+  "Every change is reviewed",
+  "Automatic tests before every release",
+  "Daily backups, and alerts if your site goes down",
+  "Personal data handled the way POPIA requires",
   "Accessible, mobile-first design",
   "Full documentation & handover",
 ];
@@ -108,8 +108,8 @@ export default function Process() {
         <div className="panel grid gap-6 p-6 md:grid-cols-12 md:gap-10 md:p-12">
           <div className="md:col-span-4">
             <p className="eyebrow">Engineering standards</p>
-            <h3 className="mt-3 text-[26px] font-semibold tracking-[-0.035em] md:text-3xl">Quality you can audit.</h3>
-            <p className="mt-3 text-muted">Every project ships with the same non-negotiables.</p>
+            <h3 className="mt-3 text-[26px] font-semibold tracking-[-0.035em] md:text-3xl">Quality you can check.</h3>
+            <p className="mt-3 text-muted">Every project gets these, whatever its size.</p>
           </div>
           <ul className="grid grid-cols-2 gap-2 sm:gap-3 md:col-span-8">
             {standards.map((s) => (

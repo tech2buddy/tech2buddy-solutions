@@ -1,3 +1,4 @@
+import { toCents } from "@/lib/money";
 import { priceOrder, saMobile, isEmail, provinces, type Method } from "@/lib/order";
 import { signCheckout } from "@/lib/payfast";
 import { formatRand } from "@/lib/products";
@@ -65,7 +66,7 @@ export async function POST(request: Request) {
     email_address: clip(email, 100),
     cell_number: phone,
     m_payment_id: id,
-    amount: order.total.toFixed(2),
+    amount: (toCents(order.total) / 100).toFixed(2), // PayFast wants Rand with exactly two decimals
     item_name: `Tech2Buddy order ${id}`,
     item_description: clip(`${items}${order.shipping ? ` + delivery ${formatRand(order.shipping)}` : ""}`, 255),
     // shown to you in the PayFast dashboard and payment emails

@@ -12,6 +12,7 @@ const columns = [
       { label: "Work", href: "/work" },
       { label: "Services", href: "/services" },
       { label: "Pricing", href: "/services#pricing" },
+      { label: "E-commerce", href: "/e-commerce" },
       { label: "How we work", href: "/services#process" },
     ],
   },
@@ -63,8 +64,8 @@ export default function Footer() {
           {/* Statement + status */}
           <div className="lg:col-span-5">
             <p className="font-display text-[28px] font-semibold leading-[1.1] tracking-[-0.035em] md:text-[34px]">
-              Software for South African business.
-              <span className="text-muted"> Tech for everyone else.</span>
+              Software for South African businesses.
+              <span className="text-muted"> Tech for everyone.</span>
             </p>
             <a
               href={`mailto:${site.email}`}
@@ -121,7 +122,7 @@ export default function Footer() {
       </div>
 
       <div className="mx-auto mt-6 flex max-w-[1280px] flex-col justify-between gap-3 border-t border-line px-5 py-6 text-[13px] text-muted sm:flex-row sm:items-center md:px-8 sm:pr-24 md:pr-28">
-        <span>© 2026 Tech2Buddy. Designed and engineered in South Africa.</span>
+        <span>© 2026 Tech2Buddy. Made in South Africa.</span>
         <button
           type="button"
           onClick={() => window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" })}

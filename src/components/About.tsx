@@ -9,16 +9,16 @@ import { RevealLines, FadeUp } from "./Reveal";
 import { site, waLink } from "@/lib/site";
 
 const story = [
-  { when: "2024", title: "A store, started at varsity", body: "Tech2Buddy began selling chargers and accessories to fellow students: fair prices, WhatsApp ordering, delivered on campus.", done: true },
-  { when: "2026", title: "The studio opens", body: "The same care goes into software: websites, apps and business systems for South African companies.", done: true },
-  { when: "2027", title: "First client systems & care plans", body: "Deliver our first client builds and grow recurring support revenue alongside the store.", done: false },
-  { when: "2028", title: "Public-sector ready, small team", body: "Fully registered for tenders, partnering with larger contractors, and hiring our first engineers.", done: false },
+  { when: "2024", title: "A store, started at varsity", body: "Tech2Buddy started by selling chargers and accessories to fellow students at fair prices, with WhatsApp ordering and delivery on campus.", done: true },
+  { when: "2026", title: "The studio opens", body: "We bring the same care to software: websites, apps and business systems for South African companies.", done: true },
+  { when: "2027", title: "First client projects and care plans", body: "Finish our first client projects and grow monthly support work alongside the store.", done: false },
+  { when: "2028", title: "Ready for government work", body: "Fully registered for tenders, working with bigger contractors, and hiring our first developers.", done: false },
 ];
 
 const model = [
-  { k: "Store", v: "Tech accessories for students, offices and bulk buyers. Revenue since day one.", tag: "Now" },
-  { k: "Studio", v: "Fixed-price builds: websites, apps and business systems.", tag: "Now" },
-  { k: "Care plans", v: "Monthly hosting, support and improvements for what we build. Recurring revenue.", tag: "Growing" },
+  { k: "Store", v: "Tech accessories for students, offices and bulk buyers. Making money since day one.", tag: "Now" },
+  { k: "Studio", v: "Websites, apps and business systems, built for a fixed price.", tag: "Now" },
+  { k: "Care plans", v: "Monthly hosting, support and improvements for the things we build.", tag: "Growing" },
 ];
 
 export default function About() {
@@ -27,9 +27,9 @@ export default function About() {
     <section className="mx-auto max-w-[1280px] px-5 pb-28 pt-24 md:px-8 md:pb-36 md:pt-28">
       <PageIntro
         page="about"
-        title="Started in a varsity res."
+        title="It started in a varsity res."
         muted="Built to last."
-        sub={`One brand, two businesses that feed each other: a tech store that has traded since ${site.founded}, and a software studio that builds what South African businesses run on.`}
+        sub={`One brand, two businesses that help each other: a tech store that's been trading since ${site.founded}, and a software studio that builds the tools South African businesses need.`}
       />
 
       {/* Story and plan */}
@@ -83,7 +83,7 @@ export default function About() {
           </h2>
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted">
             {f.bio ||
-              "No account managers or hand-offs. The person who scopes your project is the person who builds it, and stays on to support it."}
+              "No account managers, and nobody passing you along. The person who plans your project builds it, and stays on to support it."}
           </p>
           {f.linkedin && (
             <div className="mt-6">
@@ -130,7 +130,7 @@ export default function About() {
           <RevealLines lines={["Building something", <span key="2" className="text-white/50">worth backing.</span>]} />
         </h2>
         <p className="mt-4 max-w-lg text-[16px] leading-relaxed text-white/60 md:text-[17px]">
-          Main contractors, suppliers and early investors: we&apos;d love to talk. Ask for our company profile and plan.
+          Are you a main contractor, a supplier or an early investor? We&apos;d love to talk. Ask us for our company profile and business plan.
         </p>
         <div className="mt-7 flex flex-wrap gap-3">
           <Button href={`mailto:${site.email}?subject=${encodeURIComponent("Partnership / investor enquiry")}`} variant="light" size="lg" arrow>

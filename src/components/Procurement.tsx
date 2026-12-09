@@ -11,17 +11,17 @@ import { site } from "@/lib/site";
 
 const offer = [
   { title: "Formal quotations & invoices", body: "Itemised quotes, purchase orders and invoices your finance team can process." },
-  { title: "Signed agreements", body: "Service agreements, NDAs and SLAs before work starts." },
-  { title: "RFQs & tenders", body: "We respond to RFQs and tenders with full documentation." },
-  { title: "Subcontracting partner", body: "A reliable delivery partner for main contractors on larger programmes." },
+  { title: "Signed agreements", body: "Service agreements, NDAs and support agreements, signed before work starts." },
+  { title: "RFQs & tenders", body: "We respond to RFQs and tenders with all the documents you need." },
+  { title: "Subcontracting partner", body: "A partner main contractors can rely on for bigger projects." },
 ];
 
 const faqs = [
-  { q: "How do payments work?", a: "For projects: a 50% deposit to start and 50% on launch, or milestone payments for larger work. Care plans are billed monthly. We can also work to your purchase-order process." },
+  { q: "How do payments work?", a: "For projects, you pay half to start and half at launch, or in stages for bigger work. Care plans are billed monthly. We can also work with your purchase order process." },
   { q: "Who owns the code and design?", a: "You do. Once the project is paid, all code, designs, domains and accounts are yours, in writing." },
   { q: "Will you sign an NDA?", a: "Yes. We're happy to sign your NDA, or provide ours, before you share any details." },
   { q: "How long does a project take?", a: "A one-page starter site takes about a week, a bigger business website 2–4 weeks, and apps and systems 6–12 weeks. You get a timeline with your quote." },
-  { q: "What happens after launch?", a: "You can take over completely with full documentation, or stay on a care plan with agreed response times." },
+  { q: "What happens after launch?", a: "You can take it over yourself, with full instructions, or stay on a care plan and we'll keep looking after it." },
   { q: "Do you work with the public sector?", a: "Yes. We respond to RFQs and tenders, and partner with larger contractors on bigger programmes." },
 ];
 

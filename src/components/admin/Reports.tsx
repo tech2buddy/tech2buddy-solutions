@@ -1,0 +1,123 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import { rand, useAdmin } from "@/lib/admin/store";
+import { accountantCsv, profitReport } from "@/lib/admin/reports";
+import { BarIcon, Btn, Card, download, Empty, Page, ScrollArea, Stat } from "./ui";
+import { Locked, usePlan } from "./Plan";
+
+/** The last 12 months, newest first, as [start, end) times. */
+function months(now: number) {
+  const d = new Date(now);
+  return Array.from({ length: 12 }, (_, i) => {
+    const start = new Date(d.getFullYear(), d.getMonth() - i, 1);
+    const end = new Date(d.getFullYear(), d.getMonth() - i + 1, 1);
+    return { key: `${start.getFullYear()}-${String(start.getMonth() + 1).padStart(2, "0")}`, label: start.toLocaleDateString("en-ZA", { month: "long", year: "numeric" }), from: start.getTime(), to: end.getTime() };
+  });
+}
+
+function ReportsBody() {
+  const { orders, products, settings } = useAdmin();
+  const [now] = useState(() => Date.now());
+  const all = months(now);
+  const [key, setKey] = useState(all[0].key);
+  const m = all.find((x) => x.key === key) ?? all[0];
+  const r = profitReport(orders, products, m.from, m.to);
+
+  const exportCsv = () => {
+    const csv = accountantCsv(orders, m.from, m.to, !!settings.store.vatNumber);
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv" })); // the mark makes Excel read R and names correctly
+    a.download = `tech2buddy-sales-${m.key}.csv`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
+
+  return (
+    <Page
+      title="Reports"
+      sub="Profit on what you sold, and a sales file for your accountant."
+      phoneAction={<BarIcon label="Download for accountant" d={download} onClick={exportCsv} />}
+      actions={<Btn onClick={exportCsv}>Download for accountant</Btn>}
+    >
+      <div className="mb-4 flex items-center gap-2">
+        <select className="h-10 rounded-xl bg-black/[0.045] px-3 text-[15px] font-medium dark:bg-white/[0.08] md:h-9 md:text-[14px]" value={key} onChange={(e) => setKey(e.target.value)} aria-label="Month">
+          {all.map((x) => (
+            <option key={x.key} value={x.key}>
+              {x.label}
+            </option>
+          ))}
+        </select>
+        <span className="text-[13px] text-muted">
+          {r.orders} order{r.orders === 1 ? "" : "s"}
+        </span>
+      </div>
+
+      <div className="a-stagger mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Stat label="Sales (items)" value={rand(r.sales)} sub={r.refunds ? `after ${rand(r.refunds)} refunds` : "after discounts"} />
+        <Stat label="Cost of items" value={rand(r.cost)} sub="today's cost prices" />
+        <Stat label="Gross profit" value={rand(r.profit)} />
+        <Stat label="Margin" value={`${r.margin}%`} sub="of sales" />
+      </div>
+
+      {r.missingCost.length > 0 && (
+        <p className="mb-4 rounded-2xl bg-[#fff1d6] p-3 text-[13.5px] text-[#8a5300] dark:bg-[#fbbf72]/15 dark:text-[#fcd34d]">
+          No cost price on {r.missingCost.slice(0, 3).join(", ")}
+          {r.missingCost.length > 3 ? ` and ${r.missingCost.length - 3} more` : ""}, so their profit shows too high.{" "}
+          <Link href="/admin/products" className="font-semibold underline">
+            Add cost prices
+          </Link>
+        </p>
+      )}
+
+      <Card title="By product" flush>
+        {r.rows.length === 0 ? (
+          <Empty>No sales this month.</Empty>
+        ) : (
+          <ScrollArea>
+            <table className="w-full min-w-[560px] text-[14px]">
+              <thead>
+                <tr className="text-left text-[12.5px] text-muted">
+                  <th className="px-4 py-2 font-medium md:px-5">Product</th>
+                  <th className="px-2 py-2 text-right font-medium">Sold</th>
+                  <th className="px-2 py-2 text-right font-medium">Sales</th>
+                  <th className="px-2 py-2 text-right font-medium">Cost</th>
+                  <th className="px-4 py-2 text-right font-medium md:px-5">Profit</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--line)]">
+                {r.rows.map((p) => (
+                  <tr key={p.code}>
+                    <td className="px-4 py-2.5 md:px-5">
+                      <p className="font-medium">{p.name}</p>
+                      <p className="text-[12.5px] text-muted">{p.code}</p>
+                    </td>
+                    <td className="px-2 text-right tabular-nums">{p.qty}</td>
+                    <td className="px-2 text-right tabular-nums">{rand(p.sales)}</td>
+                    <td className="px-2 text-right tabular-nums">{p.costKnown ? rand(p.cost) : "–"}</td>
+                    <td className="px-4 text-right font-semibold tabular-nums md:px-5">{rand(p.profit)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </ScrollArea>
+        )}
+      </Card>
+      <p className="mt-3 px-1 text-[12.5px] text-muted">
+        Delivery fees are left out: they pay the courier. Profit here is before PayFast fees and running costs; see Payouts for fees. Amounts include VAT
+        {settings.store.vatNumber ? "; the accountant file shows the VAT in each order" : ""}.
+      </p>
+    </Page>
+  );
+}
+
+export default function Reports() {
+  const { has } = usePlan();
+  if (has("profit")) return <ReportsBody />;
+  return (
+    <Page title="Reports">
+      <Locked feature="profit">See your profit by product and month, and download a sales file for your accountant. Part of Pro, from R299 a month.</Locked>
+    </Page>
+  );
+}

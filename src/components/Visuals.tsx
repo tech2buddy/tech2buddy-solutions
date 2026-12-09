@@ -1,5 +1,6 @@
 "use client";
 
+import { lineTotal, linesTotal } from "@/lib/money";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/react";
 import Mark from "./Mark";
@@ -105,7 +106,7 @@ const basketDemo = [
   { p: products[1], n: 1 },
   { p: products[3], n: 2 },
 ];
-const basketTotal = basketDemo.reduce((t, l) => t + l.p.price * l.n, 0);
+const basketTotal = linesTotal(basketDemo.map((l) => ({ price: l.p.price, qty: l.n })));
 const track = ["Order placed", "Packed", "Out for delivery", "Delivered"];
 
 /** Shopping online, start to finish: items drop into the basket, checkout, paid, then the order tracks itself home. */
@@ -134,7 +135,7 @@ export function OrderOnline({ className = "" }: { className?: string }) {
                     <span className="block truncate text-[13px] font-semibold">{p.name}</span>
                     <span className="block text-[11px] text-muted">Qty {n}</span>
                   </span>
-                  <span className="font-mono text-[12px] font-semibold">{formatRand(p.price * n)}</span>
+                  <span className="font-mono text-[12px] font-semibold">{formatRand(lineTotal(p.price, n))}</span>
                 </motion.div>
               ))}
             </AnimatePresence>

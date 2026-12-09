@@ -123,9 +123,9 @@ export default function HeroProof() {
   const reduce = useReducedMotion();
   const live = inView && !reduce;
   const cells = [
-    { visual: <Locked live={live} />, title: "Fixed price", body: "One quote, agreed upfront. It doesn't creep." },
-    { visual: <Deadline live={live} />, title: "Reply in 24h", body: "Message now and you'll hear back by then." },
-    { visual: <Handover live={live} />, title: "100% yours", body: "Everything we build is handed over, in writing." },
+    { visual: <Locked live={live} />, title: "Fixed price", body: "We agree on one price before we start. It won't go up." },
+    { visual: <Deadline live={live} />, title: "Reply in 24h", body: "Send us a message and we'll reply within a day." },
+    { visual: <Handover live={live} />, title: "100% yours", body: "When it's done, the code and accounts belong to you." },
   ];
   return (
     <div ref={ref} className="mt-10 grid max-w-[600px] sm:mt-12 sm:grid-cols-3">

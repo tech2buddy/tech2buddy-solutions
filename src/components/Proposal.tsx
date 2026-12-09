@@ -83,14 +83,14 @@ function Brief({ type, budget, timeline }: { type: string; budget: string; timel
       <AnimatePresence>
         {tight && (
           <motion.p initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} className="overflow-hidden text-[13px] leading-relaxed text-[#b45309]">
-            <span className="mt-4 block rounded-2xl bg-[#fff6e6] p-3">Tight for this scope, but often doable: we can plan a smaller first version and grow it in phases.</span>
+            <span className="mt-4 block rounded-2xl bg-[#fff6e6] p-3">That&apos;s tight for this, but we can often make it work: we start with a smaller first version and add to it over time.</span>
           </motion.p>
         )}
       </AnimatePresence>
       <div className="mt-5 border-t border-line pt-5">
         <p className="text-[13px] font-semibold">What happens next</p>
         <ol className="mt-3 space-y-2.5 text-[14px]">
-          {["We reply within 24 hours", "A 30-minute call to scope it", "A fixed quote and signed agreement"].map((t, i) => (
+          {["We reply within 24 hours", "A 30-minute call to plan it", "A fixed quote and signed agreement"].map((t, i) => (
             <li key={t} className="flex items-center gap-3">
               <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-blue/10 text-[12px] font-semibold text-blue">{i + 1}</span>
               {t}
@@ -141,7 +141,7 @@ export default function Proposal() {
         page="contact"
         title="Tell us what"
         muted="you're building."
-        sub="Share a few details and we'll reply within 24 hours with next steps and, where possible, a ballpark quote."
+        sub="Share a few details and we'll reply within 24 hours with next steps and, if we can, a rough price."
       />
       <div className="mt-8 grid gap-8 lg:grid-cols-12 lg:gap-12">
         <div className="lg:col-span-5">
@@ -177,7 +177,7 @@ export default function Proposal() {
             <p className="mb-3 text-[15px] font-medium">Timeline</p>
             <Chips options={timelines} value={timeline} onChange={setTimeline} />
           </div>
-          <textarea name="message" required rows={4} placeholder="Tell us about the project, the problem it solves and who it's for." className={`${input} resize-none`} />
+          <textarea name="message" required rows={4} placeholder="What do you want to build, what problem will it solve, and who will use it?" className={`${input} resize-none`} />
           {/* side by side on every screen; on phones they share the width equally */}
           <div className="grid grid-cols-2 gap-2 sm:flex sm:gap-3">
             <Button type="submit" size="lg" arrow className="w-full max-sm:px-3 max-sm:text-[15px] sm:w-auto">

@@ -6,10 +6,10 @@ import Swipe from "./Swipe";
 import { offers } from "@/lib/pricing";
 
 const services = [
-  { title: "Websites", body: "Fast, mobile-first sites that turn visitors into customers. Booking, payments and WhatsApp built in.", tags: ["Company sites", "E-commerce", "Landing pages"] },
-  { title: "Web apps & portals", body: "Customer portals, dashboards and platforms, secure and built to scale.", tags: ["SaaS", "Portals", "Dashboards"] },
-  { title: "Mobile apps", body: "iOS and Android apps with real polish and real reliability.", tags: ["iOS", "Android", "Cross-platform"] },
-  { title: "Business systems", body: "Replace spreadsheets and paperwork with tools built around how you work.", tags: ["Stock & orders", "Quotes & invoicing", "Automation"] },
+  { title: "Websites", body: "Fast sites that work well on phones and turn visitors into customers. Bookings, payments and WhatsApp built in.", tags: ["Company sites", "E-commerce", "Landing pages"] },
+  { title: "Web apps & portals", body: "Customer portals, dashboards and online platforms. Secure, and ready to grow with you.", tags: ["SaaS", "Portals", "Dashboards"] },
+  { title: "Mobile apps", body: "iPhone and Android apps that look great and just work.", tags: ["iOS", "Android", "Cross-platform"] },
+  { title: "Business systems", body: "Swap spreadsheets and paperwork for tools that fit the way you already work.", tags: ["Stock & orders", "Quotes & invoicing", "Automation"] },
 ];
 
 export default function Services() {
@@ -19,7 +19,7 @@ export default function Services() {
         page="services"
         title="Everything you need,"
         muted="under one roof."
-        sub="Websites, apps and business systems, designed, built and looked after by one team."
+        sub="Websites, apps and business systems. One team designs them, builds them and looks after them."
         action={
           <Button href="/contact" arrow>
             Start a project
@@ -36,7 +36,7 @@ export default function Services() {
               <p className="eyebrow">Studio</p>
               <h3 className="mt-3 text-[26px] font-semibold leading-tight tracking-[-0.035em] md:text-4xl">From idea to launch, and beyond.</h3>
               <p className="mt-4 text-muted">
-                One team handles strategy, design, engineering and support. No hand-offs, no finger-pointing.
+                The same small team plans, designs, builds and supports your project. Nobody passes you along, and nobody passes the blame.
               </p>
             </div>
             <BuildPipeline className="mt-auto min-w-0 pt-7 sm:mt-0 sm:pt-0 lg:mt-auto lg:pt-10" />
@@ -82,7 +82,7 @@ function Pricing() {
             <RevealLines lines={["Clear prices.", <span key="2" className="text-muted">Fixed before we start.</span>]} />
           </h2>
         </div>
-        <p className="max-w-sm text-muted">Every project gets a fixed, itemised quote after a short call. These are honest starting points, not teasers.</p>
+        <p className="max-w-sm text-muted">After a short call, you get a fixed quote that lists every item. The prices below are real starting points.</p>
       </div>
       <Swipe className="mt-8 md:mt-12" bp="md" grid="md:grid-cols-2 md:gap-4 lg:grid-cols-5" item="w-[76%] max-w-[300px]" label="Prices">
         {shown.map((o, i) => (
@@ -109,7 +109,7 @@ function Pricing() {
       </Swipe>
       <div className="mt-6 flex flex-col items-start justify-between gap-4 rounded-[28px] bg-surface p-6 sm:flex-row sm:items-center">
         <p className="text-[15px] text-muted">
-          <span className="font-medium text-ink">Prices exclude VAT where applicable.</span> Payment 50% to start and 50% at launch, or by milestone.
+          <span className="font-medium text-ink">If VAT applies, it&apos;s added on top.</span> You pay half to start and half at launch, or in stages for bigger projects.
         </p>
         <Button href="/contact" arrow>
           Get a fixed quote

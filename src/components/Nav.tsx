@@ -7,11 +7,11 @@ import { AnimatePresence, motion } from "motion/react";
 import { Lockup } from "./EyeWordmark";
 import Button from "./Button";
 import { openGuide } from "./Guide";
-import { ThemeToggle } from "./Theme";
 
 export const links = [
   { href: "/work", label: "Work" },
   { href: "/services", label: "Services" },
+  { href: "/e-commerce", label: "E-commerce" },
   { href: "/store", label: "Store" },
   { href: "/business", label: "For business" },
   { href: "/about", label: "About" },
@@ -24,6 +24,7 @@ const menu = [
     links: [
       { href: "/services", label: "Services & pricing", sub: "Websites, apps and business systems" },
       { href: "/work", label: "Our work", sub: "Projects we've built" },
+      { href: "/e-commerce", label: "E-commerce", sub: "Your own online store, free to start" },
     ],
   },
   {
@@ -35,7 +36,7 @@ const menu = [
   },
   {
     title: "For business",
-    links: [{ href: "/business", label: "Buy from us", sub: "Quotes, POs, RFQs and tenders" }],
+    links: [{ href: "/business", label: "Buy from us", sub: "Quotes, purchase orders, RFQs and tenders" }],
   },
   {
     title: "Company",
@@ -46,14 +47,17 @@ const menu = [
   },
 ];
 
-export function Logo({ className = "", tone = "color" }: { className?: string; tone?: "color" | "white" }) {
-  // "Tech2Buddy Solutions": the wordmark, with a hairline running into a small spaced-out SOLUTIONS under it
+export function Logo({ className = "", tone = "color", size = 24 }: { className?: string; tone?: "color" | "white"; size?: number }) {
+  // "Tech2Buddy Solutions": the wordmark, with a hairline running into a small spaced-out SOLUTIONS under it.
+  // Everything scales from `size` (the wordmark's text size) so smaller copies keep the same proportions.
   return (
     <span className={`inline-flex flex-col ${className}`}>
-      <Lockup nav size={24} tone={tone} />
-      <span className={`mt-[4px] flex items-center gap-2 ${tone === "white" ? "text-white/60" : "text-ink/50"}`}>
+      <Lockup nav size={size} tone={tone} />
+      <span className={`flex items-center gap-2 ${tone === "white" ? "text-white/60" : "text-ink/50"}`} style={{ marginTop: size / 6 }}>
         <span className="h-px flex-1 bg-current opacity-50" />
-        <span className="mr-[-0.38em] text-[8.5px] font-semibold uppercase leading-none tracking-[0.38em]">Solutions</span>
+        <span className="mr-[-0.38em] font-semibold uppercase leading-none tracking-[0.38em]" style={{ fontSize: (size * 8.5) / 24 }}>
+          Solutions
+        </span>
       </span>
     </span>
   );
@@ -80,7 +84,7 @@ export default function Nav() {
   const active = links.find((l) => path === l.href || path.startsWith(l.href + "/"))?.href ?? null;
   const pill = hover ?? active;
   // pages that open on a full-bleed photo: the bar goes white over it until you scroll
-  const light = path === "/store" && !scrolled && !open;
+  const light = (path === "/store" || path === "/e-commerce") && !scrolled && !open;
 
   return (
     <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 md:px-5">
@@ -104,10 +108,6 @@ export default function Nav() {
           </ul>
 
           <div className="flex items-center gap-2">
-            <button type="button" onClick={openGuide} className={`hidden rounded-full px-4 py-2 text-[14px] transition-colors xl:inline-flex ${light ? "text-white/75 hover:bg-white/15 hover:text-white" : "text-ink/65 hover:bg-black/[0.05] hover:text-ink"}`}>
-              Not sure? Help me choose
-            </button>
-            <ThemeToggle className={light ? "bg-white/15 text-white backdrop-blur" : "bg-black/[0.04] text-ink"} />
             <span className="hidden sm:inline-flex">
               <Button href="/contact" size="sm" arrow>
                 Start a project
