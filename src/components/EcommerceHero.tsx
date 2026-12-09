@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "motion/react";
+import { AnimatePresence, motion, useInView, useReducedMotion, useScroll, useTransform } from "motion/react";
 import Button from "./Button";
 import { waLink } from "@/lib/site";
 
@@ -114,7 +114,7 @@ function OrderPop({ i }: { i: number }) {
           animate={{ opacity: 1, x: 0, scale: 1 }}
           exit={{ opacity: 0, y: -12, scale: 0.96 }}
           transition={{ type: "spring", stiffness: 320, damping: 26 }}
-          className="flex items-center gap-3 rounded-2xl bg-white/95 p-3 text-[#111] shadow-[0_20px_40px_-12px_rgba(0,0,0,.55)] backdrop-blur sm:p-3.5"
+          className="flex items-center gap-3 rounded-2xl bg-white p-3 text-[#111] shadow-[0_20px_40px_-12px_rgba(0,0,0,.55)] sm:p-3.5"
         >
           <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#34c759] text-white sm:h-10 sm:w-10">
             <svg viewBox="0 0 20 20" className="h-5 w-5" fill="none" aria-hidden>
@@ -138,7 +138,7 @@ function OrderPop({ i }: { i: number }) {
 function SalesToday({ total }: { total: number }) {
   const reduce = useReducedMotion();
   return (
-    <div className="rounded-2xl bg-[#0b0d1a]/80 px-4 py-3 shadow-[0_20px_40px_-12px_rgba(0,0,0,.6),inset_0_0_0_1px_rgba(255,255,255,.12)] backdrop-blur">
+    <div className="rounded-2xl bg-[#121633] px-4 py-3 shadow-[0_20px_40px_-12px_rgba(0,0,0,.6),inset_0_0_0_1px_rgba(255,255,255,.12)]">
       <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-white/55">Sales today</p>
       <div className="h-[30px] overflow-hidden">
         <AnimatePresence mode="popLayout" initial={false}>
@@ -169,17 +169,19 @@ export default function EcommerceHero() {
   // a new paid order every few seconds, and the day's total goes up with it
   const [i, setI] = useState(0);
   const [total, setTotal] = useState(1820);
+  const count = useRef(0);
+  const onScreen = useInView(ref, { margin: "0px 0px -20% 0px" });
   useEffect(() => {
-    if (reduce) return;
-    let n = 0;
+    if (reduce || !onScreen) return;
     const t = setInterval(() => {
-      n += 1;
+      if (document.hidden) return;
+      const n = (count.current += 1);
       const amount = orders[n % orders.length].amount;
       setI(n);
       setTotal((x) => x + amount);
     }, 2800);
     return () => clearInterval(t);
-  }, [reduce]);
+  }, [reduce, onScreen]);
 
   const rise = (k: number) =>
     reduce ? {} : { initial: { opacity: 0, y: 22 }, animate: { opacity: 1, y: 0 }, transition: { delay: 0.15 + k * 0.08, duration: 0.8, ease: [0.2, 0.7, 0.2, 1] as const } };
@@ -187,7 +189,10 @@ export default function EcommerceHero() {
   return (
     <div ref={ref} className="relative isolate overflow-hidden bg-[#0b1033] text-white">
       {/* soft light behind the phone, so the dark doesn't feel flat */}
-      <div aria-hidden className="absolute -right-[20%] top-[38%] -z-10 h-[60%] w-[110%] rounded-full bg-[#2f5bff] opacity-50 blur-[110px] lg:-right-[10%] lg:top-[10%] lg:h-[70%] lg:w-[60%] lg:opacity-40 lg:blur-[120px]" />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(70%_45%_at_60%_75%,rgba(47,91,255,.55),transparent_70%),radial-gradient(40%_40%_at_0%_110%,rgba(124,77,255,.25),transparent_70%)] lg:bg-[radial-gradient(40%_55%_at_80%_40%,rgba(47,91,255,.45),transparent_70%),radial-gradient(40%_40%_at_0%_110%,rgba(124,77,255,.22),transparent_70%)]"
+      />
       <div aria-hidden className="absolute -bottom-[30%] -left-[10%] -z-10 h-[60%] w-[50%] rounded-full bg-[#7c4dff] opacity-20 blur-[120px]" />
 
       <div className="mx-auto grid w-full max-w-[1280px] items-center gap-8 px-5 pt-28 sm:gap-10 sm:pt-32 md:px-8 lg:min-h-[100svh] lg:max-h-[960px] lg:grid-cols-12 lg:pb-20">
@@ -223,7 +228,7 @@ export default function EcommerceHero() {
           transition={{ delay: 0.35, duration: 1.1, ease: [0.2, 0.7, 0.2, 1] }}
           className="relative mx-auto h-[430px] w-[290px] sm:h-[560px] lg:col-span-5 lg:h-auto"
         >
-          <motion.div style={{ rotateX: tilt, y: lift, transformPerspective: 1100, transformOrigin: "50% 0%" }} className="origin-top max-sm:scale-[0.92]">
+          <motion.div style={{ rotateX: tilt, y: lift, transformPerspective: 1100, transformOrigin: "50% 0%" }} className="will-change-transform origin-top max-sm:scale-[0.92]">
             <StorePhone />
           </motion.div>
           <div className="absolute -right-3 top-[34px] z-10 sm:-right-[70px] sm:top-[96px]">
