@@ -502,7 +502,7 @@ function ScrollBox({ children }: { children: React.ReactNode }) {
             const el = e.currentTarget;
             setEnd(el.scrollTop + el.clientHeight >= el.scrollHeight - 8);
           }}
-          className="max-h-[62svh] overflow-y-auto overscroll-contain border-y border-line md:max-h-[620px]"
+          className="max-h-[55svh] overflow-y-auto border-y border-line md:max-h-[620px]"
         >
           {children}
         </div>

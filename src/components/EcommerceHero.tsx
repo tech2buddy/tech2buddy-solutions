@@ -193,7 +193,6 @@ export default function EcommerceHero() {
         aria-hidden
         className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(70%_45%_at_60%_75%,rgba(47,91,255,.55),transparent_70%),radial-gradient(40%_40%_at_0%_110%,rgba(124,77,255,.25),transparent_70%)] lg:bg-[radial-gradient(40%_55%_at_80%_40%,rgba(47,91,255,.45),transparent_70%),radial-gradient(40%_40%_at_0%_110%,rgba(124,77,255,.22),transparent_70%)]"
       />
-      <div aria-hidden className="absolute -bottom-[30%] -left-[10%] -z-10 h-[60%] w-[50%] rounded-full bg-[#7c4dff] opacity-20 blur-[120px]" />
 
       <div className="mx-auto grid w-full max-w-[1280px] items-center gap-8 px-5 pt-28 sm:gap-10 sm:pt-32 md:px-8 lg:min-h-[100svh] lg:max-h-[960px] lg:grid-cols-12 lg:pb-20">
         <div className="lg:col-span-7">
