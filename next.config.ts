@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import path from "node:path";
 
 const nextConfig: NextConfig = {
   /* config options here */
@@ -15,6 +16,8 @@ const nextConfig: NextConfig = {
     ];
   },
   turbopack: {
+    // only watch this project, not the whole user folder
+    root: path.resolve(__dirname),
     rules: {
       "*.css": {
         loaders: ["@tailwindcss/turbopack"],

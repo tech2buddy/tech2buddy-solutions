@@ -184,7 +184,7 @@ export default function EcommerceHero() {
   }, [reduce, onScreen]);
 
   const rise = (k: number) =>
-    reduce ? {} : { initial: { opacity: 0, y: 22 }, animate: { opacity: 1, y: 0 }, transition: { delay: 0.15 + k * 0.08, duration: 0.8, ease: [0.2, 0.7, 0.2, 1] as const } };
+    reduce ? {} : { initial: { opacity: 0, y: 12 }, animate: { opacity: 1, y: 0 }, transition: { delay: k * 0.04, duration: 0.45, ease: [0.2, 0.7, 0.2, 1] as const } };
 
   return (
     <div ref={ref} className="relative isolate overflow-hidden bg-[#0b1033] text-white">
@@ -223,9 +223,9 @@ export default function EcommerceHero() {
 
         {/* the phone: on small screens it rises out of the bottom edge, tipped back, and stands up as you scroll */}
         <motion.div
-          initial={reduce ? false : { opacity: 0, y: 120 }}
+          initial={reduce ? false : { opacity: 0, y: 60 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.35, duration: 1.1, ease: [0.2, 0.7, 0.2, 1] }}
+          transition={{ delay: 0.1, duration: 0.6, ease: [0.2, 0.7, 0.2, 1] }}
           className="relative mx-auto h-[430px] w-[290px] sm:h-[560px] lg:col-span-5 lg:h-auto"
         >
           <motion.div style={{ rotateX: tilt, y: lift, transformPerspective: 1100, transformOrigin: "50% 0%" }} className="will-change-transform origin-top max-sm:scale-[0.92]">
