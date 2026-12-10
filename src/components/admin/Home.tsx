@@ -7,6 +7,7 @@ import { to } from "@/lib/admin/place";
 import { canOpen } from "@/lib/admin/roles";
 import Hero from "./Hero";
 import { Card, Chevron, Page, Roll } from "./ui";
+import { InstallCard } from "./InstallApp";
 import { Figures, listCls, Row } from "./views";
 
 export default function Home() {
@@ -73,6 +74,7 @@ export default function Home() {
 
   return (
     <Page home title={greet} sub={s.settings.store.name}>
+      <InstallCard />
       <div className={`grid gap-3 md:gap-4 ${money ? "lg:grid-cols-[1.45fr_1fr]" : ""}`}>
         {money && <Hero label="Sales" sold={days.map((d) => d.sales)} dayName={dayName} />}
         <Card title="To do" flush>

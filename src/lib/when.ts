@@ -11,3 +11,6 @@ export function ago(isoDate: string) {
 
 export const dateTime = (isoDate: string) =>
   new Date(isoDate).toLocaleString("en-ZA", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+
+/** "10 December 2026", for documents. */
+export const longDate = (date: string | Date) => new Date(date).toLocaleDateString("en-ZA", { day: "numeric", month: "long", year: "numeric" });

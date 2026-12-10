@@ -11,6 +11,8 @@ import { ThemeToggle } from "@/components/Theme";
 import { Logo } from "@/components/Nav";
 import { NewOrderAlerts, openSearch, Search } from "./Search";
 import { IfAllowed } from "./Screen";
+import { InstallRow } from "./InstallApp";
+import StoreMark from "./StoreMark";
 import Toasts from "./Toasts";
 
 const icons = {
@@ -149,7 +151,7 @@ export default function AdminShell({
   const page = path.slice(base.length); // "" on the home page, "/orders" and so on elsewhere
   // we don't pay ourselves for a plan
   const menu = ours ? nav.filter((n) => n.href !== "/plan") : nav;
-  const home = { href: base, label: ours ? "Our store home" : "Tech2Buddy admin home" };
+  const home = { href: base, label: ours ? "Our store home" : "Admin home", client: !ours };
   const [more, setMore] = useState(false);
   const inMore = !tabs.some((t) => isActive(page, t));
   // on a single order or product, the tab bar steps aside for that screen's own action bar (like the Shopify app)
@@ -190,11 +192,11 @@ export default function AdminShell({
         <Link
           href={base}
           aria-label={home.label}
-          className="mb-6 flex items-end gap-2.5 px-2.5"
+          className={ours ? "mb-6 flex items-end gap-2.5 px-2.5" : "mb-5 block px-2.5"}
         >
-          <Logo />
-          <span className="whitespace-nowrap mb-[1px] text-[12px] font-medium text-muted">
-            {ours ? "Store" : "Admin"}
+          {ours ? <Logo /> : <StoreMark />}
+          <span className={`whitespace-nowrap text-[12px] font-medium text-muted ${ours ? "mb-[1px]" : "mt-0.5 block"}`}>
+            {ours ? "Store" : "Admin by Tech2Buddy"}
           </span>
         </Link>
         {ours && (
@@ -362,6 +364,9 @@ export default function AdminShell({
                 Back to HQ
               </Link>
             )}
+            <Suspense fallback={null}>
+              <InstallRow />
+            </Suspense>
             <div className="mt-2 border-t border-line pt-2">
               <Suspense fallback={null}>
                 <DemoNote onDone={() => setMore(false)} />

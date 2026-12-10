@@ -1,8 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { fileName, importProducts, rand, useAdmin } from "@/lib/admin/store";
+import { saveCsv, today } from "@/lib/admin/files";
+import { importProducts, rand, useAdmin } from "@/lib/admin/store";
 import type { AdminProduct, Category, ProductStatus } from "@/lib/admin/types";
+import { roomFor } from "@/lib/admin/plans";
+import { Locked, usePlan } from "./Plan";
 import { Btn, Modal } from "./ui";
 
 /**
@@ -22,18 +25,10 @@ function toCsv(rows: (string | number)[][]) {
   return "\uFEFF" + rows.map((r) => r.map((c) => (/[",\n\r]/.test(String(c)) ? `"${String(c).replace(/"/g, '""')}"` : String(c))).join(",")).join("\r\n");
 }
 
-function save(name: string, csv: string) {
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-  a.download = name;
-  a.click();
-  URL.revokeObjectURL(a.href);
-}
-
 export function exportProducts(products: AdminProduct[], categories: Category[]) {
   const cat = (id: string) => categories.find((c) => c.id === id)?.name ?? "";
-  save(
-    `${fileName()}-products-${new Date().toISOString().slice(0, 10)}.csv`,
+  saveCsv(
+    `products-${today()}`,
     toCsv([
       [...columns],
       ...products.map((p) => [
@@ -209,6 +204,16 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
   };
   const added = result?.items.filter((x) => x.isNew) ?? [];
   const changed = result?.items.filter((x) => !x.isNew) ?? [];
+  const { plan: mine, has } = usePlan();
+  const room = roomFor(mine, products.length);
+  const tooMany = added.length > room;
+
+  if (!has("importProducts"))
+    return (
+      <Modal open onClose={onClose} title="Import products">
+        <Locked feature="importProducts">Add or update all your products at once from Excel or Google Sheets.</Locked>
+      </Modal>
+    );
 
   return (
     <Modal
@@ -222,7 +227,7 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
           </Btn>
           <Btn
             variant="primary"
-            disabled={!result?.items.length}
+            disabled={!result?.items.length || tooMany}
             onClick={() => (importProducts(result!.items.map(({ product, isNew }) => ({ product, isNew })), result!.newCategories), onClose())}
           >
             {result?.items.length ? `Import ${result.items.length} product${result.items.length === 1 ? "" : "s"}` : "Import"}
@@ -233,7 +238,7 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
       <div className="space-y-4 text-[14px]">
         <p className="text-muted">
           One row per product. A SKU that already exists updates that product; a new SKU adds one. Empty cells leave things as they are. Photos and variants aren&apos;t in the sheet.{" "}
-          <button type="button" className="font-medium text-blue" onClick={() => save(`${fileName()}-products-template.csv`, toCsv([[...columns], ["T2B-X01", "Example cable", "USB-C to USB-C · 1m", "Braided, 60W.", "Cables", 149, "", 60, 20, 3, "Draft", "", "Cable", "Tech2Buddy", "usb-c, braided", 0.05, ""]]))}>
+          <button type="button" className="font-medium text-blue" onClick={() => saveCsv("products-template", toCsv([[...columns], ["SKU-001", "Example product", "One short line", "A few words about it.", "Category name", 149, "", 60, 20, 3, "Draft", "", "", "", "new, popular", 0.5, ""]]))}>
             Download a template
           </button>
         </p>
@@ -246,6 +251,11 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
 
         {result && (
           <div className="space-y-3">
+            {tooMany && (
+              <Locked title={`${added.length} new products, but room for ${room}`} need="pro">
+                {mine.name} takes up to {mine.products} products. Pro has no limit.
+              </Locked>
+            )}
             {result.items.length > 0 && (
               <p className="font-medium">
                 {[added.length && `${added.length} new`, changed.length && `${changed.length} updated`].filter(Boolean).join(" · ")}

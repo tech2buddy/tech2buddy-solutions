@@ -545,3 +545,16 @@ html.dark .a-scroll { scrollbar-color: rgba(255, 255, 255, 0.22) transparent; }
 @keyframes pin-shake { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
 .pin-shake { animation: pin-shake 0.36s ease-in-out; }
 @media (prefers-reduced-motion: reduce) { .pin-shake { animation: none; } }
+
+/* Printed documents (components/admin/Paper.tsx). Only the paper prints, never the screen behind it.
+   The page has no margin of its own, so browsers leave out their date and web address. */
+@page { size: A4; margin: 0; }
+.paper { display: none; }
+@media print {
+  html:has(> body > .paper), html:has(> body > .paper) body { background: #fff !important; min-height: 0; }
+  body:has(> .paper) > :not(.paper) { display: none !important; }
+  .paper { display: block; color: #111114; color-scheme: light; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+.sheet { width: 100%; height: 296mm; border-collapse: collapse; break-after: page; }
+.sheet:last-child { break-after: auto; }
+.sheet > thead > tr, .sheet > tfoot > tr { height: 1px; }

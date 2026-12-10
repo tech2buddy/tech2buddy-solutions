@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { ActionSheet, BarChart, Btn, Card, Empty, Field, inputCls, Menu, Modal, Page } from "@/components/admin/ui";
-import { planOf, plans, type PlanId } from "@/lib/admin/plans";
+import { GivesUp } from "@/components/admin/Plan";
+import { givesUp, isBigger, planOf, plans, type PlanId } from "@/lib/admin/plans";
 import { starterOf } from "@/lib/admin/starters";
 import { cutOf, mayTrustUs, ordersOf, salesOf, standing, stepNames, worries } from "@/lib/hq/figures";
 import { addNote, askAccess, endAccess, planPaid, planReminder, reopen, sellerSaysYes, setPlan, setStatus, useHq, useHqRole } from "@/lib/hq/store";
@@ -373,10 +374,10 @@ export default function StoreView() {
             ))}
           </select>
         </Field>
-        {(planOf(plan).products ?? Infinity) < s.products && (
-          <p className="mt-3 text-[13.5px] text-[#b42318] dark:text-[#ffb4ab]">
-            They have {s.products} products and {planOf(plan).name} allows {planOf(plan).products}. They&apos;ll keep them all but can&apos;t add more.
-          </p>
+        {isBigger(s.plan, plan) && (
+          <div className="mt-4">
+            <GivesUp {...givesUp(s.plan, plan, { products: s.products, staff: s.staff })} />
+          </div>
         )}
       </Modal>
 

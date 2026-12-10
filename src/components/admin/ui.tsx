@@ -8,12 +8,13 @@ import { fulfilmentLabel, paymentLabel } from "@/lib/admin/store";
 import { parseRand } from "@/lib/money";
 import type { Order } from "@/lib/admin/types";
 import { Logo } from "@/components/Nav";
+import StoreMark from "./StoreMark";
 import { ThemeToggle } from "@/components/Theme";
 
 /** Small building blocks shared by every admin screen. Plain and compact on purpose. */
 
 /** Where the logo leads. The seller admin by default; HQ uses the same parts with its own home. */
-export const HomeLink = createContext({ href: "/admin", label: "Tech2Buddy admin home" });
+export const HomeLink = createContext<{ href: string; label: string; client?: boolean }>({ href: "/admin", label: "Admin home", client: true });
 
 /**
  * A screen. On phones it gets its own top bar, like a native app: back arrow on the left,
@@ -64,7 +65,7 @@ export function Page({
   return (
     <>
       <header
-        className={`sticky top-0 z-30 grid h-12 grid-cols-[1fr_auto_1fr] items-center gap-2 px-2 transition-[background,box-shadow] md:hidden print:hidden ${
+        className={`sticky top-0 z-30 grid h-12 ${back ? "grid-cols-[1fr_auto_1fr]" : "grid-cols-[minmax(0,1fr)_auto_auto]"} items-center gap-2 px-2 transition-[background,box-shadow] md:hidden print:hidden ${
           scrolled
             ? "bg-surface/75 shadow-[0_0.5px_0_var(--line)] backdrop-blur-xl backdrop-saturate-150"
             : "bg-surface"
@@ -97,9 +98,9 @@ export function Page({
             <Link
               href={homeLink.href}
               aria-label={homeLink.label}
-              className="flex items-center pl-2"
+              className="flex min-w-0 items-center pl-2"
             >
-              <Logo size={20} />
+              {homeLink.client ? <StoreMark size={18} /> : <Logo size={20} />}
             </Link>
           )}
         </div>
@@ -110,17 +111,19 @@ export function Page({
               href={homeLink.href}
               aria-label={homeLink.label}
               tabIndex={scrolled ? -1 : 0}
-              className={`col-start-1 row-start-1 transition-opacity duration-200 ${scrolled ? "pointer-events-none opacity-0" : "opacity-100"}`}
+              className={`col-start-1 row-start-1 max-w-[46vw] transition-opacity duration-200 ${scrolled ? "pointer-events-none opacity-0" : "opacity-100"}`}
             >
-              <Logo size={17} />
+              {homeLink.client ? <StoreMark size={15} /> : <Logo size={17} />}
             </Link>
           )}
-          <p
-            className={`col-start-1 row-start-1 max-w-[46vw] truncate text-center text-[15px] font-semibold transition-opacity duration-200 ${scrolled && back ? "opacity-100" : "opacity-0"}`}
-            aria-hidden
-          >
-            {barTitle}
-          </p>
+          {back && (
+            <p
+              className={`col-start-1 row-start-1 max-w-[46vw] truncate text-center text-[15px] font-semibold transition-opacity duration-200 ${scrolled ? "opacity-100" : "opacity-0"}`}
+              aria-hidden
+            >
+              {barTitle}
+            </p>
+          )}
         </div>
         <div className="flex items-center justify-end gap-1">
           {home ? (
@@ -587,7 +590,7 @@ export function Menu({
               type="button"
               role="menuitem"
               onClick={() => (setOpen(false), it.onClick())}
-              className={`flex h-10 w-full items-center rounded-lg px-3 text-left text-[14px] font-medium transition hover:bg-black/[0.05] dark:hover:bg-white/[0.08] md:h-9 ${it.danger ? "text-[#c4211a] dark:text-[#ff8a80]" : ""}`}
+              className={`flex h-10 w-full items-center whitespace-nowrap rounded-lg px-3 text-left text-[14px] font-medium transition hover:bg-black/[0.05] dark:hover:bg-white/[0.08] md:h-9 ${it.danger ? "text-[#c4211a] dark:text-[#ff8a80]" : ""}`}
             >
               {it.label}
             </button>

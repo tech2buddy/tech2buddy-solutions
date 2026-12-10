@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import Owl from "./Owl";
@@ -62,9 +63,23 @@ export default function Hero() {
             <Button href="/contact" size="lg" pulse className="max-sm:h-12 max-sm:px-4 max-sm:text-[15px]">
               Start a project
             </Button>
-            <Button href="/work" variant="ghost" size="lg" arrow className="max-sm:h-12 max-sm:px-4 max-sm:text-[15px]">
-              View our work
+            <Button href="/store" variant="ghost" size="lg" arrow className="max-sm:h-12 max-sm:px-5 max-sm:text-[15px]">
+              Store
             </Button>
+          </FadeUp>
+          {/* sellers: to the plans for a store of their own, worded so it can't be mixed up with ours */}
+          <FadeUp onLoad delay={0.5} className="mt-2">
+            <Link href="/e-commerce" className="group inline-flex min-h-11 items-center text-[14px] text-muted">
+              <span>
+                Selling?{" "}
+                <span className="whitespace-nowrap font-semibold text-blue underline-offset-4 group-hover:underline dark:text-[#8ea6ff]">
+                  Open your own store for free{" "}
+                  <span aria-hidden className="inline-block transition-transform group-hover:translate-x-1">
+                    →
+                  </span>
+                </span>
+              </span>
+            </Link>
           </FadeUp>
           <FadeUp onLoad delay={0.55} className="hidden lg:block">
             <HeroProof />

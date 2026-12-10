@@ -1,11 +1,15 @@
 "use client";
 
+import { planFor } from "@/lib/admin/plans";
 import { usePlan } from "./Plan";
-import { Printable } from "./Printable";
+import { saveExcel, today } from "@/lib/admin/files";
+import type { Column } from "@/lib/admin/xlsx";
+import { usePrint } from "./Paper";
+import { docName, Printable, type Doc } from "./Printable";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { ago, fileName, fulfilmentLabel, needsAction, orderActions, paymentLabel, rand, useAdmin } from "@/lib/admin/store";
+import { ago, fulfilmentLabel, needsAction, orderActions, paymentLabel, rand, useAdmin } from "@/lib/admin/store";
 import type { Order } from "@/lib/admin/types";
 import { to } from "@/lib/admin/place";
 import { BarIcon, Btn, Card, download, plus, Empty, FulfilPill, inputCls, Page, PaymentPill, Tabs } from "./ui";
@@ -28,34 +32,48 @@ const views: { v: View; label: string; test: (o: Order) => boolean }[] = [
   { v: "archived", label: "Archived", test: (o) => o.status !== "open" },
 ];
 
-function exportCsv(orders: Order[]) {
-  const rows = [
-    ["Order", "Date", "Customer", "Email", "Phone", "Method", "Items", "Subtotal", "Discount", "Shipping", "Total", "Refunded", "Payment", "Fulfilment", "Pay method"],
-    ...orders.map((o) => [
-      o.id,
-      new Date(o.createdAt).toISOString(),
+const columns: Column[] = [
+  { label: "Order", width: 10 },
+  { label: "Date", width: 14, type: "date" },
+  { label: "Customer", width: 24 },
+  { label: "Email", width: 30 },
+  { label: "Phone", width: 17 },
+  { label: "Items", width: 46 },
+  { label: "Delivery or collection", width: 22 },
+  { label: "Subtotal", width: 15, type: "money", total: true },
+  { label: "Discount", width: 14, type: "money", total: true },
+  { label: "Delivery fee", width: 14, type: "money", total: true },
+  { label: "Total", width: 15, type: "money", total: true },
+  { label: "Refunded", width: 14, type: "money", total: true },
+  { label: "Payment", width: 20 },
+  { label: "Paid with", width: 18 },
+  { label: "Progress", width: 18 },
+];
+
+const exportOrders = (orders: Order[]) =>
+  saveExcel(
+    `orders-${today()}`,
+    "Orders",
+    `${orders.length} order${orders.length === 1 ? "" : "s"}`,
+    columns,
+    orders.map((o) => [
+      `#${o.id}`,
+      o.createdAt,
       o.customer.name,
       o.customer.email,
       o.customer.phone,
-      o.method,
-      o.lines.map((l) => `${l.qty}x ${l.name}`).join("; "),
+      o.lines.map((l) => `${l.qty} × ${l.name}`).join(", "),
+      o.method === "collect" ? "Collection" : "Delivery",
       o.subtotal,
       o.discount,
       o.shipping,
       o.total,
       o.refunded,
       paymentLabel[o.payment],
-      fulfilmentLabel[o.fulfilment],
       o.payMethod,
+      fulfilmentLabel[o.fulfilment],
     ]),
-  ];
-  const csv = rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
-  a.download = `${fileName()}-orders-${new Date().toISOString().slice(0, 10)}.csv`;
-  a.click();
-  URL.revokeObjectURL(a.href);
-}
+  );
 
 export default function Orders() {
   const { orders, checkouts } = useAdmin();
@@ -65,12 +83,14 @@ export default function Orders() {
   const [q, setQ] = useState("");
   const [method, setMethod] = useState<"" | "delivery" | "collect">("");
   const [picked, setPicked] = useState<string[]>([]);
-  const [printing, setPrinting] = useState<"" | "slip" | "invoice">("");
+  const { print, paper } = usePrint();
   const { has } = usePlan();
-  const { settings } = useAdmin();
-  const printAll = (kind: "slip" | "invoice") => {
-    setPrinting(kind);
-    setTimeout(() => (window.print(), setPrinting("")), 50);
+  const printAll = (kind: Doc) => {
+    const chosen = orders.filter((o) => picked.includes(o.id));
+    print(
+      chosen.map((o) => <Printable key={o.id} o={o} kind={kind} />),
+      chosen.length === 1 ? docName(kind, chosen[0]) : `${kind === "slip" ? "packing slips" : "invoices"} ${today()}`,
+    );
   };
 
   const setView = (v: View) => window.history.replaceState(null, "", v === "all" ? to("/orders") : to(`/orders?view=${v}`));
@@ -98,7 +118,7 @@ export default function Orders() {
           }
           actions={
             <>
-              <Btn onClick={() => exportCsv(list)}>Export</Btn>
+              <Btn onClick={() => exportOrders(list)}>Export</Btn>
               <Btn variant="primary" href={to("/orders/new")}>
                 Create order
               </Btn>
@@ -106,7 +126,7 @@ export default function Orders() {
           }
           phoneAction={
             <>
-              <BarIcon label="Export CSV" d={download} onClick={() => exportCsv(list)} />
+              <BarIcon label="Export orders" d={download} onClick={() => exportOrders(list)} />
               <BarIcon label="Create order" href={to("/orders/new")} d={plus} />
             </>
           }
@@ -139,8 +159,8 @@ export default function Orders() {
                       <Btn onClick={() => printAll("invoice")}>Print invoices</Btn>
                     </>
                   ) : (
-                    <Btn href={to("/plan")} title="Part of Pro">
-                      Print all (Pro)
+                    <Btn href={to("/plan")} title={`Part of ${planFor("bulkPrint").name}`}>
+                      Print all ({planFor("bulkPrint").name})
                     </Btn>
                   )}
                   <Btn onClick={() => (picked.forEach((id) => orderActions.archive(id, true)), setPicked([]))}>Archive</Btn>
@@ -228,7 +248,7 @@ export default function Orders() {
           </Card>
         </Page>
       </div>
-      {printing && orders.filter((o) => picked.includes(o.id)).map((o) => <Printable key={o.id} o={o} kind={printing} store={settings.store} />)}
+      {paper}
     </>
   );
 }

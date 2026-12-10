@@ -1,6 +1,7 @@
 "use client";
 
-import { Printable } from "./Printable";
+import { usePrint } from "./Paper";
+import { docName, Printable, type Doc } from "./Printable";
 import { clampMoney, lineTotal, linesTotal, parseRand, share, sum } from "@/lib/money";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
@@ -44,7 +45,7 @@ export default function OrderView() {
   const id = useSearchParams().get("id");
   const o = orders.find((x) => x.id === id);
   const [dialog, setDialog] = useState<"" | "ship" | "refund" | "refund-return" | "cancel" | "edit" | "return">("");
-  const [print, setPrint] = useState<"" | "slip" | "invoice">("");
+  const { print, paper } = usePrint();
   const { can: may } = useRole(); // packers can pack and print, not refund or change orders
 
   if (!o)
@@ -63,10 +64,7 @@ export default function OrderView() {
   const items = o.lines.reduce((s, l) => s + l.qty, 0);
   const canRefund = may("refunds") ? refundable(o) : 0;
   const open = o.status === "open";
-  const doPrint = (kind: "slip" | "invoice") => {
-    setPrint(kind);
-    setTimeout(() => window.print(), 50);
-  };
+  const doPrint = (kind: Doc) => print(<Printable o={o} kind={kind} />, docName(kind, o));
 
   // the next step for the parcel, depending on delivery or collection
   let next: React.ReactNode = null;
@@ -431,7 +429,7 @@ export default function OrderView() {
         open={dialog === "cancel"}
         onClose={() => setDialog("")}
       />
-      {print && <Printable o={o} kind={print} store={settings.store} />}
+      {paper}
     </>
   );
 }

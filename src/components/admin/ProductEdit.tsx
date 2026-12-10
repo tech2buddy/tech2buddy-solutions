@@ -1,5 +1,6 @@
 "use client";
 
+import { planOf, roomFor } from "@/lib/admin/plans";
 import { Locked, usePlan } from "./Plan";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useRef, useState } from "react";
@@ -94,11 +95,11 @@ function Editor() {
   const { plan, has } = usePlan();
   const [tab, setTab] = useView(["details", "price", "variants", "more"] as const);
 
-  if (isNew && plan.products !== undefined && products.length >= plan.products)
+  if (isNew && !roomFor(plan, products.length))
     return (
       <Page title="Add product" back={{ href: to("/products"), label: "Products" }}>
         <Locked title={`You've reached ${plan.products} products`} need={plan.id === "start" ? "grow" : "pro"}>
-          {plan.id === "start" ? "Grow takes up to 250 products, from R149 a month." : "Pro has no limit on products, from R299 a month."}
+          {plan.id === "start" ? `Everything you have stays in your shop. ${planOf("grow").name} takes up to ${planOf("grow").products}.` : "Everything you have stays in your shop. Pro has no limit."}
         </Locked>
       </Page>
     );
@@ -283,7 +284,7 @@ function Editor() {
                 )}
                 <div className="mt-3 grid grid-cols-2 gap-3">
                   <Field label="SKU (product code)">
-                    <input className={`${inputCls} uppercase`} value={p.code} onChange={(e) => set("code", e.target.value)} disabled={!isNew} placeholder="e.g. T2B-C02" />
+                    <input className={`${inputCls} uppercase`} value={p.code} onChange={(e) => set("code", e.target.value)} disabled={!isNew} placeholder="e.g. SKU-002" />
                   </Field>
                   <Field label="Barcode (ISBN, UPC, GTIN…)">
                     <input className={inputCls} value={p.barcode ?? ""} onChange={(e) => set("barcode", e.target.value || undefined)} inputMode="numeric" />
@@ -349,12 +350,7 @@ function Editor() {
             </>
           )}
 
-          {tab === "variants" &&
-            (has("variants") || hasVariants ? (
-              <Variants p={p} onChange={(options, variants) => setP((x) => ({ ...x, options, variants }))} />
-            ) : (
-              <Locked feature="variants">Sell one product in different sizes or colours, each with its own price and stock. Part of Grow, from R149 a month.</Locked>
-            ))}
+          {tab === "variants" && <Variants p={p} onChange={(options, variants) => setP((x) => ({ ...x, options, variants }))} />}
         </div>
 
         {/* sidebar */}

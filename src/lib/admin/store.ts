@@ -7,6 +7,7 @@ import { withExtras } from "./extras";
 import { clampMoney, linesTotal, rand, sum } from "../money";
 import { pricing, productOf, repriceEdit } from "./pricing";
 import { cleanGiftCode, giftCardPays, giftCardProblem, newGiftCode, pointsBalance, pointsUsable, pointsValue } from "./rewards";
+import { discountBlock, fitDiscounts, hasFeature, planOf, roomFor, type PlanId } from "./plans";
 import { can, type Permission } from "./roles";
 import { notify } from "../toast";
 import type { AdminProduct, AdminState, Category, Checkout, CustomerInfo, Discount, EmailKind, EmailTemplate, Order, OrderLine, GiftCard, OrderReturn, PayMethod, Role, Settings, SiteContent, StockMove, StockReason } from "./types";
@@ -22,6 +23,7 @@ const key = () => (isOurs() ? "t2b-admin-demo" : "t2b-client-demo");
 const start = () => withExtras(seed(Date.now(), isOurs() ? "ours" : "client"));
 const ME = "You";
 let state: AdminState | null = null;
+let stateKey = ""; // whose data `state` is: moving between HQ and a client's admin loads the other store
 const listeners = new Set<() => void>();
 
 function load(): AdminState {
@@ -49,7 +51,10 @@ function save(s: AdminState) {
 }
 
 export function getState(): AdminState {
-  if (!state) state = load();
+  if (!state || stateKey !== key()) {
+    stateKey = key();
+    state = load();
+  }
   return state;
 }
 
@@ -77,6 +82,7 @@ function commit(update: (s: AdminState) => AdminState, log?: string) {
   let next = update(getState());
   if (log) next = { ...next, activity: [{ at: new Date().toISOString(), who: ME, text: log }, ...next.activity].slice(0, 200) };
   state = next;
+  stateKey = key();
   save(next);
   listeners.forEach((fn) => fn());
   if (log) notify(log);
@@ -87,6 +93,7 @@ export const fileName = () => getState().settings.store.name.toLowerCase().repla
 
 export function resetDemo() {
   state = start();
+  stateKey = key();
   save(state);
   listeners.forEach((fn) => fn());
   notify("Demo data reset");
@@ -485,6 +492,8 @@ export function simulateOnlineOrder() {
 /* ---------- products and categories ---------- */
 
 export function saveProduct(p: AdminProduct, isNew: boolean) {
+  const { settings, products } = getState();
+  if (isNew && !roomFor(planOf(settings.plan), products.length)) return; // the plan is full
   const product = { ...p, updatedAt: now() };
   commit(
     (s) => ({
@@ -505,6 +514,8 @@ export function setProductStatus(codes: string[], status: AdminProduct["status"]
 
 /** Add or update many products at once (CSV import), creating any categories that don't exist yet. */
 export function importProducts(list: { product: AdminProduct; isNew: boolean }[], newCategories: Category[]) {
+  const { settings, products } = getState();
+  if (!hasFeature(settings.plan, "importProducts") || list.filter((x) => x.isNew).length > roomFor(planOf(settings.plan), products.length)) return;
   const at = now();
   commit(
     (s) => {
@@ -551,6 +562,8 @@ export function deleteCategory(id: string) {
 /* ---------- discounts, settings ---------- */
 
 export function saveDiscount(d: Discount, isNew: boolean) {
+  const { settings, discounts } = getState();
+  if (discountBlock(d, discounts, planOf(settings.plan))) return;
   commit(
     (s) => ({ ...s, discounts: isNew ? [d, ...s.discounts] : s.discounts.map((x) => (x.id === d.id ? d : x)) }),
     isNew ? `Created discount ${d.code}` : `Updated discount ${d.code}`,
@@ -564,6 +577,22 @@ export function deleteDiscount(id: string) {
 
 export function saveSettings(settings: Settings, what: string) {
   commit((s) => ({ ...s, settings }), `Updated ${what}`);
+}
+
+/**
+ * Move to another plan. Nothing is deleted: on a smaller plan, what it doesn't include is switched
+ * off and can be switched on again after moving back up.
+ */
+export function changePlan(id: PlanId) {
+  const p = planOf(id);
+  commit((s) => {
+    const l = s.settings.loyalty;
+    return {
+      ...s,
+      discounts: fitDiscounts(s.discounts, p),
+      settings: { ...s.settings, plan: id, loyalty: l && !p.features.includes("loyalty") ? { ...l, on: false } : l },
+    };
+  }, `Moved to the ${p.name} plan`);
 }
 
 /* ---------- helpers ---------- */

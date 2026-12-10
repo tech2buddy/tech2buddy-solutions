@@ -77,7 +77,7 @@ export default function Content() {
               hint="A small line at the bottom of every page of the shop."
             />
           ) : (
-            <Locked feature="removeBranding">Start and Grow stores show a small “Powered by Tech2Buddy” line at the bottom of the shop. Pro can switch it off, from R299 a month.</Locked>
+            <Locked feature="removeBranding">Start and Grow stores show a small “Powered by Tech2Buddy” line at the bottom of the shop.</Locked>
           )}
           <p className="mt-4 border-t border-line pt-3 text-center text-[12px] text-muted">
             {c.poweredBy !== false || !has("removeBranding") ? "Powered by Tech2Buddy" : "Nothing shown"}

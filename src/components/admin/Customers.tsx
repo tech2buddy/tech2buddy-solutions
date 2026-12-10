@@ -5,10 +5,13 @@ import { sum } from "@/lib/money";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { ago, customerKey, eraseCustomer, getState, noInfo, rand, saveCustomerInfo, useAdmin } from "@/lib/admin/store";
+import { ago, customerKey, eraseCustomer, noInfo, rand, saveCustomerInfo, useAdmin } from "@/lib/admin/store";
 import type { Order } from "@/lib/admin/types";
 import { to } from "@/lib/admin/place";
-import { Btn, Modal, Switch, Card, Empty, FulfilPill, inputCls, Page, PaymentPill } from "./ui";
+import { saveExcel, today } from "@/lib/admin/files";
+import CustomerSheet from "./CustomerSheet";
+import { usePrint } from "./Paper";
+import { BarIcon, Btn, download, Modal, Switch, Card, Empty, FulfilPill, inputCls, Page, PaymentPill } from "./ui";
 import { useMore } from "./views";
 
 type Customer = {
@@ -58,8 +61,30 @@ export default function Customers() {
   const returning = all.filter((c) => c.orders.length > 1).length;
   const subscribed = all.filter((c) => info[c.key]?.marketing).length;
 
+  // every plan: sellers own their customer list
+  const exportAll = () =>
+    saveExcel(
+      `customers-${today()}`,
+      "Customers",
+      `${all.length} customer${all.length === 1 ? "" : "s"}`,
+      [
+        { label: "Name", width: 26 },
+        { label: "Email", width: 32 },
+        { label: "Phone", width: 18 },
+        { label: "City", width: 20 },
+        { label: "Orders", width: 11, type: "whole", total: true },
+        { label: "Spent", width: 16, type: "money", total: true },
+        { label: "Last order", width: 15, type: "date" },
+        { label: "Marketing emails", width: 19 },
+      ],
+      all.map((c) => [c.name, c.email, c.phone, c.city ?? "", c.orders.length, c.spent, c.last, info[c.key]?.marketing ? "Yes" : "No"]),
+    );
+
   return (
-    <Page title="Customers" sub={`${all.length} customers · ${returning} came back for more · ${subscribed} get marketing emails`}>
+    <Page title="Customers" sub={`${all.length} customers · ${returning} came back for more · ${subscribed} get marketing emails`}
+      actions={<Btn onClick={exportAll}>Export</Btn>}
+      phoneAction={<BarIcon label="Export customers" d={download} onClick={exportAll} />}
+    >
       <Card flush>
         <div className="border-b border-line p-3 md:p-4">
           <input className={inputCls} placeholder="Search by name, email or phone" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search customers" />
@@ -129,30 +154,17 @@ export default function Customers() {
 
 /** Notes and marketing consent, plus the POPIA rights: a copy of their data, and erasure. */
 function CustomerDetails({ c }: { c: Customer }) {
-  const { customers } = useAdmin();
+  const { customers, checkouts } = useAdmin();
+  const { print, paper } = usePrint();
   const info = customers[c.key] ?? noInfo;
   const [note, setNote] = useState(info.note);
   const [erase, setErase] = useState(false);
 
-  const exportData = () => {
-    const s = getState();
-    const data = {
-      exported: new Date().toISOString(),
-      customer: { name: c.name, email: c.email, phone: c.phone },
-      marketing: info.marketing,
-      note: info.note,
-      orders: c.orders.map((o) => ({ id: o.id, date: o.createdAt, items: o.lines.map((l) => `${l.qty} x ${l.name}`), total: o.total, refunded: o.refunded, method: o.method, address: o.address })),
-      abandonedCheckouts: s.checkouts.filter((x) => customerKey(x.customer) === c.key).map((x) => ({ date: x.at, items: x.lines.map((l) => l.name) })),
-    };
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
-    a.download = `customer-data-${c.name.toLowerCase().replace(/[^a-z]+/g, "-")}.json`;
-    a.click();
-    URL.revokeObjectURL(a.href);
-  };
+  const exportData = () => print(<CustomerSheet c={c} info={info} checkouts={checkouts.filter((x) => customerKey(x.customer) === c.key)} />, `information for ${c.name}`);
 
   return (
     <div className="mt-3 space-y-3">
+      {paper}
       <div className="rounded-xl bg-white px-3 py-1 shadow-[0_0_0_1px_var(--line)] dark:bg-[#1c1c1e]">
         <Switch
           checked={info.marketing}
@@ -171,7 +183,7 @@ function CustomerDetails({ c }: { c: Customer }) {
         aria-label="Customer note"
       />
       <div className="flex flex-wrap gap-2">
-        <Btn onClick={exportData}>Export their data</Btn>
+        <Btn onClick={exportData}>Download their data</Btn>
         <Btn variant="danger" onClick={() => setErase(true)}>
           Erase personal details
         </Btn>
@@ -194,7 +206,7 @@ function CustomerDetails({ c }: { c: Customer }) {
         <p className="text-[14px] leading-relaxed">
           Their name, email, phone and addresses are removed from {c.orders.length} order{c.orders.length === 1 ? "" : "s"} and any abandoned checkouts. This can&apos;t be undone.
         </p>
-        <p className="mt-2 text-[13px] text-muted">The orders stay, without personal details, because tax law needs sales records. Export their data first if they asked for a copy.</p>
+        <p className="mt-2 text-[13px] text-muted">The orders stay, without personal details, because tax law needs sales records. Download their data first if they asked for a copy.</p>
       </Modal>
     </div>
   );

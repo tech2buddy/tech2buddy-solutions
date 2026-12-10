@@ -2,10 +2,14 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { fileName, rand, useAdmin } from "@/lib/admin/store";
-import { accountantCsv, profitReport } from "@/lib/admin/reports";
+import { saveCsv, saveExcel } from "@/lib/admin/files";
+import type { Column } from "@/lib/admin/xlsx";
+import { rand, useAdmin } from "@/lib/admin/store";
+import { accountantCsv, accountantRows, profitReport } from "@/lib/admin/reports";
 import { to } from "@/lib/admin/place";
-import { BarIcon, Btn, Card, download, Empty, Page } from "./ui";
+import { usePrint } from "./Paper";
+import ReportSheet from "./ReportSheet";
+import { ActionSheet, Card, Empty, Menu, Page } from "./ui";
 import { Figures, listCls } from "./views";
 import { Locked, usePlan } from "./Plan";
 
@@ -26,28 +30,38 @@ function months(now: number) {
 
 function ReportsBody() {
   const { orders, products, settings } = useAdmin();
+  const { print, paper } = usePrint();
   const [now] = useState(() => Date.now());
   const all = months(now);
   const [key, setKey] = useState(all[0].key);
   const m = all.find((x) => x.key === key) ?? all[0];
   const r = profitReport(orders, products, m.from, m.to);
 
-  const exportCsv = () => {
-    const csv = accountantCsv(orders, m.from, m.to, !!settings.store.vatNumber);
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv" })); // the mark makes Excel read R and names correctly
-    a.download = `${fileName()}-sales-${m.key}.csv`;
-    a.click();
-    URL.revokeObjectURL(a.href);
+  const vat = !!settings.store.vatNumber;
+  const pdf = () => print(<ReportSheet r={r} month={m.label} />, `sales report ${m.label}`);
+  const excel = () => {
+    const x = accountantRows(orders, m.from, m.to, vat);
+    const columns: Column[] = [
+      { label: x.text[0], width: 14, type: "date" },
+      ...x.text.slice(1).map((label) => ({ label, width: label === "Customer" ? 26 : label === "Order" ? 10 : 17 })),
+      ...x.money.map((label): Column => ({ label, width: label.length > 14 ? 24 : 16, type: "money", total: true })),
+    ];
+    saveExcel(`sales-${m.key}`, `Sales, ${m.label}`, `${x.rows.length} order${x.rows.length === 1 ? "" : "s"}`, columns, x.rows.map((o) => [...o.text, ...o.money]));
   };
+  const downloads = [
+    { label: "Report (print or PDF)", onClick: pdf },
+    { label: "Excel for your accountant", onClick: excel },
+    { label: "CSV for accounting programs", onClick: () => saveCsv(`sales-${m.key}`, "\uFEFF" + accountantCsv(orders, m.from, m.to, vat)) },
+  ];
 
   return (
     <Page
       title="Reports"
-      sub="Profit on what you sold, and a sales file for your accountant."
-      phoneAction={<BarIcon label="Download for accountant" d={download} onClick={exportCsv} />}
-      actions={<Btn onClick={exportCsv}>Download for accountant</Btn>}
+      sub="Profit on what you sold, and sales files for your accountant."
+      phoneAction={<ActionSheet items={downloads} />}
+      actions={<Menu label="Download" items={downloads} />}
     >
+      {paper}
       <div className="mb-4 flex items-center gap-2">
         <select
           className="h-10 rounded-xl bg-black/[0.045] px-3 text-[15px] font-medium dark:bg-white/[0.08] md:h-9 md:text-[14px]"
@@ -148,7 +162,7 @@ export default function Reports() {
   if (has("profit")) return <ReportsBody />;
   return (
     <Page title="Reports">
-      <Locked feature="profit">See your profit by product and month, and download a sales file for your accountant. Part of Pro, from R299 a month.</Locked>
+      <Locked feature="profit">See your profit by product and month, and download a sales file for your accountant.</Locked>
     </Page>
   );
 }

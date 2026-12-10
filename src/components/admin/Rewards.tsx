@@ -5,6 +5,7 @@ import { rand, saveSettings, useAdmin } from "@/lib/admin/store";
 import { pointsBalance, pointsValue } from "@/lib/admin/rewards";
 import type { Order, Settings } from "@/lib/admin/types";
 import { Btn, Card, Field, inputCls, NumberInput, Switch } from "./ui";
+import { isOurs } from "@/lib/admin/place";
 import { Locked, usePlan } from "./Plan";
 
 type L = NonNullable<Settings["loyalty"]>;
@@ -24,7 +25,7 @@ export function LoyaltyCard() {
   if (!has("loyalty"))
     return (
       <Card title="Loyalty points">
-        <Locked feature="loyalty">Customers earn points when they buy and spend them as money off. Part of Pro, from R299 a month.</Locked>
+        <Locked feature="loyalty">Customers earn points when they buy and spend them as money off.</Locked>
       </Card>
     );
 
@@ -81,19 +82,14 @@ export function CustomerPoints({ orders, used }: { orders: Order[]; used: number
 /** Settings card: ways to pay that don't go through PayFast. */
 export function OfflinePaymentsCard() {
   const { settings } = useAdmin();
-  const { has } = usePlan();
   const saved: Off = settings.offline ?? { eft: false, bank: { holder: "", bank: "", account: "", branch: "" }, cashOnCollect: false };
   const [o, setO] = useState<Off>(saved);
   const dirty = JSON.stringify(o) !== JSON.stringify(saved);
   const bankOk = !o.eft || (o.bank.holder.trim() && o.bank.bank.trim() && /^\d{6,16}$/.test(o.bank.account.replace(/\s/g, "")) && /^\d{6}$/.test(o.bank.branch.trim()));
   const setBank = (k: keyof Off["bank"], v: string) => setO({ ...o, bank: { ...o.bank, [k]: v } });
 
-  if (!has("eftAndCash"))
-    return (
-      <Card title="Other ways to pay">
-        <Locked feature="eftAndCash">Let shoppers pay by bank transfer, or pay when they collect. Part of Grow, from R149 a month.</Locked>
-      </Card>
-    );
+  // a client's shoppers always pay online, on every plan. Only our own store in HQ can switch these on
+  if (!isOurs()) return null;
 
   return (
     <Card title="Other ways to pay">

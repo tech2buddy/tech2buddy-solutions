@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { discountBlock } from "@/lib/admin/plans";
 import { Locked, usePlan } from "./Plan";
 import { useState } from "react";
-import { deleteDiscount, rand, saveDiscount, useAdmin } from "@/lib/admin/store";
+import { deleteDiscount, fileName, rand, saveDiscount, useAdmin } from "@/lib/admin/store";
 import type { AdminState, Discount } from "@/lib/admin/types";
 import { to } from "@/lib/admin/place";
 import { BarIcon, Tabs, Btn, Card, Empty, Field, inputCls, Modal, NumberInput, Page, Pill, plus } from "./ui";
@@ -116,11 +117,8 @@ function DiscountDialog({ d: start, isNew, onClose }: { d: Discount; isNew: bool
   const s = useAdmin();
   const { discounts } = s;
   const [d, setD] = useState(start);
-  const { plan, has } = usePlan();
-  // Start allows one discount code switched on at a time
-  const codesOn = discounts.filter((x) => x.id !== d.id && !x.auto && x.active).length;
-  const overCodes = !d.auto && d.active && plan.codes !== undefined && codesOn >= plan.codes;
-  const locked = (d.auto && !has("automaticDiscounts")) || (d.kind === "bxgy" && !has("buyXGetY"));
+  const { plan } = usePlan();
+  const block = discountBlock(d, discounts, plan);
   const set = <K extends keyof Discount>(k: K, v: Discount[K]) => setD((x) => ({ ...x, [k]: v }));
   const code = d.auto ? d.code.trim() : d.code.trim().toUpperCase();
   const taken = discounts.some((x) => x.id !== d.id && !x.auto && !d.auto && x.code === code);
@@ -130,8 +128,7 @@ function DiscountDialog({ d: start, isNew, onClose }: { d: Discount; isNew: bool
     (d.kind === "free_shipping" || d.value > 0) &&
     !((d.kind === "percent" || d.kind === "bxgy") && d.value > 100) &&
     (d.kind === "free_shipping" || !d.appliesTo || d.appliesTo === "all" || !!d.targets?.length) &&
-    !overCodes &&
-    !locked;
+    !block;
 
   return (
     <Modal
@@ -155,12 +152,12 @@ function DiscountDialog({ d: start, isNew, onClose }: { d: Discount; isNew: bool
       }
     >
       <div className="space-y-3">
-        {overCodes && (
-          <Locked title={`Start has ${plan.codes} discount code at a time`} need="grow">
-            Switch another code off first, or move to Grow for unlimited codes, from R149 a month.
+        {block === "codes" && (
+          <Locked title={`${plan.name} has ${plan.codes} discount code at a time`} need="grow">
+            Switch another code off first, or move to Grow for as many as you like.
           </Locked>
         )}
-        {locked && <Locked feature={d.auto ? "automaticDiscounts" : "buyXGetY"} />}
+        {block && block !== "codes" && <Locked feature={block} />}
         <Tabs
           value={d.auto ? "auto" : "code"}
           onChange={(v) => setD((x) => ({ ...x, auto: v === "auto" || undefined, code: "" }))}
@@ -177,7 +174,7 @@ function DiscountDialog({ d: start, isNew, onClose }: { d: Discount; isNew: bool
           <Field label="Code" hint={taken ? "That code already exists." : "Letters and numbers, 3–20 characters. Shoppers type this at checkout."}>
             <div className="flex gap-2">
               <input className={`${inputCls} font-mono uppercase`} value={d.code} onChange={(e) => set("code", e.target.value)} placeholder="e.g. WINTER15" autoFocus={isNew} />
-              <Btn onClick={() => set("code", `T2B${Math.random().toString(36).slice(2, 7).toUpperCase()}`)}>Generate</Btn>
+              <Btn onClick={() => set("code", `${fileName().replace(/[^a-z0-9]/g, "").slice(0, 4).toUpperCase()}${Math.random().toString(36).slice(2, 7).toUpperCase()}`)}>Generate</Btn>
             </div>
           </Field>
         )}

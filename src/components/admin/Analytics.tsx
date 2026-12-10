@@ -290,7 +290,7 @@ export default function Analytics() {
   if (has("analytics")) return <AnalyticsBody />;
   return (
     <Page title="Analytics">
-      <Locked feature="analytics">Visitors, where they come from, best sellers and the live map. Part of Grow, from R149 a month. Today&apos;s sales are always on Home.</Locked>
+      <Locked feature="analytics">Visitors, where they come from, best sellers and the live map. Today&apos;s sales are always on Home.</Locked>
     </Page>
   );
 }

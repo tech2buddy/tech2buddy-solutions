@@ -63,36 +63,29 @@ const csvCell = (v: string | number) => {
 };
 const amount = (n: number) => (toCents(n) / 100).toFixed(2);
 
-/**
- * One row per order, the way bookkeepers want it: amounts with two decimals and a dot,
- * VAT worked out only if the store is VAT-registered.
- */
-export function accountantCsv(orders: Order[], from: number, to: number, vatRegistered: boolean) {
+/** One row per order, the way bookkeepers want it. VAT is worked out only if the store is VAT-registered. */
+export function accountantRows(orders: Order[], from: number, to: number, vatRegistered: boolean) {
   const list = orders
     .filter((o) => o.status !== "cancelled" && new Date(o.createdAt).getTime() >= from && new Date(o.createdAt).getTime() < to)
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
-  const head = ["Date", "Order", "Customer", "Paid with", "Status", "Items after discounts", "Delivery", "Total", ...(vatRegistered ? ["VAT included"] : []), "Gift card used", "Refunded", "Net received"];
+  const text = ["Date", "Order", "Customer", "Paid with", "Status"];
+  const money = ["Items after discounts", "Delivery", "Total", ...(vatRegistered ? ["VAT included"] : []), "Gift card used", "Refunded", "Net received"];
   const rows = list.map((o) => {
     const items = clampMoney(sum([o.subtotal, -o.discount]));
     const paid = o.payment !== "pending" && o.payment !== "voided";
     const net = paid ? sum([o.total, -o.refunded, -(o.owing && o.owing > 0 ? o.owing : 0)]) : 0;
-    return [
-      o.createdAt.slice(0, 10),
-      o.id,
-      o.customer.name,
-      o.payMethod,
-      paid ? (o.refunded >= o.total ? "Refunded" : o.refunded > 0 ? "Partly refunded" : "Paid") : "Not paid",
-      amount(items),
-      amount(o.shipping),
-      amount(o.total),
-      ...(vatRegistered ? [amount(vatIncluded(o.total))] : []),
-      amount(o.giftCard?.amount ?? 0),
-      amount(o.refunded),
-      amount(net),
-    ];
+    return {
+      text: [o.createdAt, o.id, o.customer.name, o.payMethod, paid ? (o.refunded >= o.total ? "Refunded" : o.refunded > 0 ? "Partly refunded" : "Paid") : "Not paid"],
+      money: [items, o.shipping, o.total, ...(vatRegistered ? [vatIncluded(o.total)] : []), o.giftCard?.amount ?? 0, o.refunded, net],
+    };
   });
-  const totals = (i: number) => amount(sum(rows.map((r) => Number(r[i]))));
-  const first = 5; // first money column
-  const foot = ["Total", "", "", "", "", ...head.slice(first).map((_, k) => totals(first + k))];
-  return [head, ...rows, foot].map((r) => r.map(csvCell).join(",")).join("\r\n");
+  return { text, money, rows };
+}
+
+/** The same as a plain file for accounting programs: amounts with two decimals and a dot. */
+export function accountantCsv(orders: Order[], from: number, to: number, vatRegistered: boolean) {
+  const { text, money, rows } = accountantRows(orders, from, to, vatRegistered);
+  const foot = ["Total", "", "", "", "", ...money.map((_, i) => amount(sum(rows.map((r) => r.money[i]))))];
+  const body = rows.map((r) => [r.text[0].slice(0, 10), ...r.text.slice(1), ...r.money.map(amount)]);
+  return [[...text, ...money], ...body, foot].map((r) => r.map(csvCell).join(",")).join("\r\n");
 }

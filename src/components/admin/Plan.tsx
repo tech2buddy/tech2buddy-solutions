@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import { sum } from "@/lib/money";
-import { saveSettings, rand, useAdmin } from "@/lib/admin/store";
-import { cheapest, featureName, hasFeature, monthCost, planFor, planOf, plans, type Feature, type PlanId } from "@/lib/admin/plans";
-import { Btn, Card, Page, Tabs } from "./ui";
+import { changePlan, rand, useAdmin } from "@/lib/admin/store";
+import { cheapest, feature as info, givesUp, hasFeature, isBigger, monthCost, planFor, planOf, plans, type Feature, type PlanId } from "@/lib/admin/plans";
+import PlanPoints from "@/components/PlanPoints";
+import { Btn, Card, Modal, Page, Tabs } from "./ui";
 import { customTier } from "@/lib/admin/custom";
 import { to } from "@/lib/admin/place";
 import { waLink } from "@/lib/site";
@@ -24,8 +25,8 @@ export function Locked({ feature, title, need, children }: { feature?: Feature; 
   return (
     <div className="flex flex-col items-start gap-3 rounded-2xl bg-black/[0.04] p-4 dark:bg-white/[0.06] sm:flex-row sm:items-center">
       <div className="min-w-0 flex-1">
-        <p className="text-[15px] font-semibold">{title ?? (feature ? featureName[feature] : p.name)}</p>
-        <p className="mt-0.5 text-[13.5px] text-muted">{children ?? `Part of ${p.name}, from ${rand(p.monthly)} a month.`}</p>
+        <p className="text-[15px] font-semibold">{title ?? (feature ? info(feature).name : p.name)}</p>
+        <p className="mt-0.5 text-[13.5px] text-muted">{children} {need ? `${p.name} is` : `Part of ${p.name},`} {rand(p.monthly)} a month.</p>
       </div>
       <Btn variant="primary" href={to("/plan")}>
         See plans
@@ -34,23 +35,43 @@ export function Locked({ feature, title, need, children }: { feature?: Feature; 
   );
 }
 
-/** "12 of 25 products": a limit and how close the store is to it. */
+/** A count under its label, with how close it is to the plan's limit: "12 of 25". */
 function Usage({ label, used, max }: { label: string; used: number; max?: number }) {
   const full = max !== undefined && used >= max;
   return (
-    <div>
-      <div className="flex items-baseline justify-between gap-2 text-[14px]">
-        <span>{label}</span>
-        <span className={`tabular-nums ${full ? "font-semibold text-red-600 dark:text-red-400" : "text-muted"}`}>
-          {used}
-          {max !== undefined ? ` of ${max}` : ""}
-        </span>
-      </div>
+    <div className="px-3 first:pl-0 last:pr-0 sm:px-5">
+      <p className="text-[13px] text-muted">{label}</p>
+      <p className="mt-1 tabular-nums">
+        <span className={`text-[20px] font-semibold leading-none tracking-tight ${full ? "text-red-600 dark:text-red-400" : ""}`}>{used}</span>
+        {max !== undefined && <span className="text-[13px] text-muted"> of {max}</span>}
+      </p>
       {max !== undefined && (
-        <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-black/[0.06] dark:bg-white/[0.1]">
+        <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-black/[0.06] dark:bg-white/[0.1]">
           <div className={`h-full rounded-full ${full ? "bg-red-500" : "bg-ink dark:bg-white"}`} style={{ width: `${Math.min(100, (used / max) * 100)}%` }} />
         </div>
       )}
+    </div>
+  );
+}
+
+/** What stops on a smaller plan. Also used in HQ, before we move a store down. */
+export function GivesUp({ features, limits }: ReturnType<typeof givesUp>) {
+  return (
+    <div className="space-y-4 pb-1 text-[14px]">
+      {features.length > 0 && (
+        <div>
+          <p className="font-semibold">These will stop</p>
+          <ul className="mt-1.5 grid gap-x-4 gap-y-1 text-muted sm:grid-cols-2">
+            {features.map((f) => (
+              <li key={f}>{info(f).name}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {limits.map((x) => (
+        <p key={x}>{x}</p>
+      ))}
+      <p className="text-muted">Nothing is deleted. Discounts the smaller plan doesn&apos;t include are switched off, and gift cards already sold still work.</p>
     </div>
   );
 }
@@ -65,28 +86,37 @@ export default function PlanPage() {
   const month = orders.filter((o) => o.source !== "manual" && o.payment !== "pending" && o.payment !== "voided" && now - new Date(o.createdAt).getTime() < 30 * DAY);
   const sales = sum(month.flatMap((o) => [o.total, -o.refunded]));
   const paid = monthCost(plan, sales);
-  const best = cheapest(sales);
+  const best = cheapest(sales, { products: products.length, staff: staff.length });
   const saving = sum([paid, -monthCost(best, sales)]);
   const codes = discounts.filter((d) => !d.auto && d.active).length;
 
-  const choose = (id: PlanId) => saveSettings({ ...settings, plan: id }, `Switched to the ${planOf(id).name} plan`);
+  // moving up is instant; moving down first shows what stops
+  const [down, setDown] = useState<PlanId | null>(null);
+  const move = (id: PlanId) => {
+    changePlan(id);
+    setLook(id);
+    setDown(null);
+  };
+  const choose = (id: PlanId) => (isBigger(id, plan.id) ? move(id) : setDown(id));
+  const loses = down && givesUp(plan.id, down, { products: products.length, staff: staff.length });
 
   return (
     <Page title="Plan" sub="Launch prices for the first 20 stores, locked for 12 months.">
       <div className="space-y-3 md:space-y-4">
         <Card>
-          <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="grid grid-cols-2 gap-5">
             <div>
               <p className="text-[13px] text-muted">Your plan</p>
-              <p className="mt-1 text-[32px] font-semibold leading-none tracking-tight">{plan.name}</p>
-              <p className="mt-2 text-[14px] text-muted">
-                {plan.monthly ? `${rand(plan.monthly)} a month` : "Free"} {plan.feePct ? `+ ${plan.feePct}% per sale` : "· no fee per sale"}
+              <p className="mt-1.5 text-[28px] font-semibold leading-none tracking-tight md:text-[32px]">{plan.name}</p>
+              <p className="mt-2 text-[13.5px] text-muted">
+                {plan.monthly ? `${rand(plan.monthly)} a month` : "Free"}
+                {plan.feePct ? ` + ${plan.feePct}% per sale` : ", no fee per sale"}
               </p>
             </div>
-            <div className="sm:text-right">
-              <p className="text-[13px] text-muted">Last 30 days</p>
-              <p className="mt-1 text-[22px] font-semibold tabular-nums">{rand(paid)}</p>
-              <p className="text-[13px] text-muted">on {rand(sales)} of online sales</p>
+            <div>
+              <p className="text-[13px] text-muted">Cost, last 30 days</p>
+              <p className="mt-1.5 text-[28px] font-semibold leading-none tracking-tight tabular-nums md:text-[32px]">{rand(paid)}</p>
+              <p className="mt-2 text-[13.5px] text-muted">on {rand(sales)} of online sales</p>
             </div>
           </div>
 
@@ -101,10 +131,10 @@ export default function PlanPage() {
             </div>
           )}
 
-          <div className="mt-5 grid gap-4 sm:grid-cols-3">
+          <div className="mt-5 grid grid-cols-3 divide-x divide-[var(--line)] border-t border-line pt-5">
             <Usage label="Products" used={products.length} max={plan.products} />
             <Usage label="Staff logins" used={staff.length} max={plan.staff} />
-            <Usage label="Discount codes on" used={codes} max={plan.codes} />
+            <Usage label="Codes in use" used={codes} max={plan.codes} />
           </div>
         </Card>
 
@@ -113,8 +143,6 @@ export default function PlanPage() {
         </div>
         <div className="grid gap-3 lg:grid-cols-3">
           {plans.map((p, i) => {
-            const prev = plans[i - 1];
-            const added = p.features.filter((f) => !prev?.features.includes(f));
             const mine = p.id === plan.id;
             return (
               <section key={p.id} className={`a-card a-view flex-col rounded-[20px] p-5 ${look === p.id ? "flex" : "hidden lg:flex"} ${mine ? "ring-2 ring-ink dark:ring-white" : ""}`}>
@@ -124,18 +152,11 @@ export default function PlanPage() {
                   <span className="text-[13.5px] text-muted">/month</span>
                 </p>
                 <p className="mt-1 text-[13.5px] font-medium">{p.feePct ? `+ ${p.feePct}% per sale` : "No fee per sale"}</p>
-                <p className="mt-3 text-[13.5px] text-muted">{p.pitch}</p>
+                <p className="mt-3 text-[13.5px] text-muted lg:min-h-[2lh]">{p.pitch}</p>
 
-                <ul className="mt-4 space-y-1.5 text-[13.5px]">
-                  <li>{p.products ? `Up to ${p.products} products` : "Unlimited products"}</li>
-                  <li>{p.staff ? `${p.staff} staff login${p.staff === 1 ? "" : "s"}` : "Unlimited staff"}</li>
-                  {p.codes ? <li>{p.codes} discount code at a time</li> : <li>Unlimited discount codes</li>}
-                  {prev && <li className="pt-2 text-muted">Everything in {prev.name}, plus:</li>}
-                  {!prev && <li>Store on thandi.tech2buddy.co.za, themes, PayFast</li>}
-                  {added.map((f) => (
-                    <li key={f}>{featureName[f]}</li>
-                  ))}
-                </ul>
+                <div className="mt-5 text-[14px]">
+                  <PlanPoints p={p} soon />
+                </div>
 
                 <div className="mt-auto pt-5">
                   {mine ? (
@@ -175,6 +196,22 @@ export default function PlanPage() {
           payments. PayFast&apos;s own fees are separate.
         </p>
       </div>
+
+      <Modal
+        open={!!down}
+        onClose={() => setDown(null)}
+        title={down ? `Move to ${planOf(down).name}?` : ""}
+        footer={
+          <>
+            <Btn onClick={() => setDown(null)}>Stay on {plan.name}</Btn>
+            <Btn variant="primary" onClick={() => down && move(down)}>
+              Move to {down && planOf(down).name}
+            </Btn>
+          </>
+        }
+      >
+        {loses && <GivesUp {...loses} />}
+      </Modal>
     </Page>
   );
 }

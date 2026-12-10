@@ -81,12 +81,8 @@ export default function Products() {
         <>
           <ActionSheet
             items={[
-              ...(has("csv")
-                ? [
-                    { label: "Import from spreadsheet", onClick: () => setImporting(true) },
-                    { label: "Export to spreadsheet", onClick: () => exportProducts(products, categories) },
-                  ]
-                : []),
+              { label: "Import from spreadsheet", onClick: () => setImporting(true) },
+              { label: "Export to spreadsheet", onClick: () => exportProducts(products, categories) },
               ...(has("bulkEdit") ? [{ label: "Bulk edit these products", onClick: () => router.push(to(`/products/bulk?codes=${list.map((p) => encodeURIComponent(p.code)).join(",")}`)) }] : []),
               { label: "Stock history", onClick: () => setView("history") },
               { label: "Categories", onClick: () => setView("categories") },
@@ -97,12 +93,8 @@ export default function Products() {
       }
       actions={
         <>
-          {has("csv") && (
-            <>
-              <Btn onClick={() => setImporting(true)}>Import</Btn>
-              <Btn onClick={() => exportProducts(products, categories)}>Export</Btn>
-            </>
-          )}
+          <Btn onClick={() => setImporting(true)}>Import</Btn>
+          <Btn onClick={() => exportProducts(products, categories)}>Export</Btn>
           <Btn onClick={() => setView("categories")}>Categories</Btn>
           <Btn variant="primary" href={to("/products/edit?new=1")}>
             Add product
@@ -181,7 +173,7 @@ export default function Products() {
             <StockHistory />
           ) : (
             <div className="p-4">
-              <Locked feature="stockHistory">See every stock change: sold, received, returned, counted. Part of Grow, from R149 a month.</Locked>
+              <Locked feature="stockHistory">See every stock change: sold, received, returned, counted.</Locked>
             </div>
           )
         ) : list.length === 0 ? (

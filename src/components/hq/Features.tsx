@@ -4,7 +4,9 @@ import { useState } from "react";
 import { Btn, Card, Modal, Page } from "@/components/admin/ui";
 import { saveSwitch, useHq } from "@/lib/hq/store";
 import type { Switch } from "@/lib/hq/types";
-import { listCls } from "./parts";
+import { featuresIn, feature, groups, hasFeature, plans } from "@/lib/admin/plans";
+import { rand } from "@/lib/money";
+import { listCls, useView, Views } from "./parts";
 
 const ways: { v: Switch["on"]; label: string }[] = [
   { v: "off", label: "Off" },
@@ -12,8 +14,80 @@ const ways: { v: Switch["on"]; label: string }[] = [
   { v: "all", label: "Everyone" },
 ];
 
-/** Try something new with a few stores before everyone gets it. */
+/** What each plan includes, straight from the list the seller's admin and the website use. */
+function ByPlan() {
+  const { stores } = useHq();
+  const on = (id: string) => stores.filter((s) => s.plan === id && s.status !== "closed").length;
+  const limit = (n?: number) => n ?? "No limit";
+  const cell = "w-[19%] px-1 py-2.5 text-center text-[13.5px] tabular-nums md:w-[16%] md:text-[14px]";
+  return (
+    <Card flush>
+      <table className="w-full">
+        <thead>
+          <tr className="border-b border-line align-top">
+            <td />
+            {plans.map((p) => (
+              <th key={p.id} scope="col" className={`${cell} font-normal`}>
+                <span className="block text-[14.5px] font-semibold">{p.name}</span>
+                <span className="block text-[12.5px] text-muted">
+                  {p.monthly ? rand(p.monthly) : "Free"}
+                  {p.feePct ? ` + ${p.feePct}%` : ""}
+                </span>
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-[var(--line)]">
+          {(
+            [
+              ["Stores on it now", (p) => on(p.id)],
+              ["Products", (p) => limit(p.products)],
+              ["Staff logins", (p) => limit(p.staff)],
+              ["Discount codes at once", (p) => limit(p.codes)],
+            ] as [string, (p: (typeof plans)[number]) => React.ReactNode][]
+          ).map(([label, of]) => (
+            <tr key={label}>
+              <th scope="row" className="py-2.5 pl-4 pr-2 text-left text-[14px] font-normal md:pl-5">
+                {label}
+              </th>
+              {plans.map((p) => (
+                <td key={p.id} className={cell}>
+                  {of(p)}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+        {groups.map((g) => (
+          <tbody key={g.id} className="divide-y divide-[var(--line)] border-t border-line">
+            <tr>
+              <th scope="rowgroup" colSpan={4} className="px-4 pb-2 pt-5 text-left text-[14px] font-semibold md:px-5">
+                {g.title}
+              </th>
+            </tr>
+            {featuresIn(g.id).map((f) => (
+              <tr key={f}>
+                <th scope="row" className="py-2.5 pl-4 pr-2 text-left text-[14px] font-normal leading-snug md:pl-5">
+                  {feature(f).name}
+                  {feature(f).soon && <span className="text-muted"> · not built yet</span>}
+                </th>
+                {plans.map((p) => (
+                  <td key={p.id} className={cell}>
+                    {hasFeature(p.id, f) ? <span aria-label="Included">✓</span> : <span className="text-ink/25" aria-label="Not included">–</span>}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        ))}
+      </table>
+    </Card>
+  );
+}
+
+/** What each plan includes, and new things we're trying with a few stores first. */
 export default function Features() {
+  const [view, setView] = useView(["plans", "new"] as const);
   const { switches, stores } = useHq();
   const [edit, setEdit] = useState<Switch | null>(null);
   const name = (id: string) => stores.find((s) => s.id === id)?.name;
@@ -21,21 +95,34 @@ export default function Features() {
   const pick = (id: string) => setEdit((e) => e && { ...e, stores: e.stores.includes(id) ? e.stores.filter((x) => x !== id) : [...e.stores, id] });
 
   return (
-    <Page title="Features" sub="Try something new with a few stores before everyone gets it.">
-      <Card flush>
-        <ul className={listCls}>
-          {switches.map((x) => (
-            <li key={x.id} className="flex items-center gap-4 px-4 py-3.5 md:px-5">
-              <span className="min-w-0 flex-1">
-                <span className="block text-[14.5px] font-medium">{x.name}</span>
-                <span className="block text-[13px] text-muted">{x.hint}</span>
-                <span className="mt-0.5 block text-[13px]">{where(x)}</span>
-              </span>
-              <Btn onClick={() => setEdit(x)}>Change</Btn>
-            </li>
-          ))}
-        </ul>
-      </Card>
+    <Page title="Features" sub="What each plan includes, and what we're trying out.">
+      <Views
+        value={view}
+        onChange={setView}
+        items={[
+          { v: "plans", label: "By plan" },
+          { v: "new", label: "Trying out" },
+        ]}
+      >
+        {view === "plans" ? (
+          <ByPlan />
+        ) : (
+          <Card flush>
+            <ul className={listCls}>
+              {switches.map((x) => (
+                <li key={x.id} className="flex items-center gap-4 px-4 py-3.5 md:px-5">
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[14.5px] font-medium">{x.name}</span>
+                    <span className="block text-[13px] text-muted">{x.hint}</span>
+                    <span className="mt-0.5 block text-[13px]">{where(x)}</span>
+                  </span>
+                  <Btn onClick={() => setEdit(x)}>Change</Btn>
+                </li>
+              ))}
+            </ul>
+          </Card>
+        )}
+      </Views>
       <Modal
         open={!!edit}
         onClose={() => setEdit(null)}

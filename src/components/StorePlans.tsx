@@ -3,13 +3,17 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import Button from "./Button";
+import PlanPoints from "./PlanPoints";
 import { FadeUp } from "./Reveal";
 import Swipe from "./Swipe";
 import { waLink } from "@/lib/site";
 import { customTier } from "@/lib/admin/custom";
 import {
   cheapest,
-  featureName,
+  everyPlan,
+  feature,
+  featuresIn,
+  groups,
   monthCost,
   plans,
   type Feature,
@@ -28,52 +32,6 @@ const join = (plan: string) =>
   waLink(
     `Hi Tech2Buddy! I'd like an online store on the ${plan} plan. Please add me to the list.`,
   );
-
-const limit = (n: number | undefined, word: string) =>
-  n === undefined ? `Unlimited ${word}` : `${n} ${word}`;
-
-// what every store gets, whatever the plan
-const everyPlan = [
-  "Your store on any phone or computer",
-  "Card and EFT payments built in",
-  "Products with photos, prices and stock",
-  "Orders, refunds and packing slips",
-  "Customers and their order history",
-  "A discount code",
-  "Run it all from your phone",
-  "Secure checkout and POPIA-ready privacy",
-];
-
-// the comparison table, in the order a seller thinks about it
-const groups: { title: string; rows: Feature[] }[] = [
-  { title: "Your store", rows: ["themes", "ownDomain", "removeBranding", "variants"] },
-  { title: "Getting paid", rows: ["eftAndCash", "cardMachine", "giftCards"] },
-  {
-    title: "Orders and delivery",
-    rows: ["whatsappAlerts", "courierRates", "courierBooking", "bulkPrint"],
-  },
-  {
-    title: "Selling more",
-    rows: [
-      "automaticDiscounts",
-      "buyXGetY",
-      "abandoned",
-      "loyalty",
-      "newsletter",
-    ],
-  },
-  {
-    title: "Running the business",
-    rows: [
-      "stockHistory",
-      "bulkEdit",
-      "csv",
-      "analytics",
-      "profit",
-      "prioritySupport",
-    ],
-  },
-];
 
 const faqs = [
   {
@@ -146,26 +104,13 @@ function PlanCard({ p, best }: { p: Plan; best: boolean }) {
         {p.feePct ? `+ ${p.feePct}% of each sale` : "Nothing per sale"}
       </p>
       <p
-        className={`mt-4 text-[15px] leading-relaxed ${dark ? "text-white/70" : "text-muted"}`}
+        className={`mt-4 text-[15px] leading-relaxed md:min-h-[2lh] ${dark ? "text-white/70" : "text-muted"}`}
       >
         {p.pitch}
       </p>
-      <ul
-        className={`mt-5 space-y-1.5 text-[14.5px] ${dark ? "text-white/85" : ""}`}
-      >
-        <li>{limit(p.products, "products")}</li>
-        <li>{p.staff === 1 ? "Just you" : limit(p.staff, "staff logins")}</li>
-        <li>
-          {p.codes === undefined
-            ? "Unlimited discount codes"
-            : `${p.codes} discount code`}
-        </li>
-        <li>
-          {p.features.length
-            ? `${p.features.length} extra features`
-            : "Everything on every plan"}
-        </li>
-      </ul>
+      <div className="mt-6 text-[15px]">
+        <PlanPoints p={p} />
+      </div>
       <div className="mt-auto pt-7">
         <Button
           href={join(p.name)}
@@ -469,7 +414,7 @@ export default function StorePlans() {
                 ))}
               </tr>
               {groups.map((g) => (
-                <Group key={g.title} title={g.title} rows={g.rows} />
+                <Group key={g.id} title={g.title} rows={featuresIn(g.id)} />
               ))}
             </tbody>
           </table>
@@ -551,7 +496,10 @@ function Group({ title, rows }: { title: string; rows: Feature[] }) {
       </tr>
       {rows.map((f) => (
         <tr key={f} className="border-b border-line">
-          <td className="py-3 pr-2 leading-snug md:py-3.5">{featureName[f]}</td>
+          <td className="py-3 pr-2 leading-snug md:py-3.5">
+            {feature(f).name}
+            {feature(f).soon && <span className="text-muted"> · coming soon</span>}
+          </td>
           {plans.map((p) => (
             <td key={p.id}>
               <Tick on={p.features.includes(f)} />

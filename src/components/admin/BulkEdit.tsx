@@ -131,7 +131,7 @@ export default function BulkEdit() {
   if (has("bulkEdit")) return <BulkEditBody />;
   return (
     <Page title="Bulk editor" back={{ href: to("/products"), label: "Products" }}>
-      <Locked feature="bulkEdit">Change prices and stock for many products in one grid. Part of Pro, from R299 a month.</Locked>
+      <Locked feature="bulkEdit">Change prices and stock for many products in one grid.</Locked>
     </Page>
   );
 }

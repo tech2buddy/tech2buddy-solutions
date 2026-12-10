@@ -11,9 +11,10 @@ import { AlertsCard, EmailsCard } from "./Emails";
 import { LoyaltyCard, OfflinePaymentsCard } from "./Rewards";
 import { Btn, Card, Chevron, Field, inputCls, NumberInput, Page, Pill } from "./ui";
 import { listCls, Row, useMore } from "./views";
+import { Locked, usePlan } from "./Plan";
 
 const parts = [
-  { v: "payments", label: "Payments", sub: "PayFast, bank transfer and cash" },
+  { v: "payments", label: "Payments", sub: "Card, instant EFT and more, through PayFast" },
   { v: "delivery", label: "Delivery", sub: "Fee, time and collection address" },
   { v: "store", label: "Store details", sub: "Name, email, phone and VAT number" },
   { v: "messages", label: "Alerts and emails", sub: "New orders, and what customers get" },
@@ -122,6 +123,8 @@ function Activity() {
 
 function Staff() {
   const { staff } = useAdmin();
+  const { plan } = usePlan();
+  const full = plan.staff !== undefined && staff.length >= plan.staff;
   return (
     <Card
       title="Staff"
@@ -144,6 +147,13 @@ function Staff() {
           </li>
         ))}
       </ul>
+      {full && (
+        <div className="mt-3">
+          <Locked title={`${plan.name} has ${plan.staff} staff login${plan.staff === 1 ? "" : "s"}`} need={plan.id === "start" ? "grow" : "pro"}>
+            {plan.id === "start" ? "Add a manager and a packer, each with their own login." : "Pro has no limit on logins."}
+          </Locked>
+        </div>
+      )}
       <ul className="mt-3 space-y-1 rounded-xl bg-surface p-3 text-[12.5px] text-muted">
         {(["Owner", "Manager", "Packer"] as const).map((r) => (
           <li key={r}>
@@ -287,6 +297,13 @@ function StoreDetails({ s }: { s: S }) {
   const changed = JSON.stringify(st) !== JSON.stringify(s.store);
   return (
     <Card title="Store details">
+      <p className="mb-4 text-[13.5px] text-muted">
+        These go on your invoices, packing slips and reports. Your logo, colour and font come from{" "}
+        <Link href={to("/design")} className="font-medium text-blue">
+          Design
+        </Link>
+        .
+      </p>
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label="Store name">
           <input className={inputCls} value={st.name} onChange={(e) => setSt({ ...st, name: e.target.value })} />

@@ -11,7 +11,8 @@ import { Locked, usePlan } from "./Plan";
 
 const status = (c: GiftCard) => (!c.active ? "Off" : c.expiresAt && new Date(c.expiresAt).getTime() < Date.now() ? "Expired" : c.balance <= 0 ? "Used up" : "Active");
 
-function GiftCardsBody() {
+/** `sell` is off after moving down from Pro: cards already sold still work, so they stay visible, but no new ones. */
+function GiftCardsBody({ sell }: { sell: boolean }) {
   const { giftCards } = useAdmin();
   const [creating, setCreating] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
@@ -25,13 +26,20 @@ function GiftCardsBody() {
       title="Gift cards"
       back={{ href: to("/discounts"), label: "Discounts" }}
       sub={giftCards.length ? `${rand(out)} still to be spent on active cards.` : "Sell or give a code with money on it. It pays for orders until it runs out."}
-      phoneAction={<BarIcon label="Create gift card" d={plus} onClick={() => setCreating(true)} />}
+      phoneAction={sell && <BarIcon label="Create gift card" d={plus} onClick={() => setCreating(true)} />}
       actions={
-        <Btn variant="primary" onClick={() => setCreating(true)}>
-          Create gift card
-        </Btn>
+        sell && (
+          <Btn variant="primary" onClick={() => setCreating(true)}>
+            Create gift card
+          </Btn>
+        )
       }
     >
+      {!sell && (
+        <div className="mb-3 md:mb-4">
+          <Locked feature="giftCards">Cards you already sold still work until they run out. You need Pro to create new ones.</Locked>
+        </div>
+      )}
       <Card flush>
         {giftCards.length === 0 ? (
           <Empty>No gift cards yet.</Empty>
@@ -189,10 +197,11 @@ function CreateCard({ onClose, onMade }: { onClose: () => void; onMade: (c: Gift
 
 export default function GiftCards() {
   const { has } = usePlan();
-  if (has("giftCards")) return <GiftCardsBody />;
+  const { giftCards } = useAdmin();
+  if (has("giftCards") || giftCards.length) return <GiftCardsBody sell={has("giftCards")} />;
   return (
     <Page title="Gift cards" back={{ href: to("/discounts"), label: "Discounts" }}>
-      <Locked feature="giftCards">Sell gift cards customers can spend in your store. Part of Pro, from R299 a month.</Locked>
+      <Locked feature="giftCards">Sell gift cards customers can spend in your store.</Locked>
     </Page>
   );
 }

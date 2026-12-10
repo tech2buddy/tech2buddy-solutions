@@ -1,6 +1,7 @@
 "use client";
 
-import { memo, useDeferredValue, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { memo, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import { saveKit, useKit } from "@/lib/admin/kit";
 import { useAdmin, notify } from "@/lib/admin/store";
 import {
   contrast,
@@ -8,7 +9,6 @@ import {
   fonts,
   isHex,
   isLive,
-  migrateKit,
   newKey,
   newSection,
   clock,
@@ -25,8 +25,7 @@ import {
 } from "@/lib/admin/brand";
 import Storefront, { type ShopData } from "@/components/storefront/Storefront";
 import { applyStarter, clothing, starterOf, starters, type TradeId } from "@/lib/admin/starters";
-import { demoClient } from "@/lib/admin/client";
-import { isOurs, to } from "@/lib/admin/place";
+import { to } from "@/lib/admin/place";
 import { Card, Modal, Page, SaveBar, Switch, Tabs, inputCls } from "./ui";
 import { Locked, usePlan } from "./Plan";
 
@@ -38,45 +37,12 @@ import { Locked, usePlan } from "./Plan";
 
 /** The shop only redraws when the design, the products or the selected section change. */
 const ShopPreview = memo(function ShopPreview({ kit, shop, all, open, onSelect }: { kit: BrandKit; shop: ShopData; all: boolean; open: string | null; onSelect: (key: string) => void }) {
+  // on Start the shop always wears the Clean theme, also after moving down from a bigger plan
+  const worn = all ? kit : { ...kit, theme: "clean" as const };
   const shown = kit.sections.filter((s) => s.on && (all || sectionInfo[s.type].basic));
   const dimmed = new Set(shown.filter((s) => !isLive(s, today())).map((s) => s.key));
-  return <Storefront kit={kit} shop={shop} sections={shown} edit={{ selected: open ?? undefined, onSelect, dimmed }} />;
+  return <Storefront kit={worn} shop={shop} sections={shown} edit={{ selected: open ?? undefined, onSelect, dimmed }} />;
 });
-
-// our own shop and the demo client each keep their own design
-const key = () => (isOurs() ? "t2b-brand-demo" : "t2b-client-brand-demo");
-const firstKit = () => (isOurs() ? defaultKit : applyStarter(defaultKit, demoClient.trade, true));
-const listeners = new Set<() => void>();
-let cached: BrandKit | null = null;
-
-function readKit(): BrandKit {
-  if (cached) return cached;
-  try {
-    const raw = localStorage.getItem(key());
-    cached = raw ? migrateKit(JSON.parse(raw)) : firstKit();
-  } catch {
-    cached = firstKit();
-  }
-  return cached;
-}
-function saveKit(k: BrandKit) {
-  try {
-    localStorage.setItem(key(), JSON.stringify(k));
-    cached = k;
-    listeners.forEach((f) => f());
-    notify("Published. Your shop has the new look.");
-    return true;
-  } catch {
-    notify("Couldn't save: your photos are too big for this demo. Try smaller ones.");
-    return false;
-  }
-}
-const useKit = () =>
-  useSyncExternalStore(
-    (f) => (listeners.add(f), () => listeners.delete(f)),
-    readKit,
-    () => defaultKit,
-  );
 
 /** Shrink an image to `max` px on its longest side, so it stays light on phones and data. */
 function shrink(file: File, max: number, type: "image/png" | "image/jpeg"): Promise<string> {
@@ -398,7 +364,7 @@ export default function Design() {
                   })}
                 </ul>
               </Card>
-              {!all && <Locked feature="themes">Start stores get the Clean theme with banners, categories, products, image with text and text. Grow unlocks all 4 themes and every section, from R149 a month.</Locked>}
+              {!all && <Locked feature="themes">Start has the Clean theme with banners, categories, collections, products, photos with text and text.</Locked>}
             </>
           )}
 

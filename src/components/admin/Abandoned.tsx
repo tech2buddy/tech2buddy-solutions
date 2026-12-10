@@ -120,7 +120,7 @@ export default function Abandoned() {
   if (has("abandoned")) return <AbandonedBody />;
   return (
     <Page title="Abandoned checkouts" back={{ href: to("/orders"), label: "Orders" }}>
-      <Locked feature="abandoned">See who filled in checkout but didn&apos;t pay, and send them a reminder. Part of Grow, from R149 a month.</Locked>
+      <Locked feature="abandoned">See who filled in checkout but didn&apos;t pay, and send them a reminder.</Locked>
     </Page>
   );
 }
