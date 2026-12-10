@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { importProducts, rand, useAdmin } from "@/lib/admin/store";
+import { fileName, importProducts, rand, useAdmin } from "@/lib/admin/store";
 import type { AdminProduct, Category, ProductStatus } from "@/lib/admin/types";
 import { Btn, Modal } from "./ui";
 
@@ -33,7 +33,7 @@ function save(name: string, csv: string) {
 export function exportProducts(products: AdminProduct[], categories: Category[]) {
   const cat = (id: string) => categories.find((c) => c.id === id)?.name ?? "";
   save(
-    `tech2buddy-products-${new Date().toISOString().slice(0, 10)}.csv`,
+    `${fileName()}-products-${new Date().toISOString().slice(0, 10)}.csv`,
     toCsv([
       [...columns],
       ...products.map((p) => [
@@ -233,7 +233,7 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
       <div className="space-y-4 text-[14px]">
         <p className="text-muted">
           One row per product. A SKU that already exists updates that product; a new SKU adds one. Empty cells leave things as they are. Photos and variants aren&apos;t in the sheet.{" "}
-          <button type="button" className="font-medium text-blue" onClick={() => save("tech2buddy-products-template.csv", toCsv([[...columns], ["T2B-X01", "Example cable", "USB-C to USB-C · 1m", "Braided, 60W.", "Cables", 149, "", 60, 20, 3, "Draft", "", "Cable", "Tech2Buddy", "usb-c, braided", 0.05, ""]]))}>
+          <button type="button" className="font-medium text-blue" onClick={() => save(`${fileName()}-products-template.csv`, toCsv([[...columns], ["T2B-X01", "Example cable", "USB-C to USB-C · 1m", "Braided, 60W.", "Cables", 149, "", 60, 20, 3, "Draft", "", "Cable", "Tech2Buddy", "usb-c, braided", 0.05, ""]]))}>
             Download a template
           </button>
         </p>

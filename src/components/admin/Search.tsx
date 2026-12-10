@@ -4,27 +4,28 @@ import { usePathname, useRouter } from "next/navigation";
 import { use, useEffect, useMemo, useRef, useState } from "react";
 import { browser } from "react-dom";
 import { customerKey, notify, rand, useAdmin } from "@/lib/admin/store";
+import { to } from "@/lib/admin/place";
 import { Thumb } from "./ui";
 
 /** Open the search from anywhere (the phone header's search button calls this). */
 export const openSearch = () => window.dispatchEvent(new Event("admin-search"));
 
 const pages = [
-  { label: "Home", href: "/admin" },
-  { label: "Orders", href: "/admin/orders" },
-  { label: "Create order", href: "/admin/orders/new" },
-  { label: "Abandoned checkouts", href: "/admin/orders/abandoned" },
-  { label: "Products", href: "/admin/products" },
-  { label: "Add product", href: "/admin/products/edit?new=1" },
-  { label: "Stock history", href: "/admin/products?view=history" },
-  { label: "Discounts", href: "/admin/discounts" },
-  { label: "Customers", href: "/admin/customers" },
-  { label: "Design your shop", href: "/admin/design" },
-  { label: "Content", href: "/admin/content" },
-  { label: "Analytics", href: "/admin/analytics" },
-  { label: "Payouts", href: "/admin/payouts" },
-  { label: "Settings", href: "/admin/settings" },
-  { label: "Customer emails", href: "/admin/settings#emails" },
+  { label: "Home", href: to() },
+  { label: "Orders", href: to("/orders") },
+  { label: "Create order", href: to("/orders/new") },
+  { label: "Abandoned checkouts", href: to("/orders/abandoned") },
+  { label: "Products", href: to("/products") },
+  { label: "Add product", href: to("/products/edit?new=1") },
+  { label: "Stock history", href: to("/products?view=history") },
+  { label: "Discounts", href: to("/discounts") },
+  { label: "Customers", href: to("/customers") },
+  { label: "Design your shop", href: to("/design") },
+  { label: "Content", href: to("/content") },
+  { label: "Analytics", href: to("/analytics") },
+  { label: "Payouts", href: to("/payouts") },
+  { label: "Settings", href: to("/settings") },
+  { label: "Customer emails", href: to("/settings#emails") },
 ];
 
 type Hit = { group: string; label: string; sub?: string; href: string; image?: string };
@@ -67,17 +68,17 @@ export function Search() {
     const orders = s.orders
       .filter((o) => o.id.includes(t) || has(o.customer.name, o.customer.email, o.customer.phone))
       .slice(0, 5)
-      .map((o) => ({ group: "Orders", label: `#${o.id} · ${o.customer.name}`, sub: rand(o.total), href: `/admin/orders/view?id=${o.id}` }));
+      .map((o) => ({ group: "Orders", label: `#${o.id} · ${o.customer.name}`, sub: rand(o.total), href: to(`/orders/view?id=${o.id}`) }));
     const products = s.products
       .filter((p) => has(p.name, p.code, p.vendor, p.type, ...(p.tags ?? []), ...(p.variants ?? []).map((v) => v.sku)))
       .slice(0, 5)
-      .map((p) => ({ group: "Products", label: p.name, sub: p.code, href: `/admin/products/edit?code=${encodeURIComponent(p.code)}`, image: p.image }));
+      .map((p) => ({ group: "Products", label: p.name, sub: p.code, href: to(`/products/edit?code=${encodeURIComponent(p.code)}`), image: p.image }));
     const seen = new Set<string>();
     const customers = s.orders
       .filter((o) => has(o.customer.name, o.customer.email, o.customer.phone))
       .filter((o) => !seen.has(customerKey(o.customer)) && !!seen.add(customerKey(o.customer)))
       .slice(0, 4)
-      .map((o) => ({ group: "Customers", label: o.customer.name, sub: o.customer.email || o.customer.phone, href: `/admin/customers?q=${encodeURIComponent(o.customer.email || o.customer.name)}` }));
+      .map((o) => ({ group: "Customers", label: o.customer.name, sub: o.customer.email || o.customer.phone, href: to(`/customers?q=${encodeURIComponent(o.customer.email || o.customer.name)}`) }));
     const goto = pages.filter((p) => has(p.label)).map((p) => ({ group: "Go to", ...p }));
     return [...goto, ...orders, ...products, ...customers];
   }, [q, s]);
@@ -189,14 +190,14 @@ export function NewOrderAlerts() {
     if (!fresh.length) return;
     notify(`New order #${fresh[0].id} · ${rand(fresh[0].total)} from ${fresh[0].customer.name}`);
     if (settings.alerts?.sound !== false) chime();
-    if (!path.startsWith("/admin/orders")) {
+    if (!path.startsWith(to("/orders"))) {
       const t = setTimeout(() => setUnseen((n) => n + fresh.length), 0);
       return () => clearTimeout(t);
     }
   }, [orders, settings.alerts?.sound, path]);
 
   useEffect(() => {
-    if (path.startsWith("/admin/orders") && unseen) {
+    if (path.startsWith(to("/orders")) && unseen) {
       const t = setTimeout(() => setUnseen(0), 0);
       return () => clearTimeout(t);
     }

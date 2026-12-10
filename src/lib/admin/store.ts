@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
+import { isOurs } from "./place";
 import { autoFreeDelivery, first, last, seed } from "./seed";
 import { withExtras } from "./extras";
 import { clampMoney, linesTotal, rand, sum } from "../money";
 import { pricing, productOf, repriceEdit } from "./pricing";
 import { cleanGiftCode, giftCardPays, giftCardProblem, newGiftCode, pointsBalance, pointsUsable, pointsValue } from "./rewards";
 import { can, type Permission } from "./roles";
+import { notify } from "../toast";
 import type { AdminProduct, AdminState, Category, Checkout, CustomerInfo, Discount, EmailKind, EmailTemplate, Order, OrderLine, GiftCard, OrderReturn, PayMethod, Role, Settings, SiteContent, StockMove, StockReason } from "./types";
 
 /**
@@ -15,14 +17,16 @@ import type { AdminProduct, AdminState, Category, Checkout, CustomerInfo, Discou
  * becomes a server action that writes to the database and refreshes the live shop.
  */
 
-const KEY = "t2b-admin-demo";
+/** Our own store and the demo client never share data. */
+const key = () => (isOurs() ? "t2b-admin-demo" : "t2b-client-demo");
+const start = () => withExtras(seed(Date.now(), isOurs() ? "ours" : "client"));
 const ME = "You";
 let state: AdminState | null = null;
 const listeners = new Set<() => void>();
 
 function load(): AdminState {
   try {
-    const saved = JSON.parse(localStorage.getItem(KEY) || "null") as AdminState | null;
+    const saved = JSON.parse(localStorage.getItem(key()) || "null") as AdminState | null;
     if (saved?.version === 1) {
       // demo data saved before automatic discounts existed: free delivery becomes one
       if (!saved.discounts.some((d) => d.auto))
@@ -30,14 +34,14 @@ function load(): AdminState {
       return withExtras(saved);
     }
   } catch {}
-  const fresh = withExtras(seed());
+  const fresh = start();
   save(fresh);
   return fresh;
 }
 
 function save(s: AdminState) {
   try {
-    localStorage.setItem(KEY, JSON.stringify(s));
+    localStorage.setItem(key(), JSON.stringify(s));
   } catch {
     // usually the browser's storage is full (uploaded photos take the most room)
     notify("Couldn't save in this browser: storage is full. Remove a few uploaded photos.");
@@ -52,7 +56,7 @@ export function getState(): AdminState {
 function subscribe(fn: () => void) {
   listeners.add(fn);
   const onStorage = (e: StorageEvent) => {
-    if (e.key === KEY) {
+    if (e.key === key()) {
       state = null;
       fn();
     }
@@ -78,35 +82,11 @@ function commit(update: (s: AdminState) => AdminState, log?: string) {
   if (log) notify(log);
 }
 
-/* ---------- confirmations ("toasts") ---------- */
-
-export type Toast = { id: number; text: string };
-let toastId = 0;
-const toastListeners = new Set<(t: Toast) => void>();
-
-/** Show a short confirmation at the bottom of the screen. */
-export function notify(text: string) {
-  const t = { id: ++toastId, text };
-  toastListeners.forEach((fn) => fn(t));
-}
-
-export function useToasts() {
-  const [list, setList] = useState<Toast[]>([]);
-  useEffect(() => {
-    const add = (t: Toast) => {
-      setList((l) => [...l.slice(-2), t]);
-      setTimeout(() => setList((l) => l.filter((x) => x.id !== t.id)), 2800);
-    };
-    toastListeners.add(add);
-    return () => {
-      toastListeners.delete(add);
-    };
-  }, []);
-  return list;
-}
+/** The store's name, ready for a file name. */
+export const fileName = () => getState().settings.store.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "store";
 
 export function resetDemo() {
-  state = withExtras(seed());
+  state = start();
   save(state);
   listeners.forEach((fn) => fn());
   notify("Demo data reset");
@@ -597,18 +577,9 @@ export function onSale(p: AdminProduct, at = Date.now()) {
 }
 
 export { rand } from "../money";
+export { notify, useToasts } from "../toast";
 
-export function ago(isoDate: string) {
-  const s = (Date.now() - new Date(isoDate).getTime()) / 1000;
-  if (s < 60) return "just now";
-  if (s < 3600) return `${Math.floor(s / 60)} min ago`;
-  if (s < 86400) return `${Math.floor(s / 3600)} h ago`;
-  if (s < 86400 * 7) return `${Math.floor(s / 86400)} d ago`;
-  return new Date(isoDate).toLocaleDateString("en-ZA", { day: "numeric", month: "short" });
-}
-
-export const dateTime = (isoDate: string) =>
-  new Date(isoDate).toLocaleString("en-ZA", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+export { ago, dateTime } from "../when";
 
 export const paymentLabel: Record<Order["payment"], string> = {
   pending: "Payment pending",

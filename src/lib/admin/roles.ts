@@ -1,3 +1,4 @@
+import { asClient } from "./place";
 import type { Role } from "./types";
 
 /**
@@ -51,7 +52,8 @@ export const pageNeeds: [string, Permission][] = [
   ["/admin/settings", "settings"],
 ];
 
-export const canOpen = (role: Role, path: string) => {
+export const canOpen = (role: Role, at: string) => {
+  const path = asClient(at);
   const need = pageNeeds.find(([p]) => path === p || path.startsWith(p + "/"));
   return !need || can(role, need[1]);
 };

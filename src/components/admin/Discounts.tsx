@@ -10,6 +10,7 @@ import {
   useAdmin,
 } from "@/lib/admin/store";
 import type { AdminState, Discount } from "@/lib/admin/types";
+import { to } from "@/lib/admin/place";
 import {
   BarIcon,
   Tabs,
@@ -81,7 +82,7 @@ export default function Discounts() {
       sub={
         <>
           Codes shoppers type at checkout, and automatic discounts that apply by themselves.{" "}
-          <Link href="/admin/gift-cards" className="font-medium text-blue md:hidden">
+          <Link href={to("/gift-cards")} className="font-medium text-blue md:hidden">
             Gift cards
           </Link>
         </>
@@ -95,7 +96,7 @@ export default function Discounts() {
       }
       actions={
         <>
-          <Btn href="/admin/gift-cards">Gift cards</Btn>
+          <Btn href={to("/gift-cards")}>Gift cards</Btn>
           <Btn
             variant="primary"
             onClick={() => setEdit({ d: fresh(), isNew: true })}

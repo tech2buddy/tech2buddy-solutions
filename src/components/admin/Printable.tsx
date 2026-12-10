@@ -1,26 +1,26 @@
 "use client";
 
-import { site } from "@/lib/site";
 import { lineTotal, vatIncluded } from "@/lib/money";
 import { rand } from "@/lib/admin/store";
-import type { Order } from "@/lib/admin/types";
+import type { Order, Settings } from "@/lib/admin/types";
 
 /** What gets printed: a packing slip for the parcel, or an invoice for the customer. */
 export function Printable({
   o,
   kind,
-  vat,
+  store,
 }: {
   o: Order;
   kind: "slip" | "invoice";
-  vat: string;
+  store: Settings["store"];
 }) {
+  const vat = store.vatNumber;
   return (
     <div className="hidden break-after-page bg-[#fff] p-10 text-[13px] text-black print:block">
       <div className="flex justify-between">
         <div>
-          <p className="text-[22px] font-bold">Tech2Buddy</p>
-          <p>{site.email}</p>
+          <p className="text-[22px] font-bold">{store.name}</p>
+          <p>{store.email}</p>
           {vat && <p>VAT no. {vat}</p>}
         </div>
         <div className="text-right">
@@ -97,7 +97,7 @@ export function Printable({
         </div>
       )}
       <p className="mt-10 text-black/60">
-        Thank you for shopping with Tech2Buddy.
+        Thank you for shopping with {store.name}.
       </p>
     </div>
   );

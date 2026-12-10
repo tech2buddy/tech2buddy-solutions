@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { rand, useAdmin } from "@/lib/admin/store";
 import type { Order, PayMethod } from "@/lib/admin/types";
+import { to } from "@/lib/admin/place";
 import { Card, Empty, Page, ScrollArea, Stat } from "./ui";
 
 /**
@@ -94,7 +95,7 @@ export default function Payouts() {
                       <ul className="divide-y divide-[var(--line)] text-[13.5px]">
                         {p.orders.map((o) => (
                           <li key={o.id} className="flex items-center gap-3 py-2">
-                            <Link href={`/admin/orders/view?id=${o.id}`} className="font-medium text-blue">
+                            <Link href={to(`/orders/view?id=${o.id}`)} className="font-medium text-blue">
                               #{o.id}
                             </Link>
                             <span className="min-w-0 flex-1 truncate text-muted">{o.payMethod}</span>

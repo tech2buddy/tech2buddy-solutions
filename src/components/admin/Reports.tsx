@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { rand, useAdmin } from "@/lib/admin/store";
+import { fileName, rand, useAdmin } from "@/lib/admin/store";
 import { accountantCsv, profitReport } from "@/lib/admin/reports";
+import { to } from "@/lib/admin/place";
 import { BarIcon, Btn, Card, download, Empty, Page, ScrollArea, Stat } from "./ui";
 import { Locked, usePlan } from "./Plan";
 
@@ -29,7 +30,7 @@ function ReportsBody() {
     const csv = accountantCsv(orders, m.from, m.to, !!settings.store.vatNumber);
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv" })); // the mark makes Excel read R and names correctly
-    a.download = `tech2buddy-sales-${m.key}.csv`;
+    a.download = `${fileName()}-sales-${m.key}.csv`;
     a.click();
     URL.revokeObjectURL(a.href);
   };
@@ -65,7 +66,7 @@ function ReportsBody() {
         <p className="mb-4 rounded-2xl bg-[#fff1d6] p-3 text-[13.5px] text-[#8a5300] dark:bg-[#fbbf72]/15 dark:text-[#fcd34d]">
           No cost price on {r.missingCost.slice(0, 3).join(", ")}
           {r.missingCost.length > 3 ? ` and ${r.missingCost.length - 3} more` : ""}, so their profit shows too high.{" "}
-          <Link href="/admin/products" className="font-semibold underline">
+          <Link href={to("/products")} className="font-semibold underline">
             Add cost prices
           </Link>
         </p>

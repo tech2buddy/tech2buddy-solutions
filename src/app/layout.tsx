@@ -4,7 +4,7 @@ import "./globals.css";
 import { themeScript } from "@/components/Theme";
 
 // Runs before first paint: returning visitors, reduced-motion users and shoppers (store links) skip the intro.
-const introGate = `try{if(location.pathname.startsWith("/store")||location.pathname.startsWith("/admin")||sessionStorage.getItem("t2b-intro")||matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("intro-done")}catch(e){document.documentElement.classList.add("intro-done")}`;
+const introGate = `try{if(location.pathname.startsWith("/store")||location.pathname.startsWith("/admin")||location.pathname.startsWith("/hq")||sessionStorage.getItem("t2b-intro")||matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("intro-done")}catch(e){document.documentElement.classList.add("intro-done")}`;
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 // only used for small details (order numbers, labels), so it isn't worth preloading

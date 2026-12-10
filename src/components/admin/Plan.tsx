@@ -6,6 +6,7 @@ import { saveSettings, rand, useAdmin } from "@/lib/admin/store";
 import { cheapest, featureName, hasFeature, monthCost, planFor, planOf, plans, type Feature, type PlanId } from "@/lib/admin/plans";
 import { Btn, Card, Page } from "./ui";
 import { customTier } from "@/lib/admin/custom";
+import { to } from "@/lib/admin/place";
 import { waLink } from "@/lib/site";
 
 const DAY = 86_400_000;
@@ -26,7 +27,7 @@ export function Locked({ feature, title, need, children }: { feature?: Feature; 
         <p className="text-[15px] font-semibold">{title ?? (feature ? featureName[feature] : p.name)}</p>
         <p className="mt-0.5 text-[13.5px] text-muted">{children ?? `Part of ${p.name}, from ${rand(p.monthly)} a month.`}</p>
       </div>
-      <Btn variant="primary" href="/admin/plan">
+      <Btn variant="primary" href={to("/plan")}>
         See plans
       </Btn>
     </div>

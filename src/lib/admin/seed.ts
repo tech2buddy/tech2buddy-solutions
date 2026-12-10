@@ -2,6 +2,7 @@ import { linesTotal, percentOf, sum } from "../money";
 import { products as catalogue } from "../products";
 import { delivery } from "../order";
 import { site } from "../site";
+import { clientCategories, clientContent, clientProducts, demoClient } from "./client";
 import type { AdminProduct, AdminState, Category, Discount, Order, OrderLine, PayMethod, Staff } from "./types";
 
 /**
@@ -60,7 +61,7 @@ export function weighted<T extends { w: number }>(list: T[], r: number) {
   return list[list.length - 1];
 }
 
-const categories: Category[] = [
+const ourCategories: Category[] = [
   { id: "power", name: "Power", description: "Power banks and portable batteries." },
   { id: "charging", name: "Charging", description: "Wall chargers and wireless pads." },
   { id: "audio", name: "Audio", description: "Earbuds and speakers." },
@@ -91,12 +92,16 @@ const DAY = 86_400_000;
 const iso = (t: number) => new Date(t).toISOString();
 
 export type BaseState = Omit<AdminState, "stockLog" | "customers" | "checkouts" | "emails" | "content" | "giftCards">;
+export type Shop = "ours" | "client";
 
-export function seed(now = Date.now()): BaseState {
+/** Our own store, or the demo client's. */
+export function seed(now = Date.now(), shop: Shop = "ours"): BaseState & Pick<Partial<AdminState>, "content"> {
+  const ours = shop === "ours";
   const r = rng();
   const pick = <T,>(xs: T[]) => xs[Math.floor(r() * xs.length)];
 
-  const products: AdminProduct[] = catalogue.map((p) => ({
+  const categories = ours ? ourCategories : clientCategories;
+  const products: AdminProduct[] = !ours ? clientProducts(iso(now - 6 * DAY)) : catalogue.map((p) => ({
     code: p.code,
     name: p.name,
     spec: p.spec,
@@ -208,26 +213,27 @@ export function seed(now = Date.now()): BaseState {
   ];
 
   const staff: Staff[] = [
-    { id: "s1", name: site.founder.name || "You (owner)", email: site.email, role: "Owner", twoFA: true, lastActive: iso(now) },
-    { id: "s2", name: "Packing desk", email: "packing@tech2buddy.co.za", role: "Packer", twoFA: false, lastActive: iso(now - 2 * DAY) },
+    { id: "s1", name: ours ? site.founder.name || "You (owner)" : demoClient.owner, email: ours ? site.email : demoClient.email, role: "Owner", twoFA: true, lastActive: iso(now) },
+    { id: "s2", name: "Packing desk", email: ours ? "packing@tech2buddy.co.za" : demoClient.staff, role: "Packer", twoFA: false, lastActive: iso(now - 2 * DAY) },
   ];
 
   return {
     version: 1,
     seededAt: iso(now),
+    ...(ours ? {} : { content: clientContent }),
     products,
     categories,
     orders,
     discounts,
     staff,
     activity: [
-      { at: iso(now - 2 * 3_600_000), who: "You", text: "Started a special on Buddy Buds (R549 → R449)" },
+      { at: iso(now - 2 * 3_600_000), who: "You", text: ours ? "Started a special on Buddy Buds (R549 → R449)" : "Started a special on Washed black hoodie (R1 099 → R899)" },
       { at: iso(now - 26 * 3_600_000), who: "Packing desk", text: `Shipped order #${orders[4]?.id}` },
-      { at: iso(now - 3 * DAY), who: "You", text: "Changed stock of GaN Brick 65W to 3" },
+      { at: iso(now - 3 * DAY), who: "You", text: `Changed stock of ${products[1].name} to ${products[1].stock}` },
     ],
     settings: {
       payfast: { mode: "test", merchantId: "", keySet: false, passphraseSet: false, lastNotification: iso(now - 40 * 60_000) },
-      store: { name: "Tech2Buddy", email: site.email, phone: "", vatNumber: "", address: "" },
+      store: { name: ours ? "Tech2Buddy" : demoClient.name, email: ours ? site.email : demoClient.email, phone: "", vatNumber: "", address: "" },
       delivery: { fee: delivery.fee, freeFrom: delivery.freeFrom, eta: delivery.eta, collectAddress: "" },
     },
   };

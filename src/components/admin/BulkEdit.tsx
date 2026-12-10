@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { bulkSave, useAdmin } from "@/lib/admin/store";
 import type { AdminProduct, ProductStatus } from "@/lib/admin/types";
+import { to } from "@/lib/admin/place";
 import { Card, Empty, NumberInput, Page, SaveBar, ScrollArea, Thumb } from "./ui";
 
 /**
@@ -26,7 +27,7 @@ function BulkEditBody() {
   const bad = changed.some((p) => p.price <= 0 || p.variants?.some((v) => v.price <= 0));
 
   return (
-    <Page back={{ href: "/admin/products", label: "Products" }} title="Bulk editor" sub={`${base.length} product${base.length === 1 ? "" : "s"}. Click a cell to change it.`}>
+    <Page back={{ href: to("/products"), label: "Products" }} title="Bulk editor" sub={`${base.length} product${base.length === 1 ? "" : "s"}. Click a cell to change it.`}>
       <Card flush>
         {base.length === 0 ? (
           <Empty>No products to edit.</Empty>
@@ -129,7 +130,7 @@ export default function BulkEdit() {
   const { has } = usePlan();
   if (has("bulkEdit")) return <BulkEditBody />;
   return (
-    <Page title="Bulk editor" back={{ href: "/admin/products", label: "Products" }}>
+    <Page title="Bulk editor" back={{ href: to("/products"), label: "Products" }}>
       <Locked feature="bulkEdit">Change prices and stock for many products in one grid. Part of Pro, from R299 a month.</Locked>
     </Page>
   );

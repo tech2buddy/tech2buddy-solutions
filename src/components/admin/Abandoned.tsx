@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { ago, checkoutTotal, deleteCheckout, fillIn, rand, remindCheckout, useAdmin } from "@/lib/admin/store";
 import type { Checkout } from "@/lib/admin/types";
+import { to } from "@/lib/admin/place";
 import { Btn, Card, Empty, Modal, Page, ScrollArea, Thumb } from "./ui";
 
 /**
@@ -21,7 +22,7 @@ function AbandonedBody() {
 
   return (
     <Page
-      back={{ href: "/admin/orders", label: "Orders" }}
+      back={{ href: to("/orders"), label: "Orders" }}
       title="Abandoned checkouts"
       sub={`${waiting.length} not paid · ${rand(value)} left behind · ${recovered.length} came back and paid`}
     >
@@ -96,7 +97,7 @@ function AbandonedBody() {
           {open.recovered ? (
             <p className="mt-3 rounded-xl bg-surface px-3 py-2.5 text-[13.5px]">
               They came back and paid:{" "}
-              <Link className="font-medium text-blue" href={`/admin/orders/view?id=${open.recovered}`}>
+              <Link className="font-medium text-blue" href={to(`/orders/view?id=${open.recovered}`)}>
                 order #{open.recovered}
               </Link>
             </p>
@@ -119,7 +120,7 @@ export default function Abandoned() {
   const { has } = usePlan();
   if (has("abandoned")) return <AbandonedBody />;
   return (
-    <Page title="Abandoned checkouts" back={{ href: "/admin/orders", label: "Orders" }}>
+    <Page title="Abandoned checkouts" back={{ href: to("/orders"), label: "Orders" }}>
       <Locked feature="abandoned">See who filled in checkout but didn&apos;t pay, and send them a reminder. Part of Grow, from R149 a month.</Locked>
     </Page>
   );

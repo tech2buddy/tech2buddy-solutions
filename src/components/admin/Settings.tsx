@@ -5,6 +5,7 @@ import { useState } from "react";
 import { roleSummary } from "@/lib/admin/roles";
 import { ago, saveSettings, setViewAs, useAdmin } from "@/lib/admin/store";
 import type { Settings as S } from "@/lib/admin/types";
+import { to } from "@/lib/admin/place";
 import { AlertsCard, EmailsCard } from "./Emails";
 import { LoyaltyCard, OfflinePaymentsCard } from "./Rewards";
 import { Btn, Card, Chevron, Field, inputCls, NumberInput, Page, Pill, ScrollArea } from "./ui";
@@ -254,7 +255,7 @@ function Delivery({ s }: { s: S }) {
           <NumberInput value={d.fee} onChange={(v) => setD({ ...d, fee: v ?? 0 })} />
         </Field>
         <Field label="Free delivery">
-          <Link href="/admin/discounts" className="flex h-11 items-center gap-1 text-[14px] font-medium text-blue md:h-10">
+          <Link href={to("/discounts")} className="flex h-11 items-center gap-1 text-[14px] font-medium text-blue md:h-10">
             {freeRule ? freeRule.code : "Not set up"}
             <Chevron className="!ml-1" />
           </Link>

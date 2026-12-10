@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { fulfilmentLabel, paymentLabel } from "@/lib/admin/store";
 import { parseRand } from "@/lib/money";
@@ -11,6 +11,9 @@ import { Logo } from "@/components/Nav";
 import { ThemeToggle } from "@/components/Theme";
 
 /** Small building blocks shared by every admin screen. Plain and compact on purpose. */
+
+/** Where the logo leads. The seller admin by default; HQ uses the same parts with its own home. */
+export const HomeLink = createContext({ href: "/admin", label: "Tech2Buddy admin home" });
 
 /**
  * A screen. On phones it gets its own top bar, like a native app: back arrow on the left,
@@ -42,6 +45,7 @@ export function Page({
   home?: boolean;
   children: React.ReactNode;
 }) {
+  const homeLink = useContext(HomeLink);
   const head = useRef<HTMLHeadingElement>(null);
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
@@ -90,8 +94,8 @@ export function Page({
             </Link>
           ) : (
             <Link
-              href="/admin"
-              aria-label="Tech2Buddy admin home"
+              href={homeLink.href}
+              aria-label={homeLink.label}
               className="flex items-center pl-2"
             >
               <Logo size={20} />
@@ -102,8 +106,8 @@ export function Page({
         <div className="relative grid place-items-center">
           {back && (
             <Link
-              href="/admin"
-              aria-label="Tech2Buddy admin home"
+              href={homeLink.href}
+              aria-label={homeLink.label}
               tabIndex={scrolled ? -1 : 0}
               className={`col-start-1 row-start-1 transition-opacity duration-200 ${scrolled ? "pointer-events-none opacity-0" : "opacity-100"}`}
             >

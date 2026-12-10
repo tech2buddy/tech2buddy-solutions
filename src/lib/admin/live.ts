@@ -3,6 +3,8 @@
 import { sum } from "../money";
 import { useEffect, useState } from "react";
 import { abroad, cities, rng, weighted } from "./seed";
+import { clientProducts } from "./client";
+import { isOurs } from "./place";
 import type { Order } from "./types";
 
 /**
@@ -26,7 +28,8 @@ export type Visitor = {
   seen: number; // ms timestamp
 };
 
-const pages = ["/store", "/store/shop", "/store/shop?c=audio", "/store/shop?c=power", "/store/checkout", "/", "/services"];
+const clientPages = ["/", "/shop", "/shop?c=tees", "/shop?c=hoodies", "/cart"];
+const ourPages = ["/store", "/store/shop", "/store/shop?c=audio", "/store/shop?c=power", "/store/checkout", "/", "/services"];
 const sources = [
   { s: "Direct", w: 30 },
   { s: "Instagram", w: 24 },
@@ -36,9 +39,11 @@ const sources = [
 ];
 
 let counter = 0;
-const productNames = ["Buddy Buds", "GaN Brick 65W", "MagCharge 10K", "Braided USB-C, 2m", "Clear Armour Case", "Laptop Sleeve 14\""];
+const ourNames = ["Buddy Buds", "GaN Brick 65W", "MagCharge 10K", "Braided USB-C, 2m", "Clear Armour Case", "Laptop Sleeve 14\""];
+const clientNames = clientProducts("").map((p) => p.name);
 
 function visitor(r = Math.random): Visitor {
+  const pages = isOurs() ? ourPages : clientPages;
   const inSA = r() < 0.9;
   const c = weighted(cities, r());
   const stageRoll = r();
@@ -46,7 +51,7 @@ function visitor(r = Math.random): Visitor {
   return {
     id: `v${++counter}`,
     ...(inSA ? { city: c.city, province: c.province, country: "South Africa", lat: c.lat, lon: c.lon } : { country: weighted(abroad, r()).country }),
-    page: stage === "checkout" ? "/store/checkout" : pages[Math.floor(r() * (pages.length - 1))],
+    page: stage === "checkout" ? (isOurs() ? "/store/checkout" : "/checkout") : pages[Math.floor(r() * (pages.length - 1))],
     stage,
     device: r() < 0.74 ? "Phone" : r() < 0.9 ? "Computer" : "Tablet",
     source: weighted(sources, r()).s,
@@ -57,7 +62,10 @@ function visitor(r = Math.random): Visitor {
 export type LiveEvent = { id: string; at: number; text: string; place: string; kind: Stage | "arrived" };
 
 const where = (v: Visitor) => v.city ?? v.country;
-const pickProduct = () => productNames[Math.floor(Math.random() * productNames.length)];
+const pickProduct = () => {
+  const names = isOurs() ? ourNames : clientNames;
+  return names[Math.floor(Math.random() * names.length)];
+};
 
 /** People on the site in the last 5 minutes, and a running feed of what they do. */
 export function useLiveVisitors() {

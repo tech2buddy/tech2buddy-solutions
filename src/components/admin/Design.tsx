@@ -25,6 +25,8 @@ import {
 } from "@/lib/admin/brand";
 import Storefront, { type ShopData } from "@/components/storefront/Storefront";
 import { applyStarter, clothing, starterOf, starters, type TradeId } from "@/lib/admin/starters";
+import { demoClient } from "@/lib/admin/client";
+import { isOurs, to } from "@/lib/admin/place";
 import { Card, Modal, Page, SaveBar, Switch, Tabs, inputCls } from "./ui";
 import { Locked, usePlan } from "./Plan";
 
@@ -41,23 +43,25 @@ const ShopPreview = memo(function ShopPreview({ kit, shop, all, open, onSelect }
   return <Storefront kit={kit} shop={shop} sections={shown} edit={{ selected: open ?? undefined, onSelect, dimmed }} />;
 });
 
-const KEY = "t2b-brand-demo";
+// our own shop and the demo client each keep their own design
+const key = () => (isOurs() ? "t2b-brand-demo" : "t2b-client-brand-demo");
+const firstKit = () => (isOurs() ? defaultKit : applyStarter(defaultKit, demoClient.trade, true));
 const listeners = new Set<() => void>();
 let cached: BrandKit | null = null;
 
 function readKit(): BrandKit {
   if (cached) return cached;
   try {
-    const raw = localStorage.getItem(KEY);
-    cached = raw ? migrateKit(JSON.parse(raw)) : defaultKit;
+    const raw = localStorage.getItem(key());
+    cached = raw ? migrateKit(JSON.parse(raw)) : firstKit();
   } catch {
-    cached = defaultKit;
+    cached = firstKit();
   }
   return cached;
 }
 function saveKit(k: BrandKit) {
   try {
-    localStorage.setItem(KEY, JSON.stringify(k));
+    localStorage.setItem(key(), JSON.stringify(k));
     cached = k;
     listeners.forEach((f) => f());
     notify("Published. Your shop has the new look.");
@@ -550,7 +554,7 @@ export default function Design() {
 
               <p className="px-1 text-[12.5px] text-muted">
                 The bar across the top comes from{" "}
-                <a href="/admin/content" className="font-medium text-ink underline underline-offset-2 dark:text-white">
+                <a href={to("/content")} className="font-medium text-ink underline underline-offset-2 dark:text-white">
                   Content
                 </a>
                 . Demo: saved in this browser.

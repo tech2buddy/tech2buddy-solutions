@@ -4,11 +4,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, use, useEffect, useState } from "react";
 import { browser } from "react-dom";
-import { needsAction, resetDemo, useAdmin, useToasts } from "@/lib/admin/store";
+import { needsAction, resetDemo, useAdmin } from "@/lib/admin/store";
+import { clientBase, ownBase } from "@/lib/admin/place";
+import { HomeLink } from "./ui";
 import { ThemeToggle } from "@/components/Theme";
 import { Logo } from "@/components/Nav";
 import { NewOrderAlerts, openSearch, Search } from "./Search";
 import { IfAllowed } from "./Screen";
+import Toasts from "./Toasts";
 
 const icons = {
   home: "M3.5 10.5 12 3.5l8.5 7V20a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1v-9.5Z",
@@ -32,21 +35,21 @@ const icons = {
 };
 
 const nav = [
-  { href: "/admin", label: "Home", icon: icons.home },
-  { href: "/admin/orders", label: "Orders", icon: icons.orders },
-  { href: "/admin/products", label: "Products", icon: icons.products },
-  { href: "/admin/discounts", label: "Discounts", icon: icons.discounts },
-  { href: "/admin/customers", label: "Customers", icon: icons.customers },
-  { href: "/admin/design", label: "Design", icon: icons.design },
-  { href: "/admin/content", label: "Content", icon: icons.content },
-  { href: "/admin/analytics", label: "Analytics", icon: icons.analytics },
-  { href: "/admin/reports", label: "Reports", icon: icons.reports },
-  { href: "/admin/payouts", label: "Payouts", icon: icons.payouts },
-  { href: "/admin/plan", label: "Plan", icon: icons.plan },
-  { href: "/admin/settings", label: "Settings", icon: icons.settings },
+  { href: "", label: "Home", icon: icons.home },
+  { href: "/orders", label: "Orders", icon: icons.orders },
+  { href: "/products", label: "Products", icon: icons.products },
+  { href: "/discounts", label: "Discounts", icon: icons.discounts },
+  { href: "/customers", label: "Customers", icon: icons.customers },
+  { href: "/design", label: "Design", icon: icons.design },
+  { href: "/content", label: "Content", icon: icons.content },
+  { href: "/analytics", label: "Analytics", icon: icons.analytics },
+  { href: "/reports", label: "Reports", icon: icons.reports },
+  { href: "/payouts", label: "Payouts", icon: icons.payouts },
+  { href: "/plan", label: "Plan", icon: icons.plan },
+  { href: "/settings", label: "Settings", icon: icons.settings },
 ];
 // the phone's bottom bar keeps the four most used; the rest sit under "More"
-const tabs = ["/admin", "/admin/orders", "/admin/products", "/admin/analytics"];
+const tabs = ["", "/orders", "/products", "/analytics"];
 
 function Icon({
   d,
@@ -73,8 +76,8 @@ function Icon({
   );
 }
 
-const isActive = (path: string, href: string) =>
-  href === "/admin" ? path === "/admin" : path.startsWith(href);
+const isActive = (page: string, href: string) =>
+  href ? page.startsWith(href) : !page;
 
 /** How many orders need doing. Reads the demo data, so browser only. */
 function OrdersCount({ dot = false }: { dot?: boolean }) {
@@ -92,40 +95,6 @@ function OrdersCount({ dot = false }: { dot?: boolean }) {
     <span className="ml-auto rounded-full bg-[#fff1d6] px-2 text-[12px] font-semibold leading-5 text-[#8a5300] dark:bg-[#fbbf72]/15 dark:text-[#fcd34d]">
       {n}
     </span>
-  );
-}
-
-function Toasts() {
-  use(browser("Toasts only appear in the browser."));
-  const list = useToasts();
-  return (
-    <div
-      className="pointer-events-none fixed inset-x-0 bottom-[var(--toast)] z-[70] flex flex-col items-center gap-2 px-4 md:bottom-6 md:left-[232px]"
-      aria-live="polite"
-    >
-      {list.map((t) => (
-        <div
-          key={t.id}
-          className="admin-toast flex max-w-[420px] items-center gap-2 rounded-xl bg-[#1d1d1f] px-4 py-2.5 text-[14px] font-medium text-white shadow-[0_10px_30px_rgba(0,0,0,0.25)] dark:bg-[#3a3a3c]"
-        >
-          <svg
-            viewBox="0 0 16 16"
-            className="h-4 w-4 shrink-0 text-[#6ee7b7]"
-            fill="none"
-            aria-hidden
-          >
-            <path
-              d="m3.5 8.5 3 3 6-7"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-          <span className="truncate">{t.text}</span>
-        </div>
-      ))}
-    </div>
   );
 }
 
@@ -168,20 +137,28 @@ function DemoNote({ onDone }: { onDone?: () => void }) {
 }
 
 export default function AdminShell({
+  ours = false,
   children,
 }: {
+  /** Our own store, opened from HQ. */
+  ours?: boolean;
   children: React.ReactNode;
 }) {
   const path = usePathname();
+  const base = ours ? ownBase : clientBase;
+  const page = path.slice(base.length); // "" on the home page, "/orders" and so on elsewhere
+  // we don't pay ourselves for a plan
+  const menu = ours ? nav.filter((n) => n.href !== "/plan") : nav;
+  const home = { href: base, label: ours ? "Our store home" : "Tech2Buddy admin home" };
   const [more, setMore] = useState(false);
-  const inMore = !tabs.some((t) => isActive(path, t));
+  const inMore = !tabs.some((t) => isActive(page, t));
   // on a single order or product, the tab bar steps aside for that screen's own action bar (like the Shopify app)
   const detail =
-    path.startsWith("/admin/orders/view") ||
-    path.startsWith("/admin/orders/new") ||
-    path.startsWith("/admin/products/bulk") ||
-    path.startsWith("/admin/orders/abandoned") ||
-    path.startsWith("/admin/products/edit");
+    page.startsWith("/orders/view") ||
+    page.startsWith("/orders/new") ||
+    page.startsWith("/products/bulk") ||
+    page.startsWith("/orders/abandoned") ||
+    page.startsWith("/products/edit");
 
   // close the "More" sheet after moving to another page
   useEffect(() => {
@@ -190,6 +167,7 @@ export default function AdminShell({
   }, [path]);
 
   return (
+    <HomeLink value={home}>
     <div
       className={`admin-root min-h-screen bg-surface text-ink print:bg-[#fff] ${
         detail
@@ -198,33 +176,42 @@ export default function AdminShell({
       } md:[--tabbar:0px]`}
     >
       {/* sidebar (computer) */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[232px] flex-col overflow-y-auto border-r border-line bg-surface px-3 pb-3 pt-5 md:flex print:!hidden">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[232px] flex-col overflow-y-auto overflow-x-hidden [scrollbar-width:none] border-r border-line bg-surface px-3 pb-3 pt-5 md:flex print:!hidden">
         <Link
-          href="/admin"
-          aria-label="Tech2Buddy admin home"
+          href={base}
+          aria-label={home.label}
           className="mb-6 flex items-end gap-2.5 px-2.5"
         >
           <Logo />
-          <span className="mb-[1px] text-[12px] font-medium text-muted">
-            Admin
+          <span className="whitespace-nowrap mb-[1px] text-[12px] font-medium text-muted">
+            {ours ? "Store" : "Admin"}
           </span>
         </Link>
+        {ours && (
+          <Link
+            href="/hq"
+            className="mb-2 flex h-10 shrink-0 items-center gap-3 rounded-xl px-2.5 text-[14px] font-medium text-ink/65 transition hover:bg-black/[0.04] hover:text-ink dark:hover:bg-white/[0.06]"
+          >
+            <Icon d="M14.5 5.5 8 12l6.5 6.5" />
+            Back to HQ
+          </Link>
+        )}
         <button
           type="button"
           onClick={openSearch}
-          className="mb-3 flex h-10 items-center gap-2.5 rounded-xl bg-black/[0.045] px-2.5 text-[14px] text-muted transition hover:bg-black/[0.07] dark:bg-white/[0.07] dark:hover:bg-white/[0.1]"
+          className="mb-3 flex h-10 shrink-0 items-center gap-2.5 rounded-xl bg-black/[0.045] px-2.5 text-[14px] text-muted transition hover:bg-black/[0.07] dark:bg-white/[0.07] dark:hover:bg-white/[0.1]"
         >
           <Icon d={icons.search} />
           Search
           <kbd className="ml-auto font-sans text-[12px]">Ctrl K</kbd>
         </button>
         <nav className="flex flex-col gap-0.5" aria-label="Admin">
-          {nav.map((n) => {
-            const on = isActive(path, n.href);
+          {menu.map((n) => {
+            const on = isActive(page, n.href);
             return (
-              <IfAllowed key={n.href} href={n.href}>
+              <IfAllowed key={n.href} href={base + n.href}>
               <Link
-                href={n.href}
+                href={base + n.href}
                 aria-current={on ? "page" : undefined}
                 className={`flex h-10 items-center gap-3 rounded-xl px-2.5 text-[14px] font-medium transition ${
                   on
@@ -234,7 +221,7 @@ export default function AdminShell({
               >
                 <Icon d={n.icon} />
                 {n.label}
-                {n.href === "/admin/orders" && (
+                {n.href === "/orders" && (
                   <Suspense fallback={null}>
                     <OrdersCount />
                   </Suspense>
@@ -249,6 +236,7 @@ export default function AdminShell({
             <DemoNote />
           </Suspense>
           <div className="flex items-center justify-between px-1">
+            {ours ? (
             <Link
               href="/store"
               className="flex h-9 items-center gap-1.5 rounded-lg px-1.5 text-[13px] font-medium text-ink/70 transition hover:text-ink"
@@ -269,6 +257,9 @@ export default function AdminShell({
                 />
               </svg>
             </Link>
+            ) : (
+              <span className="px-1.5 text-[13px] font-medium text-ink/70">Dark mode</span>
+            )}
             <ThemeToggle className="!h-9 !w-9 text-ink/70 hover:bg-black/[0.05] dark:hover:bg-white/[0.08]" />
           </div>
         </div>
@@ -281,14 +272,14 @@ export default function AdminShell({
         aria-label="Admin"
         className={`admin-tabbar fixed inset-x-0 bottom-0 z-40 grid-cols-5 ${detail ? "hidden" : "grid"} border-t border-line bg-surface/75 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl backdrop-saturate-150 md:hidden print:hidden`}
       >
-        {nav
+        {menu
           .filter((n) => tabs.includes(n.href))
           .map((n) => {
-            const on = isActive(path, n.href);
+            const on = isActive(page, n.href);
             return (
               <Link
                 key={n.href}
-                href={n.href}
+                href={base + n.href}
                 aria-current={on ? "page" : undefined}
                 className={`flex h-16 flex-col items-center justify-center gap-1 text-[11px] font-medium transition active:scale-95 ${on ? "text-ink" : "text-ink/50"}`}
               >
@@ -297,7 +288,7 @@ export default function AdminShell({
                     d={n.icon}
                     className={`h-[22px] w-[22px] ${on ? "stroke-[2.1]" : ""}`}
                   />
-                  {n.href === "/admin/orders" && (
+                  {n.href === "/orders" && (
                     <Suspense fallback={null}>
                       <OrdersCount dot />
                     </Suspense>
@@ -333,13 +324,13 @@ export default function AdminShell({
               className="mx-auto mb-3 h-1 w-10 rounded-full bg-black/15 dark:bg-white/20"
               aria-hidden
             />
-            {nav
+            {menu
               .filter((n) => !tabs.includes(n.href))
               .map((n) => (
-                <IfAllowed key={n.href} href={n.href}>
+                <IfAllowed key={n.href} href={base + n.href}>
                   <Link
-                    href={n.href}
-                    className={`flex h-12 items-center gap-3 rounded-xl px-3 text-[16px] font-medium ${isActive(path, n.href) ? "bg-surface" : "active:bg-surface"}`}
+                    href={base + n.href}
+                    className={`flex h-12 items-center gap-3 rounded-xl px-3 text-[16px] font-medium ${isActive(page, n.href) ? "bg-surface" : "active:bg-surface"}`}
                   >
                     <Icon d={n.icon} />
                     {n.label}
@@ -354,6 +345,8 @@ export default function AdminShell({
               <Icon d={icons.search} />
               Search
             </button>
+            {ours && (
+              <>
             <Link
               href="/store"
               className="flex h-12 items-center gap-3 rounded-xl px-3 text-[16px] font-medium active:bg-surface"
@@ -361,6 +354,12 @@ export default function AdminShell({
               <Icon d="M7 17 17 7M8 7h9v9" />
               View store
             </Link>
+                <Link href="/hq" className="flex h-12 items-center gap-3 rounded-xl px-3 text-[16px] font-medium active:bg-surface">
+                  <Icon d="M14.5 5.5 8 12l6.5 6.5" />
+                  Back to HQ
+                </Link>
+              </>
+            )}
             <div className="flex h-12 items-center justify-between rounded-xl pl-3 text-[16px] font-medium">
               Dark mode
               <ThemeToggle className="!h-10 !w-10 text-ink/70" />
@@ -380,5 +379,6 @@ export default function AdminShell({
         <NewOrderAlerts />
       </Suspense>
     </div>
+    </HomeLink>
   );
 }

@@ -8,6 +8,7 @@ import { useState } from "react";
 import {
   ago,
   dateTime,
+  fileName,
   fulfilmentLabel,
   needsAction,
   orderActions,
@@ -16,6 +17,7 @@ import {
   useAdmin,
 } from "@/lib/admin/store";
 import type { Order } from "@/lib/admin/types";
+import { to } from "@/lib/admin/place";
 import {
   BarIcon,
   Btn,
@@ -90,7 +92,7 @@ function exportCsv(orders: Order[]) {
     .join("\n");
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
-  a.download = `tech2buddy-orders-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.download = `${fileName()}-orders-${new Date().toISOString().slice(0, 10)}.csv`;
   a.click();
   URL.revokeObjectURL(a.href);
 }
@@ -113,7 +115,7 @@ export default function Orders() {
   };
 
   const setView = (v: View) =>
-    router.replace(v === "all" ? "/admin/orders" : `/admin/orders?view=${v}`, {
+    router.replace(v === "all" ? to("/orders") : to(`/orders?view=${v}`), {
       scroll: false,
     });
   const test = views.find((v) => v.v === view)!.test;
@@ -137,7 +139,7 @@ export default function Orders() {
       sub={
         <>
           {orders.filter((o) => o.status === "open").length} open · {orders.length} in total ·{" "}
-          <Link href="/admin/orders/abandoned" className="font-medium text-blue">
+          <Link href={to("/orders/abandoned")} className="font-medium text-blue">
             {checkouts.filter((c) => !c.recovered).length} abandoned checkouts
           </Link>
         </>
@@ -145,7 +147,7 @@ export default function Orders() {
       actions={
         <>
           <Btn onClick={() => exportCsv(list)}>Export</Btn>
-          <Btn variant="primary" href="/admin/orders/new">
+          <Btn variant="primary" href={to("/orders/new")}>
             Create order
           </Btn>
         </>
@@ -153,7 +155,7 @@ export default function Orders() {
       phoneAction={
         <>
           <BarIcon label="Export CSV" d={download} onClick={() => exportCsv(list)} />
-          <BarIcon label="Create order" href="/admin/orders/new" d={plus} />
+          <BarIcon label="Create order" href={to("/orders/new")} d={plus} />
         </>
       }
     >
@@ -196,7 +198,7 @@ export default function Orders() {
                   <Btn onClick={() => printAll("invoice")}>Print invoices</Btn>
                 </>
               ) : (
-                <Btn href="/admin/plan" title="Part of Pro">
+                <Btn href={to("/plan")} title="Part of Pro">
                   Print all (Pro)
                 </Btn>
               )}
@@ -255,7 +257,7 @@ export default function Orders() {
                   <tr
                     key={o.id}
                     className="cursor-pointer border-b border-line last:border-0 hover:bg-black/[0.025]"
-                    onClick={() => router.push(`/admin/orders/view?id=${o.id}`)}
+                    onClick={() => router.push(to(`/orders/view?id=${o.id}`))}
                   >
                     <td
                       className="py-3 pl-4"
@@ -276,7 +278,7 @@ export default function Orders() {
                     </td>
                     <td className="py-3 font-semibold">
                       <Link
-                        href={`/admin/orders/view?id=${o.id}`}
+                        href={to(`/orders/view?id=${o.id}`)}
                         onClick={(e) => e.stopPropagation()}
                       >
                         #{o.id}
@@ -308,7 +310,7 @@ export default function Orders() {
               {list.map((o) => (
                 <li key={o.id}>
                   <Link
-                    href={`/admin/orders/view?id=${o.id}`}
+                    href={to(`/orders/view?id=${o.id}`)}
                     className="block px-4 py-3"
                   >
                     <div className="flex items-center justify-between">
@@ -331,7 +333,7 @@ export default function Orders() {
       </Card>
     </Page>
     </div>
-    {printing && orders.filter((o) => picked.includes(o.id)).map((o) => <Printable key={o.id} o={o} kind={printing} vat={settings.store.vatNumber} />)}
+    {printing && orders.filter((o) => picked.includes(o.id)).map((o) => <Printable key={o.id} o={o} kind={printing} store={settings.store} />)}
     </>
   );
 }

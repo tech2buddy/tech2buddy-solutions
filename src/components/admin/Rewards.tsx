@@ -102,7 +102,7 @@ export function OfflinePaymentsCard() {
         {o.eft && (
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label="Account holder">
-              <input className={inputCls} value={o.bank.holder} onChange={(e) => setBank("holder", e.target.value)} placeholder="e.g. Tech2Buddy (Pty) Ltd" />
+              <input className={inputCls} value={o.bank.holder} onChange={(e) => setBank("holder", e.target.value)} placeholder="e.g. Your Company (Pty) Ltd" />
             </Field>
             <Field label="Bank">
               <input className={inputCls} value={o.bank.bank} onChange={(e) => setBank("bank", e.target.value)} placeholder="e.g. FNB" />

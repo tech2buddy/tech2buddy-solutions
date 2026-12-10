@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { dailySessions, useLiveVisitors } from "@/lib/admin/live";
 import { ago, lowStock, needsAction, rand, useAdmin } from "@/lib/admin/store";
+import { to } from "@/lib/admin/place";
 import {
   BarChart,
   Card,
@@ -55,32 +56,32 @@ export default function Home() {
     {
       n: toPack,
       text: "to pack and ship",
-      href: "/admin/orders?view=pack",
+      href: to("/orders?view=pack"),
     },
     {
       n: toPrepare,
       text: "to get ready for collection",
-      href: "/admin/orders?view=pack",
+      href: to("/orders?view=pack"),
     },
     {
       n: toCheck,
       text: `EFT${toCheck === 1 ? "" : "s"} to check`,
-      href: "/admin/orders?view=unpaid",
+      href: to("/orders?view=unpaid"),
     },
     {
       n: waiting,
       text: "waiting to be collected",
-      href: "/admin/orders?view=open",
+      href: to("/orders?view=open"),
     },
     {
       n: out.length,
       text: "sold out",
-      href: "/admin/products?view=stock",
+      href: to("/products?view=stock"),
     },
     {
       n: low.length,
       text: "running low",
-      href: "/admin/products?view=stock",
+      href: to("/products?view=stock"),
     },
   ].filter((t) => t.n > 0);
 
@@ -89,20 +90,20 @@ export default function Home() {
     hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
 
   return (
-    <Page home title={greet} sub="Here's what's happening in the store.">
+    <Page home title={greet} sub={`Here's what's happening at ${s.settings.store.name}.`}>
       <div className="a-stagger grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat
           label="Sales today"
           value={rand(today.sales)}
           sub={`${today.orders} order${today.orders === 1 ? "" : "s"}`}
-          href="/admin/analytics"
+          href={to("/analytics")}
         />
         <Stat
           label="Sales, last 7 days"
           value={rand(weekSales)}
           delta={change(weekSales, sum(prev, "sales"))}
           sub="vs week before"
-          href="/admin/analytics"
+          href={to("/analytics")}
         />
         <Stat
           label="On the site now"
@@ -116,14 +117,14 @@ export default function Home() {
             </span>
           }
           sub="Open Live View →"
-          href="/admin/analytics"
+          href={to("/analytics")}
         />
         <Stat
           label="Conversion, 7 days"
           value={`${(conv * 100).toFixed(1)}%`}
           delta={change(conv, prevConv)}
           sub={`${weekSessions.toLocaleString("en-ZA")} sessions`}
-          href="/admin/analytics"
+          href={to("/analytics")}
         />
       </div>
 
@@ -187,7 +188,7 @@ export default function Home() {
           title="Latest orders"
           action={
             <Link
-              href="/admin/orders"
+              href={to("/orders")}
               className="text-[13px] font-medium text-blue"
             >
               All orders
@@ -199,7 +200,7 @@ export default function Home() {
             {s.orders.slice(0, 6).map((o) => (
               <li key={o.id}>
                 <Link
-                  href={`/admin/orders/view?id=${o.id}`}
+                  href={to(`/orders/view?id=${o.id}`)}
                   className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 transition-colors duration-150 hover:bg-black/[0.03] active:bg-black/[0.06] dark:hover:bg-white/[0.04] dark:active:bg-white/[0.08] md:px-5"
                 >
                   <span className="w-14 font-semibold">#{o.id}</span>

@@ -14,6 +14,7 @@ import {
   useAdmin,
 } from "@/lib/admin/store";
 import type { AdminProduct, Category } from "@/lib/admin/types";
+import { to } from "@/lib/admin/place";
 import { exportProducts, ImportDialog } from "./ProductCsv";
 import { StockHistory } from "./StockHistory";
 import {
@@ -102,7 +103,7 @@ export default function Products() {
   };
   const setView = (v: View) => (
     router.replace(
-      v === "all" ? "/admin/products" : `/admin/products?view=${v}`,
+      v === "all" ? to("/products") : to(`/products?view=${v}`),
       { scroll: false },
     ),
     setPicked([])
@@ -138,12 +139,12 @@ export default function Products() {
                     { label: "Export to spreadsheet", onClick: () => exportProducts(products, categories) },
                   ]
                 : []),
-              ...(has("bulkEdit") ? [{ label: "Bulk edit these products", onClick: () => router.push(`/admin/products/bulk?codes=${list.map((p) => encodeURIComponent(p.code)).join(",")}`) }] : []),
+              ...(has("bulkEdit") ? [{ label: "Bulk edit these products", onClick: () => router.push(to(`/products/bulk?codes=${list.map((p) => encodeURIComponent(p.code)).join(",")}`)) }] : []),
               { label: "Stock history", onClick: () => setView("history") },
               { label: "Categories", onClick: () => setView("categories") },
             ]}
           />
-          <BarIcon label="Add product" href="/admin/products/edit?new=1" d={plus} />
+          <BarIcon label="Add product" href={to("/products/edit?new=1")} d={plus} />
         </>
       }
       actions={
@@ -155,7 +156,7 @@ export default function Products() {
             </>
           )}
           <Btn onClick={() => setView("categories")}>Categories</Btn>
-          <Btn variant="primary" href="/admin/products/edit?new=1">
+          <Btn variant="primary" href={to("/products/edit?new=1")}>
             Add product
           </Btn>
         </>
@@ -225,7 +226,7 @@ export default function Products() {
             <div className="flex flex-wrap items-center gap-2 text-[13px]">
               <span className="font-medium">{picked.length} selected</span>
               {has("bulkEdit") && (
-                <Btn variant="primary" href={`/admin/products/bulk?codes=${picked.map(encodeURIComponent).join(",")}`}>
+                <Btn variant="primary" href={to(`/products/bulk?codes=${picked.map(encodeURIComponent).join(",")}`)}>
                   Bulk edit
                 </Btn>
               )}
@@ -301,7 +302,7 @@ export default function Products() {
                     }
                   />
                   <Link
-                    href={`/admin/products/edit?code=${encodeURIComponent(p.code)}`}
+                    href={to(`/products/edit?code=${encodeURIComponent(p.code)}`)}
                     className="flex min-w-0 flex-1 items-center gap-3"
                   >
                     <Thumb image={p.image} name={p.name} />

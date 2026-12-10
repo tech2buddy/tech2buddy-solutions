@@ -3,9 +3,10 @@
 import { Locked, usePlan } from "./Plan";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useRef, useState } from "react";
-import { deleteProduct, getState, onSale, rand, saveProduct, useAdmin } from "@/lib/admin/store";
+import { deleteProduct, fileName, getState, onSale, rand, saveProduct, useAdmin } from "@/lib/admin/store";
 import { AdjustStock, StockHistory } from "./StockHistory";
 import type { AdminProduct, ProductOption, Variant } from "@/lib/admin/types";
+import { isOurs, to } from "@/lib/admin/place";
 import { Btn, Card, Field, inputCls, Modal, NumberInput, Page, Pill, SaveBar, Switch, Thumb } from "./ui";
 
 /**
@@ -93,7 +94,7 @@ function Editor() {
 
   if (isNew && plan.products !== undefined && products.length >= plan.products)
     return (
-      <Page title="Add product" back={{ href: "/admin/products", label: "Products" }}>
+      <Page title="Add product" back={{ href: to("/products"), label: "Products" }}>
         <Locked title={`You've reached ${plan.products} products`} need={plan.id === "start" ? "grow" : "pro"}>
           {plan.id === "start" ? "Grow takes up to 250 products, from R149 a month." : "Pro has no limit on products, from R299 a month."}
         </Locked>
@@ -102,7 +103,7 @@ function Editor() {
 
   if (!isNew && !existing)
     return (
-      <Page title="Product not found" back={{ href: "/admin/products", label: "Products" }}>
+      <Page title="Product not found" back={{ href: to("/products"), label: "Products" }}>
         <Card>That product doesn&apos;t exist in the demo data.</Card>
       </Page>
     );
@@ -144,7 +145,7 @@ function Editor() {
     saveProduct(clean, isNew);
     setBase(JSON.stringify(clean));
     setP(clean);
-    if (isNew) router.replace(`/admin/products/edit?code=${encodeURIComponent(clean.code)}`);
+    if (isNew) router.replace(to(`/products/edit?code=${encodeURIComponent(clean.code)}`));
   };
 
   const margin = p.cost && p.price ? Math.round(((p.price - p.cost) / p.price) * 100) : null;
@@ -152,7 +153,7 @@ function Editor() {
 
   return (
     <Page
-      back={{ href: "/admin/products", label: "Products" }}
+      back={{ href: to("/products"), label: "Products" }}
       title={isNew ? "Add product" : p.name || "Untitled product"}
       short={isNew ? "Add product" : p.name || "Product"}
       phoneAction={
@@ -359,7 +360,7 @@ function Editor() {
                 </datalist>
               </Field>
               <Field label="Vendor">
-                <input className={inputCls} value={p.vendor ?? ""} onChange={(e) => set("vendor", e.target.value || undefined)} placeholder="e.g. Tech2Buddy" />
+                <input className={inputCls} value={p.vendor ?? ""} onChange={(e) => set("vendor", e.target.value || undefined)} placeholder="e.g. Samsung" />
               </Field>
               <Field label="Tags">
                 <Tags tags={p.tags ?? []} onChange={(tags) => set("tags", tags)} />
@@ -410,7 +411,7 @@ function Editor() {
             <Btn variant="ghost" onClick={() => setConfirmDelete(false)}>
               Keep it
             </Btn>
-            <Btn variant="danger" onClick={() => (deleteProduct(p.code), router.push("/admin/products"))}>
+            <Btn variant="danger" onClick={() => (deleteProduct(p.code), router.push(to("/products")))}>
               Delete
             </Btn>
           </>
@@ -594,7 +595,7 @@ function Media({ images, alt, onChange, onAlt }: { images: string[]; alt: Record
       >
         <p className="mb-3 text-[13px] text-muted">Photos already in the store. Tap to add or remove.</p>
         <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
-          {storePhotos.map((src) => {
+          {(isOurs() ? storePhotos : []).map((src) => {
             const on = images.includes(src);
             return (
               <button
@@ -891,7 +892,7 @@ function SeoCard({ p, set }: { p: AdminProduct; set: <K extends keyof AdminProdu
       }
     >
       <div className="text-[13px]">
-        <p className="text-[12.5px] text-muted">tech2buddy.co.za › store › {handle}</p>
+        <p className="text-[12.5px] text-muted">{isOurs() ? "tech2buddy.co.za › store" : `${fileName()}.tech2buddy.co.za › products`} › {handle}</p>
         <p className="mt-0.5 truncate text-[16px] text-[#1a0dab] dark:text-[#8ab4f8]">{title}</p>
         <p className="line-clamp-2 text-muted">{desc}</p>
       </div>

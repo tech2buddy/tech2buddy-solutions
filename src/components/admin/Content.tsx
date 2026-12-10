@@ -12,7 +12,7 @@ import { Locked, usePlan } from "./Plan";
  * updates as soon as you save.
  */
 export default function Content() {
-  const { content } = useAdmin();
+  const { content, settings } = useAdmin();
   const { has } = usePlan();
   const [c, setC] = useState<SiteContent>(content);
   const dirty = JSON.stringify(c) !== JSON.stringify(content);
@@ -60,7 +60,7 @@ export default function Content() {
             </div>
           </div>
           <div className="mt-4 rounded-2xl bg-[linear-gradient(90deg,#0b0d1a,#1a1f3a)] px-5 py-7 text-white">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/60">Tech2Buddy Store</p>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/60">{settings.store.name}</p>
             <p className="mt-2 text-[26px] font-semibold leading-[1.05] tracking-[-0.03em]">{h.headline || "Headline"}</p>
             <p className="mt-2 max-w-[420px] text-[13.5px] leading-relaxed text-white/75">{h.sub}</p>
             {h.button && <span className="mt-4 inline-flex h-9 items-center rounded-full bg-white px-4 text-[13px] font-semibold text-[#0b0d1a]">{h.button} →</span>}

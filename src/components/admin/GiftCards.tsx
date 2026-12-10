@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { createGiftCard, dateTime, notify, rand, setGiftCardActive, useAdmin } from "@/lib/admin/store";
 import type { GiftCard } from "@/lib/admin/types";
+import { to } from "@/lib/admin/place";
 import { BarIcon, Btn, Card, Empty, Field, inputCls, Modal, NumberInput, Page, plus, Switch } from "./ui";
 import { Locked, usePlan } from "./Plan";
 
@@ -21,7 +22,7 @@ function GiftCardsBody() {
   return (
     <Page
       title="Gift cards"
-      back={{ href: "/admin/discounts", label: "Discounts" }}
+      back={{ href: to("/discounts"), label: "Discounts" }}
       sub={giftCards.length ? `${rand(out)} still to be spent on active cards.` : "Sell or give a code with money on it. It pays for orders until it runs out."}
       phoneAction={<BarIcon label="Create gift card" d={plus} onClick={() => setCreating(true)} />}
       actions={
@@ -56,7 +57,7 @@ function GiftCardsBody() {
         )}
       </Card>
       <p className="mt-3 px-1 text-[12.5px] text-muted">
-        Use a gift card on an order from <Link href="/admin/orders/new" className="font-medium text-blue">Create order</Link>. Gift cards on the online shop arrive with the database.
+        Use a gift card on an order from <Link href={to("/orders/new")} className="font-medium text-blue">Create order</Link>. Gift cards on the online shop arrive with the database.
       </p>
 
       {creating && <CreateCard onClose={() => setCreating(false)} onMade={(c) => (setCreating(false), setMade(c))} />}
@@ -102,7 +103,7 @@ function GiftCardsBody() {
                 <ul className="divide-y divide-[var(--line)] text-[14px]">
                   {card.uses.map((u) => (
                     <li key={u.at + u.orderId} className="flex justify-between py-2">
-                      <Link href={`/admin/orders/view?id=${u.orderId}`} className="font-medium text-blue">
+                      <Link href={to(`/orders/view?id=${u.orderId}`)} className="font-medium text-blue">
                         #{u.orderId}
                       </Link>
                       <span className="tabular-nums">−{rand(u.amount)}</span>
@@ -171,7 +172,7 @@ export default function GiftCards() {
   const { has } = usePlan();
   if (has("giftCards")) return <GiftCardsBody />;
   return (
-    <Page title="Gift cards" back={{ href: "/admin/discounts", label: "Discounts" }}>
+    <Page title="Gift cards" back={{ href: to("/discounts"), label: "Discounts" }}>
       <Locked feature="giftCards">Sell gift cards customers can spend in your store. Part of Pro, from R299 a month.</Locked>
     </Page>
   );

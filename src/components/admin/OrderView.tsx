@@ -14,6 +14,7 @@ import {
   useAdmin,
 } from "@/lib/admin/store";
 import type { Order } from "@/lib/admin/types";
+import { to } from "@/lib/admin/place";
 import { editable, EditItems, OwingBanner, ReturnsCard, returnable, StartReturn } from "./OrderExtras";
 import Link from "next/link";
 import {
@@ -50,7 +51,7 @@ export default function OrderView() {
     return (
       <Page
         title="Order not found"
-        back={{ href: "/admin/orders", label: "Orders" }}
+        back={{ href: to("/orders"), label: "Orders" }}
       >
         <Card>That order doesn&apos;t exist in the demo data.</Card>
       </Page>
@@ -100,7 +101,7 @@ export default function OrderView() {
     <>
       <div className="print:hidden">
         <Page
-          back={{ href: "/admin/orders", label: "Orders" }}
+          back={{ href: to("/orders"), label: "Orders" }}
           title={
             <span className="flex flex-wrap items-center gap-2">
               #{o.id}
@@ -430,7 +431,7 @@ export default function OrderView() {
         open={dialog === "cancel"}
         onClose={() => setDialog("")}
       />
-      {print && <Printable o={o} kind={print} vat={settings.store.vatNumber} />}
+      {print && <Printable o={o} kind={print} store={settings.store} />}
     </>
   );
 }
@@ -867,7 +868,7 @@ function StepLink({
   );
   return id ? (
     <Link
-      href={`/admin/orders/view?id=${id}`}
+      href={to(`/orders/view?id=${id}`)}
       aria-label={`${label} #${id}`}
       title={`${label} #${id}`}
       className={`${cls} hover:bg-surface`}

@@ -7,6 +7,7 @@ import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { ago, customerKey, eraseCustomer, getState, noInfo, rand, saveCustomerInfo, useAdmin } from "@/lib/admin/store";
 import type { Order } from "@/lib/admin/types";
+import { to } from "@/lib/admin/place";
 import {
   Btn,
   Modal,
@@ -136,7 +137,7 @@ export default function Customers() {
                         {c.orders.map((o) => (
                           <li key={o.id}>
                             <Link
-                              href={`/admin/orders/view?id=${o.id}`}
+                              href={to(`/orders/view?id=${o.id}`)}
                               className="flex flex-wrap items-center gap-2 rounded-xl bg-white px-3 py-2 text-[13.5px] shadow-[0_0_0_1px_var(--line)]"
                             >
                               <span className="font-semibold">#{o.id}</span>

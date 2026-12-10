@@ -6,6 +6,7 @@ import { useMemo, useState } from "react";
 import { provinces } from "@/lib/order";
 import { createOrder, orderTotals, rand, useAdmin } from "@/lib/admin/store";
 import type { Order, OrderLine, PayMethod } from "@/lib/admin/types";
+import { to } from "@/lib/admin/place";
 import { Btn, Card, Field, inputCls, Modal, Page, Tabs, Thumb } from "./ui";
 
 /**
@@ -51,7 +52,7 @@ export default function NewOrder() {
   const place = (paid: boolean, payMethod: PayMethod) => {
     if (problems.length || !customer) return;
     const id = createOrder({ code: price.codeError ? undefined : code, lines, customer, method, address: method === "delivery" ? address : undefined, note, paid, payMethod, giftCode: price.card ? gift : undefined, points: usePoints ? Infinity : 0 });
-    router.push(`/admin/orders/view?id=${id}`);
+    router.push(to(`/orders/view?id=${id}`));
   };
 
   const actions = (
@@ -67,7 +68,7 @@ export default function NewOrder() {
 
   return (
     <Page
-      back={{ href: "/admin/orders", label: "Orders" }}
+      back={{ href: to("/orders"), label: "Orders" }}
       title="Create order"
       sub="For sales on WhatsApp, over the phone or in person."
       phoneBar={actions}
