@@ -21,7 +21,6 @@ export function EmailsCard() {
   const [open, setOpen] = useState<EmailKind | null>(null);
   return (
     <Card title="Customer emails">
-      <span id="emails" className="block -translate-y-24" aria-hidden />
       <ul className="-mx-1 divide-y divide-[var(--line)]">
         {kinds.map((x) => (
           <li key={x.k}>

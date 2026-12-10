@@ -7,7 +7,8 @@ import { useState } from "react";
 import { ago, checkoutTotal, deleteCheckout, fillIn, rand, remindCheckout, useAdmin } from "@/lib/admin/store";
 import type { Checkout } from "@/lib/admin/types";
 import { to } from "@/lib/admin/place";
-import { Btn, Card, Empty, Modal, Page, ScrollArea, Thumb } from "./ui";
+import { Btn, Card, Empty, Modal, Page, Thumb } from "./ui";
+import { useMore } from "./views";
 
 /**
  * Shopify's "Abandoned checkouts": people who filled in their details at checkout but didn't pay.
@@ -18,21 +19,18 @@ function AbandonedBody() {
   const [open, setOpen] = useState<Checkout | null>(null);
   const waiting = checkouts.filter((c) => !c.recovered);
   const value = waiting.reduce((t, c) => t + checkoutTotal(c), 0);
+  const { shown, more } = useMore(checkouts, 12);
   const recovered = checkouts.filter((c) => c.recovered);
 
   return (
-    <Page
-      back={{ href: to("/orders"), label: "Orders" }}
-      title="Abandoned checkouts"
-      sub={`${waiting.length} not paid · ${rand(value)} left behind · ${recovered.length} came back and paid`}
-    >
+    <Page back={{ href: to("/orders"), label: "Orders" }} title="Abandoned checkouts" sub={`${waiting.length} not paid · ${rand(value)} left behind · ${recovered.length} came back and paid`}>
       <Card flush>
         {checkouts.length === 0 ? (
           <Empty>No abandoned checkouts. When someone fills in checkout but doesn&apos;t pay, they show here.</Empty>
         ) : (
-          <ScrollArea>
+          <>
             <ul className="divide-y divide-[var(--line)]">
-              {checkouts.map((c) => (
+              {shown.map((c) => (
                 <li key={c.id}>
                   <button type="button" onClick={() => setOpen(c)} className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-black/[0.025] md:px-5">
                     <span className="flex -space-x-3">
@@ -56,7 +54,8 @@ function AbandonedBody() {
                 </li>
               ))}
             </ul>
-          </ScrollArea>
+            {more}
+          </>
         )}
       </Card>
 

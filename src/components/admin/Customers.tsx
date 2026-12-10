@@ -8,18 +8,8 @@ import { useState } from "react";
 import { ago, customerKey, eraseCustomer, getState, noInfo, rand, saveCustomerInfo, useAdmin } from "@/lib/admin/store";
 import type { Order } from "@/lib/admin/types";
 import { to } from "@/lib/admin/place";
-import {
-  Btn,
-  Modal,
-  Switch,
-  Card,
-  Empty,
-  ScrollArea,
-  FulfilPill,
-  inputCls,
-  Page,
-  PaymentPill,
-} from "./ui";
+import { Btn, Modal, Switch, Card, Empty, FulfilPill, inputCls, Page, PaymentPill } from "./ui";
+import { useMore } from "./views";
 
 type Customer = {
   key: string;
@@ -63,37 +53,23 @@ export default function Customers() {
   const [open, setOpen] = useState<string | null>(null);
   const all = customersFrom(orders);
   const term = q.trim().toLowerCase();
-  const list = all.filter(
-    (c) =>
-      !term ||
-      c.name.toLowerCase().includes(term) ||
-      c.email.toLowerCase().includes(term) ||
-      c.phone.replace(/\s/g, "").includes(term.replace(/\s/g, "")),
-  );
+  const list = all.filter((c) => !term || c.name.toLowerCase().includes(term) || c.email.toLowerCase().includes(term) || c.phone.replace(/\s/g, "").includes(term.replace(/\s/g, "")));
+  const { shown, more } = useMore(list, 12);
   const returning = all.filter((c) => c.orders.length > 1).length;
   const subscribed = all.filter((c) => info[c.key]?.marketing).length;
 
   return (
-    <Page
-      title="Customers"
-      sub={`${all.length} customers · ${returning} came back for more · ${subscribed} get marketing emails`}
-    >
+    <Page title="Customers" sub={`${all.length} customers · ${returning} came back for more · ${subscribed} get marketing emails`}>
       <Card flush>
         <div className="border-b border-line p-3 md:p-4">
-          <input
-            className={inputCls}
-            placeholder="Search by name, email or phone"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            aria-label="Search customers"
-          />
+          <input className={inputCls} placeholder="Search by name, email or phone" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search customers" />
         </div>
         {list.length === 0 ? (
           <Empty>No customers found.</Empty>
         ) : (
-          <ScrollArea>
+          <>
             <ul className="divide-y divide-[var(--line)]">
-              {list.map((c) => (
+              {shown.map((c) => (
                 <li key={c.key}>
                   <button
                     type="button"
@@ -109,9 +85,7 @@ export default function Customers() {
                         .join("")}
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[14px] font-medium">
-                        {c.name}
-                      </span>
+                      <span className="block truncate text-[14px] font-medium">{c.name}</span>
                       <span className="block truncate text-[12.5px] text-muted">
                         {c.email}
                         {c.city && ` · ${c.city}`}
@@ -119,47 +93,34 @@ export default function Customers() {
                     </span>
                     <span className="hidden text-right text-[13px] sm:block">
                       {c.orders.length} order{c.orders.length === 1 ? "" : "s"}
-                      <span className="block text-muted">
-                        last {ago(c.last)}
-                      </span>
+                      <span className="block text-muted">last {ago(c.last)}</span>
                     </span>
-                    <span className="w-20 text-right text-[14px] font-medium">
-                      {rand(c.spent)}
-                    </span>
+                    <span className="w-20 text-right text-[14px] font-medium">{rand(c.spent)}</span>
                   </button>
                   {open === c.key && (
                     <div className="bg-surface/60 px-4 pb-4 pt-1 md:px-5">
-                      <p className="text-[13px] text-muted">
-                        {[c.phone, c.email].filter(Boolean).join(" · ") || "Details erased"}
-                      </p>
+                      <p className="text-[13px] text-muted">{[c.phone, c.email].filter(Boolean).join(" · ") || "Details erased"}</p>
                       {!info[c.key]?.erasedAt && <CustomerDetails c={c} />}
                       <ul className="mt-2 space-y-1.5">
                         {c.orders.map((o) => (
                           <li key={o.id}>
-                            <Link
-                              href={to(`/orders/view?id=${o.id}`)}
-                              className="flex flex-wrap items-center gap-2 rounded-xl bg-white px-3 py-2 text-[13.5px] shadow-[0_0_0_1px_var(--line)]"
-                            >
+                            <Link href={to(`/orders/view?id=${o.id}`)} className="flex flex-wrap items-center gap-2 rounded-xl bg-white px-3 py-2 text-[13.5px] shadow-[0_0_0_1px_var(--line)]">
                               <span className="font-semibold">#{o.id}</span>
-                              <span className="text-muted">
-                                {ago(o.createdAt)}
-                              </span>
+                              <span className="text-muted">{ago(o.createdAt)}</span>
                               <PaymentPill o={o} />
                               <FulfilPill o={o} />
-                              <span className="ml-auto font-medium">
-                                {rand(o.total)}
-                              </span>
+                              <span className="ml-auto font-medium">{rand(o.total)}</span>
                             </Link>
                           </li>
                         ))}
                       </ul>
-
                     </div>
                   )}
                 </li>
               ))}
             </ul>
-          </ScrollArea>
+            {more}
+          </>
         )}
       </Card>
     </Page>

@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { Roll } from "@/components/admin/ui";
+import { Roll } from "./ui";
 import { rand, sum } from "@/lib/money";
 
 /** The one number that matters, big, over 30 days of bars. Slide along the bars to read a day. */
-export default function Hero({ sold, dayName }: { sold: number[]; dayName: (i: number) => string }) {
+export default function Hero({ label, sold, dayName }: { label: string; sold: number[]; dayName: (i: number) => string }) {
   const [day, setDay] = useState<number | null>(null);
   const week = sum(sold.slice(-7));
   const before = sum(sold.slice(-14, -7));
@@ -17,7 +17,7 @@ export default function Hero({ sold, dayName }: { sold: number[]; dayName: (i: n
   };
   return (
     <section className="flex flex-col rounded-[24px] bg-[#1d1d1f] p-5 text-[#fff] md:p-6">
-      <p className="text-[14px] font-medium text-[#ffffffa6]">Sold by all stores</p>
+      <p className="text-[14px] font-medium text-[#ffffffa6]">{label}</p>
       <p className="mt-1 font-display text-[44px] font-bold leading-none tracking-[-0.035em] tabular-nums md:text-[52px]">
         {day === null ? <Roll text={rand(week)} /> : rand(sold[day])}
       </p>

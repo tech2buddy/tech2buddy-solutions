@@ -7,7 +7,8 @@ import { deleteProduct, fileName, getState, onSale, rand, saveProduct, useAdmin 
 import { AdjustStock, StockHistory } from "./StockHistory";
 import type { AdminProduct, ProductOption, Variant } from "@/lib/admin/types";
 import { isOurs, to } from "@/lib/admin/place";
-import { Btn, Card, Field, inputCls, Modal, NumberInput, Page, Pill, SaveBar, Switch, Thumb } from "./ui";
+import { Btn, Card, Field, inputCls, Modal, NumberInput, Page, Pill, SaveBar, Switch, Tabs, Thumb } from "./ui";
+import { useView } from "./views";
 
 /**
  * Add or edit a product, laid out like Shopify's product page:
@@ -91,6 +92,7 @@ function Editor() {
   const [adjusting, setAdjusting] = useState(false);
   const dirty = JSON.stringify(p) !== base;
   const { plan, has } = usePlan();
+  const [tab, setTab] = useView(["details", "price", "variants", "more"] as const);
 
   if (isNew && plan.products !== undefined && products.length >= plan.products)
     return (
@@ -113,13 +115,13 @@ function Editor() {
   const hasVariants = variants.length > 0;
   const codeTaken = isNew && products.some((x) => x.code.toLowerCase() === p.code.trim().toLowerCase());
   const problems = [
-    !p.name.trim() && "Add a title",
-    !p.code.trim() && "Add a SKU (product code)",
-    codeTaken && "That SKU is already used",
-    !hasVariants && p.price <= 0 && "Set a price",
-    hasVariants && variants.some((v) => v.price <= 0) && "Every variant needs a price",
-    p.compareAt !== undefined && p.compareAt > 0 && p.compareAt <= p.price && "The compare-at price must be higher than the price",
-  ].filter(Boolean) as string[];
+    !p.name.trim() && { text: "Add a title", tab: "details" },
+    !p.code.trim() && { text: "Add a SKU (product code)", tab: "price" },
+    codeTaken && { text: "That SKU is already used", tab: "price" },
+    !hasVariants && p.price <= 0 && { text: "Set a price", tab: "price" },
+    hasVariants && variants.some((v) => v.price <= 0) && { text: "Every variant needs a price", tab: "variants" },
+    p.compareAt !== undefined && p.compareAt > 0 && p.compareAt <= p.price && { text: "The compare-at price must be higher than the price", tab: "price" },
+  ].filter(Boolean) as { text: string; tab: typeof tab }[];
 
   const save = () => {
     if (problems.length) return;
@@ -151,18 +153,27 @@ function Editor() {
   const margin = p.cost && p.price ? Math.round(((p.price - p.cost) / p.price) * 100) : null;
   const special = !!p.compareAt && p.compareAt > p.price;
 
+  const problemsCard = problems.length > 0 && (dirty || !isNew) && (
+    <Card title="Before you can save" flush>
+      <ul className="pb-2">
+        {problems.map((x) => (
+          <li key={x.text}>
+            <button type="button" onClick={() => setTab(x.tab)} className="flex min-h-11 w-full items-center px-4 py-2 text-left text-[14px] font-medium text-blue md:px-5">
+              {x.text}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </Card>
+  );
+
   return (
     <Page
       back={{ href: to("/products"), label: "Products" }}
       title={isNew ? "Add product" : p.name || "Untitled product"}
       short={isNew ? "Add product" : p.name || "Product"}
       phoneAction={
-        <button
-          type="button"
-          onClick={save}
-          disabled={problems.length > 0 || (!dirty && !isNew)}
-          className="h-10 rounded-full px-3 text-[16px] font-semibold text-blue disabled:text-ink/30"
-        >
+        <button type="button" onClick={save} disabled={problems.length > 0 || (!dirty && !isNew)} className="h-10 rounded-full px-3 text-[16px] font-semibold text-blue disabled:text-ink/30">
           Save
         </button>
       }
@@ -172,175 +183,199 @@ function Editor() {
         </Btn>
       }
     >
-      <div className="grid gap-4 lg:grid-cols-[1fr_300px]">
-        <div className="space-y-4">
-          {/* title and description */}
-          <Card>
-            <div className="space-y-3">
-              <Field label="Title">
-                <input className={inputCls} value={p.name} onChange={(e) => set("name", e.target.value)} placeholder="e.g. GaN Brick 65W" />
-              </Field>
-              <Field label="Short line" hint="One line under the title on the product card.">
-                <input className={inputCls} value={p.spec} onChange={(e) => set("spec", e.target.value)} placeholder="e.g. 2× USB-C · 1× USB-A · Foldable" />
-              </Field>
-              <Field label="Description">
-                <textarea className={`${inputCls} h-36 py-2.5 leading-relaxed`} value={p.about} onChange={(e) => set("about", e.target.value)} />
-              </Field>
-            </div>
-          </Card>
-
-          <Media
-            images={p.images ?? []}
-            alt={p.alt ?? {}}
-            onChange={(images) => set("images", images)}
-            onAlt={(src, text) => set("alt", { ...p.alt, [src]: text })}
-          />
-
-          {/* price */}
-          <Card title="Price">
-            <div className="grid grid-cols-2 gap-3">
-              <Field label={hasVariants ? "Price (new variants start here)" : "Price"}>
-                <Money value={p.price} onChange={(v) => set("price", v ?? 0)} />
-              </Field>
-              <Field label="Compare-at price" hint="The “was” price, shown crossed out.">
-                <Money value={p.compareAt} onChange={(v) => set("compareAt", v)} />
-              </Field>
-            </div>
-            {special && (
-              <div className="mt-3 rounded-xl bg-surface p-3">
-                <p className="text-[13px]">
-                  On special: shoppers see <span className="font-semibold">{rand(p.price)}</span>{" "}
-                  <span className="text-muted line-through">{rand(p.compareAt!)}</span>, saving {Math.round((1 - p.price / p.compareAt!) * 100)}%.{" "}
-                  {onSale(p) ? <Pill tone="green">Running now</Pill> : <Pill tone="blue">Scheduled</Pill>}
-                </p>
-                <div className="mt-3 grid grid-cols-2 gap-3">
-                  <Field label="Special starts" hint="Empty: now">
-                    <input type="date" className={inputCls} value={p.saleStart?.slice(0, 10) ?? ""} onChange={(e) => set("saleStart", e.target.value || undefined)} />
+      <div className="mb-4">
+        <Tabs
+          value={tab}
+          onChange={setTab}
+          items={[
+            { v: "details", label: "Details" },
+            { v: "price", label: "Price and stock" },
+            { v: "variants", label: "Variants", n: variants.length || undefined },
+            { v: "more", label: "More" },
+          ]}
+        />
+      </div>
+      <div className="grid items-start gap-3 md:gap-4 lg:grid-cols-[1fr_300px]">
+        <div key={tab} className="a-view min-w-0 space-y-3 md:space-y-4">
+          {tab === "details" && (
+            <>
+              {/* title and description */}
+              <Card>
+                <div className="space-y-3">
+                  <Field label="Title">
+                    <input className={inputCls} value={p.name} onChange={(e) => set("name", e.target.value)} placeholder="e.g. GaN Brick 65W" />
                   </Field>
-                  <Field label="Special ends" hint="Empty: until you stop it">
-                    <input type="date" className={inputCls} value={p.saleEnd?.slice(0, 10) ?? ""} onChange={(e) => set("saleEnd", e.target.value || undefined)} />
+                  <Field label="Short line" hint="One line under the title on the product card.">
+                    <input className={inputCls} value={p.spec} onChange={(e) => set("spec", e.target.value)} placeholder="e.g. 2× USB-C · 1× USB-A · Foldable" />
+                  </Field>
+                  <Field label="Description">
+                    <textarea className={`${inputCls} h-36 py-2.5 leading-relaxed`} value={p.about} onChange={(e) => set("about", e.target.value)} />
                   </Field>
                 </div>
-              </div>
-            )}
-            <div className="mt-4 border-t border-line pt-4">
-              <Switch checked={p.chargeVat ?? true} onChange={(v) => set("chargeVat", v)} label="Charge VAT on this product" hint="Prices include 15% VAT." />
-            </div>
-            <div className="mt-4 grid grid-cols-3 gap-3 border-t border-line pt-4">
-              <Field label="Cost per item" hint="Only you see this.">
-                <Money value={p.cost} onChange={(v) => set("cost", v)} />
-              </Field>
-              <Field label="Profit">
-                <p className="flex h-11 items-center text-[15px] tabular-nums md:h-10">{margin !== null ? rand(p.price - (p.cost ?? 0)) : "–"}</p>
-              </Field>
-              <Field label="Margin">
-                <p className="flex h-11 items-center text-[15px] tabular-nums md:h-10">{margin !== null ? `${margin}%` : "–"}</p>
-              </Field>
-            </div>
-          </Card>
+              </Card>
 
-          {/* inventory */}
-          <Card title="Inventory">
-            <Switch checked={p.trackStock ?? true} onChange={(v) => set("trackStock", v)} label="Track quantity" />
-            {(p.trackStock ?? true) && (
-              <div className="mt-4 grid grid-cols-2 gap-3">
-                {hasVariants ? (
-                  <div className="col-span-2 rounded-xl bg-surface px-3 py-2.5 text-[13px] text-muted">
-                    Quantity is set per variant below. Total: <span className="font-semibold text-ink">{variants.reduce((s, v) => s + v.stock, 0)}</span>
-                  </div>
-                ) : (
-                  <Field label="Quantity">
-                    <NumberInput kind="whole" value={p.stock} onChange={(v) => set("stock", v ?? 0)} />
+              <Media images={p.images ?? []} alt={p.alt ?? {}} onChange={(images) => set("images", images)} onAlt={(src, text) => set("alt", { ...p.alt, [src]: text })} />
+            </>
+          )}
+
+          {tab === "price" && (
+            <>
+              {/* price */}
+              <Card title="Price">
+                <div className="grid grid-cols-2 gap-3">
+                  <Field label={hasVariants ? "Price (new variants start here)" : "Price"}>
+                    <Money value={p.price} onChange={(v) => set("price", v ?? 0)} />
                   </Field>
+                  <Field label="Compare-at price" hint="The “was” price, shown crossed out.">
+                    <Money value={p.compareAt} onChange={(v) => set("compareAt", v)} />
+                  </Field>
+                </div>
+                {special && (
+                  <div className="mt-3 rounded-xl bg-surface p-3">
+                    <p className="text-[13px]">
+                      On special: shoppers see <span className="font-semibold">{rand(p.price)}</span> <span className="text-muted line-through">{rand(p.compareAt!)}</span>, saving{" "}
+                      {Math.round((1 - p.price / p.compareAt!) * 100)}%. {onSale(p) ? <Pill tone="green">Running now</Pill> : <Pill tone="blue">Scheduled</Pill>}
+                    </p>
+                    <div className="mt-3 grid grid-cols-2 gap-3">
+                      <Field label="Special starts" hint="Empty: now">
+                        <input type="date" className={inputCls} value={p.saleStart?.slice(0, 10) ?? ""} onChange={(e) => set("saleStart", e.target.value || undefined)} />
+                      </Field>
+                      <Field label="Special ends" hint="Empty: until you stop it">
+                        <input type="date" className={inputCls} value={p.saleEnd?.slice(0, 10) ?? ""} onChange={(e) => set("saleEnd", e.target.value || undefined)} />
+                      </Field>
+                    </div>
+                  </div>
                 )}
-                <Field label="Warn me below">
-                  <NumberInput kind="whole" value={p.lowStockAt} onChange={(v) => set("lowStockAt", v ?? 0)} />
-                </Field>
-              </div>
-            )}
-            <div className="mt-3 grid grid-cols-2 gap-3">
-              <Field label="SKU (product code)">
-                <input className={`${inputCls} uppercase`} value={p.code} onChange={(e) => set("code", e.target.value)} disabled={!isNew} placeholder="e.g. T2B-C02" />
-              </Field>
-              <Field label="Barcode (ISBN, UPC, GTIN…)">
-                <input className={inputCls} value={p.barcode ?? ""} onChange={(e) => set("barcode", e.target.value || undefined)} inputMode="numeric" />
-              </Field>
-            </div>
-            {(p.trackStock ?? true) && (
-              <div className="mt-4 border-t border-line pt-4">
-                <Switch
-                  checked={!!p.sellWhenOut}
-                  onChange={(v) => set("sellWhenOut", v)}
-                  label="Continue selling when out of stock"
-                  hint={p.sellWhenOut ? "Shoppers can still order at 0; you'll fill it later." : "Shows as sold out at 0."}
+                <div className="mt-4 border-t border-line pt-4">
+                  <Switch checked={p.chargeVat ?? true} onChange={(v) => set("chargeVat", v)} label="Charge VAT on this product" hint="Prices include 15% VAT." />
+                </div>
+                <div className="mt-4 grid grid-cols-3 gap-3 border-t border-line pt-4">
+                  <Field label="Cost per item" hint="Only you see this.">
+                    <Money value={p.cost} onChange={(v) => set("cost", v)} />
+                  </Field>
+                  <Field label="Profit">
+                    <p className="flex h-11 items-center text-[15px] tabular-nums md:h-10">{margin !== null ? rand(p.price - (p.cost ?? 0)) : "–"}</p>
+                  </Field>
+                  <Field label="Margin">
+                    <p className="flex h-11 items-center text-[15px] tabular-nums md:h-10">{margin !== null ? `${margin}%` : "–"}</p>
+                  </Field>
+                </div>
+              </Card>
+
+              {/* inventory */}
+              <Card title="Inventory">
+                <Switch checked={p.trackStock ?? true} onChange={(v) => set("trackStock", v)} label="Track quantity" />
+                {(p.trackStock ?? true) && (
+                  <div className="mt-4 grid grid-cols-2 gap-3">
+                    {hasVariants ? (
+                      <div className="col-span-2 rounded-xl bg-surface px-3 py-2.5 text-[13px] text-muted">
+                        Quantity is set per variant below. Total: <span className="font-semibold text-ink">{variants.reduce((s, v) => s + v.stock, 0)}</span>
+                      </div>
+                    ) : (
+                      <Field label="Quantity">
+                        <NumberInput kind="whole" value={p.stock} onChange={(v) => set("stock", v ?? 0)} />
+                      </Field>
+                    )}
+                    <Field label="Warn me below">
+                      <NumberInput kind="whole" value={p.lowStockAt} onChange={(v) => set("lowStockAt", v ?? 0)} />
+                    </Field>
+                  </div>
+                )}
+                <div className="mt-3 grid grid-cols-2 gap-3">
+                  <Field label="SKU (product code)">
+                    <input className={`${inputCls} uppercase`} value={p.code} onChange={(e) => set("code", e.target.value)} disabled={!isNew} placeholder="e.g. T2B-C02" />
+                  </Field>
+                  <Field label="Barcode (ISBN, UPC, GTIN…)">
+                    <input className={inputCls} value={p.barcode ?? ""} onChange={(e) => set("barcode", e.target.value || undefined)} inputMode="numeric" />
+                  </Field>
+                </div>
+                {(p.trackStock ?? true) && (
+                  <div className="mt-4 border-t border-line pt-4">
+                    <Switch
+                      checked={!!p.sellWhenOut}
+                      onChange={(v) => set("sellWhenOut", v)}
+                      label="Continue selling when out of stock"
+                      hint={p.sellWhenOut ? "Shoppers can still order at 0; you'll fill it later." : "Shows as sold out at 0."}
+                    />
+                  </div>
+                )}
+              </Card>
+
+              {!isNew && (p.trackStock ?? true) && has("stockHistory") && (
+                <Card
+                  title="Stock history"
+                  action={
+                    <Btn variant="ghost" disabled={dirty} onClick={() => setAdjusting(true)}>
+                      Adjust stock
+                    </Btn>
+                  }
+                >
+                  <StockHistory code={p.code} />
+                  {dirty && <p className="mt-2 text-[12.5px] text-muted">Save your changes first to adjust stock.</p>}
+                </Card>
+              )}
+              {adjusting && (
+                <AdjustStock
+                  p={p}
+                  onClose={() => {
+                    setAdjusting(false);
+                    // pick up the new quantity so saving the page later doesn't undo it
+                    const fresh = getState().products.find((x) => x.code === p.code);
+                    if (fresh) {
+                      setP(withPhotos(fresh));
+                      setBase(JSON.stringify(withPhotos(fresh)));
+                    }
+                  }}
                 />
-              </div>
-            )}
-          </Card>
-
-          {!isNew && (p.trackStock ?? true) && has("stockHistory") && (
-            <Card
-              title="Stock history"
-              action={
-                <Btn variant="ghost" disabled={dirty} onClick={() => setAdjusting(true)}>
-                  Adjust stock
-                </Btn>
-              }
-            >
-              <StockHistory code={p.code} />
-              {dirty && <p className="mt-2 text-[12.5px] text-muted">Save your changes first to adjust stock.</p>}
-            </Card>
-          )}
-          {adjusting && (
-            <AdjustStock
-              p={p}
-              onClose={() => {
-                setAdjusting(false);
-                // pick up the new quantity so saving the page later doesn't undo it
-                const fresh = getState().products.find((x) => x.code === p.code);
-                if (fresh) {
-                  setP(withPhotos(fresh));
-                  setBase(JSON.stringify(withPhotos(fresh)));
-                }
-              }}
-            />
+              )}
+            </>
           )}
 
-          {/* shipping */}
-          <Card title="Shipping">
-            <Switch checked={p.physical ?? true} onChange={(v) => set("physical", v)} label="This is a physical product" />
-            {(p.physical ?? true) && (
-              <div className="mt-4 grid grid-cols-2 gap-3">
-                <Field label="Weight (kg)" hint="With the box. Used for courier rates.">
-                  <NumberInput value={p.weight} onChange={(v) => set("weight", v)} placeholder="0.0" />
-                </Field>
-              </div>
-            )}
-          </Card>
+          {tab === "more" && (
+            <>
+              {/* shipping */}
+              <Card title="Shipping">
+                <Switch checked={p.physical ?? true} onChange={(v) => set("physical", v)} label="This is a physical product" />
+                {(p.physical ?? true) && (
+                  <div className="mt-4 grid grid-cols-2 gap-3">
+                    <Field label="Weight (kg)" hint="With the box. Used for courier rates.">
+                      <NumberInput value={p.weight} onChange={(v) => set("weight", v)} placeholder="0.0" />
+                    </Field>
+                  </div>
+                )}
+              </Card>
 
-          {has("variants") || hasVariants ? (
-            <Variants p={p} onChange={(options, variants) => setP((x) => ({ ...x, options, variants }))} />
-          ) : (
-            <Locked feature="variants">Sell one product in different sizes or colours, each with its own price and stock. Part of Grow, from R149 a month.</Locked>
+              <SeoCard p={p} set={set} />
+            </>
           )}
 
-          <SeoCard p={p} set={set} />
+          {tab === "variants" &&
+            (has("variants") || hasVariants ? (
+              <Variants p={p} onChange={(options, variants) => setP((x) => ({ ...x, options, variants }))} />
+            ) : (
+              <Locked feature="variants">Sell one product in different sizes or colours, each with its own price and stock. Part of Grow, from R149 a month.</Locked>
+            ))}
         </div>
 
         {/* sidebar */}
-        <div className="space-y-4">
-          <Card title="Status">
+        <div className="space-y-3 md:space-y-4">
+          {problemsCard}
+          <Card title="Status" className={tab === "details" ? "" : "hidden lg:block"}>
             <select className={inputCls} value={p.status} onChange={(e) => set("status", e.target.value as AdminProduct["status"])}>
               <option value="active">Active</option>
               <option value="draft">Draft</option>
               <option value="archived">Archived</option>
             </select>
             <p className="mt-2 text-[12.5px] text-muted">
-              {p.status === "active" ? "In the shop for everyone to buy." : p.status === "draft" ? "Hidden from the shop until you make it active." : "Hidden and out of your way. Past orders keep it."}
+              {p.status === "active"
+                ? "In the shop for everyone to buy."
+                : p.status === "draft"
+                  ? "Hidden from the shop until you make it active."
+                  : "Hidden and out of your way. Past orders keep it."}
             </p>
           </Card>
 
-          <Card title="Product organisation">
+          <Card title="Product organisation" className={tab === "more" ? "" : "hidden lg:block"}>
             <div className="space-y-3">
               <Field label="Category">
                 <select className={inputCls} value={p.category} onChange={(e) => set("category", e.target.value)}>
@@ -376,18 +411,8 @@ function Editor() {
             </div>
           </Card>
 
-          {problems.length > 0 && (dirty || !isNew) && (
-            <Card>
-              <p className="mb-1 text-[13px] font-semibold">Before you can save</p>
-              <ul className="list-disc pl-5 text-[13px] text-muted">
-                {problems.map((x) => (
-                  <li key={x}>{x}</li>
-                ))}
-              </ul>
-            </Card>
-          )}
           {!isNew && (
-            <Btn variant="danger" className="w-full" onClick={() => setConfirmDelete(true)}>
+            <Btn variant="danger" className={`w-full ${tab === "more" ? "" : "max-lg:hidden"}`} onClick={() => setConfirmDelete(true)}>
               Delete product
             </Btn>
           )}
@@ -397,7 +422,7 @@ function Editor() {
       <SaveBar
         show={dirty}
         canSave={problems.length === 0}
-        note={problems.length ? problems[0] : isNew ? "New product, not saved yet" : "Unsaved changes"}
+        note={problems.length ? problems[0].text : isNew ? "New product, not saved yet" : "Unsaved changes"}
         onSave={save}
         onDiscard={() => setP(JSON.parse(base) as AdminProduct)}
       />
@@ -591,7 +616,11 @@ function Media({ images, alt, onChange, onAlt }: { images: string[]; alt: Record
         open={picking}
         onClose={() => setPicking(false)}
         title="Select existing photos"
-        footer={<Btn variant="primary" onClick={() => setPicking(false)}>Done</Btn>}
+        footer={
+          <Btn variant="primary" onClick={() => setPicking(false)}>
+            Done
+          </Btn>
+        }
       >
         <p className="mb-3 text-[13px] text-muted">Photos already in the store. Tap to add or remove.</p>
         <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
@@ -638,7 +667,11 @@ function Variants({ p, onChange }: { p: AdminProduct; onChange: (options: Produc
     onChange(next.length ? next : undefined, made.length ? made : undefined);
   };
   const setOption = (i: number, o: ProductOption) => update(options.map((x, j) => (j === i ? o : x)));
-  const setVariant = (id: string, change: Partial<Variant>) => onChange(options, variants.map((v) => (v.id === id ? { ...v, ...change } : v)));
+  const setVariant = (id: string, change: Partial<Variant>) =>
+    onChange(
+      options,
+      variants.map((v) => (v.id === id ? { ...v, ...change } : v)),
+    );
   const [photoFor, setPhotoFor] = useState<Variant | null>(null);
   const photos = p.images ?? [];
 
@@ -771,19 +804,7 @@ function Variants({ p, onChange }: { p: AdminProduct; onChange: (options: Produc
   );
 }
 
-function OptionEditor({
-  option,
-  taken,
-  onChange,
-  onDone,
-  onDelete,
-}: {
-  option: ProductOption;
-  taken: string[];
-  onChange: (o: ProductOption) => void;
-  onDone: () => void;
-  onDelete: () => void;
-}) {
+function OptionEditor({ option, taken, onChange, onDone, onDelete }: { option: ProductOption; taken: string[]; onChange: (o: ProductOption) => void; onDone: () => void; onDelete: () => void }) {
   // there's always one empty box at the end to type the next value into
   const values = option.values[option.values.length - 1] === "" ? option.values : [...option.values, ""];
   const dupName = taken.includes(option.name.trim());
@@ -863,7 +884,12 @@ function Tags({ tags, onChange }: { tags: string[]; onChange: (t: string[]) => v
           {tags.map((t) => (
             <span key={t} className="inline-flex items-center gap-1 rounded-full bg-black/[0.06] py-0.5 pl-2.5 pr-1 text-[13px] dark:bg-white/10">
               {t}
-              <button type="button" aria-label={`Remove tag ${t}`} onClick={() => onChange(tags.filter((x) => x !== t))} className="grid h-5 w-5 place-items-center rounded-full text-muted hover:text-ink">
+              <button
+                type="button"
+                aria-label={`Remove tag ${t}`}
+                onClick={() => onChange(tags.filter((x) => x !== t))}
+                className="grid h-5 w-5 place-items-center rounded-full text-muted hover:text-ink"
+              >
                 <svg viewBox="0 0 16 16" className="h-2.5 w-2.5" fill="none" aria-hidden>
                   <path d="m4 4 8 8M12 4l-8 8" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
                 </svg>
@@ -892,7 +918,9 @@ function SeoCard({ p, set }: { p: AdminProduct; set: <K extends keyof AdminProdu
       }
     >
       <div className="text-[13px]">
-        <p className="text-[12.5px] text-muted">{isOurs() ? "tech2buddy.co.za › store" : `${fileName()}.tech2buddy.co.za › products`} › {handle}</p>
+        <p className="text-[12.5px] text-muted">
+          {isOurs() ? "tech2buddy.co.za › store" : `${fileName()}.tech2buddy.co.za › products`} › {handle}
+        </p>
         <p className="mt-0.5 truncate text-[16px] text-[#1a0dab] dark:text-[#8ab4f8]">{title}</p>
         <p className="line-clamp-2 text-muted">{desc}</p>
       </div>

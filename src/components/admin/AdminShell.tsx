@@ -87,16 +87,16 @@ function OrdersCount({ dot = false }: { dot?: boolean }) {
   if (!n) return null;
   if (dot)
     return (
-      <span className="absolute -right-2 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-[#f5a524] px-1 text-[10px] font-bold text-[#1d1d1f]">
-        {n}
+      <span className="absolute -right-1 -top-0.5 h-[9px] w-[9px] rounded-full bg-blue shadow-[0_0_0_2px_var(--surface)]">
+        <span className="sr-only">{n} waiting</span>
       </span>
     );
-  return (
-    <span className="ml-auto rounded-full bg-[#fff1d6] px-2 text-[12px] font-semibold leading-5 text-[#8a5300] dark:bg-[#fbbf72]/15 dark:text-[#fcd34d]">
-      {n}
-    </span>
-  );
+  return <span className="ml-auto pr-1 text-[13px] font-semibold tabular-nums text-ink">{n}</span>;
 }
+
+/** A menu item in the phone's "More" grid. */
+const tile = (on: boolean) =>
+  `flex h-[84px] flex-col items-center justify-center gap-2 rounded-2xl text-[13.5px] font-medium transition active:scale-[0.97] ${on ? "bg-ink text-white dark:bg-[#f5f5f7] dark:text-[#1d1d1f]" : "bg-black/[0.04] dark:bg-white/[0.08]"}`;
 
 function DemoNote({ onDone }: { onDone?: () => void }) {
   const [sure, setSure] = useState(false);
@@ -165,6 +165,16 @@ export default function AdminShell({
     const t = setTimeout(() => setMore(false), 0);
     return () => clearTimeout(t);
   }, [path]);
+
+  // the page behind stays still while the menu is open
+  useEffect(() => {
+    if (!more) return;
+    const was = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = was;
+    };
+  }, [more]);
 
   return (
     <HomeLink value={home}>
@@ -324,46 +334,34 @@ export default function AdminShell({
               className="mx-auto mb-3 h-1 w-10 rounded-full bg-black/15 dark:bg-white/20"
               aria-hidden
             />
-            {menu
-              .filter((n) => !tabs.includes(n.href))
-              .map((n) => (
-                <IfAllowed key={n.href} href={base + n.href}>
-                  <Link
-                    href={base + n.href}
-                    className={`flex h-12 items-center gap-3 rounded-xl px-3 text-[16px] font-medium ${isActive(page, n.href) ? "bg-surface" : "active:bg-surface"}`}
-                  >
-                    <Icon d={n.icon} />
-                    {n.label}
-                  </Link>
-                </IfAllowed>
-              ))}
-            <button
-              type="button"
-              onClick={() => (setMore(false), openSearch())}
-              className="flex h-12 w-full items-center gap-3 rounded-xl px-3 text-[16px] font-medium active:bg-surface"
-            >
-              <Icon d={icons.search} />
-              Search
-            </button>
-            {ours && (
-              <>
-            <Link
-              href="/store"
-              className="flex h-12 items-center gap-3 rounded-xl px-3 text-[16px] font-medium active:bg-surface"
-            >
-              <Icon d="M7 17 17 7M8 7h9v9" />
-              View store
-            </Link>
-                <Link href="/hq" className="flex h-12 items-center gap-3 rounded-xl px-3 text-[16px] font-medium active:bg-surface">
-                  <Icon d="M14.5 5.5 8 12l6.5 6.5" />
-                  Back to HQ
+            <div className="grid grid-cols-3 gap-2 px-1">
+              {menu
+                .filter((n) => !tabs.includes(n.href))
+                .map((n) => (
+                  <IfAllowed key={n.href} href={base + n.href}>
+                    <Link href={base + n.href} className={tile(isActive(page, n.href))}>
+                      <Icon d={n.icon} className="h-6 w-6" />
+                      {n.label}
+                    </Link>
+                  </IfAllowed>
+                ))}
+              <button type="button" onClick={() => (setMore(false), openSearch())} className={tile(false)}>
+                <Icon d={icons.search} className="h-6 w-6" />
+                Search
+              </button>
+              {ours && (
+                <Link href="/store" className={tile(false)}>
+                  <Icon d="M7 17 17 7M8 7h9v9" className="h-6 w-6" />
+                  View store
                 </Link>
-              </>
-            )}
-            <div className="flex h-12 items-center justify-between rounded-xl pl-3 text-[16px] font-medium">
-              Dark mode
-              <ThemeToggle className="!h-10 !w-10 text-ink/70" />
+              )}
             </div>
+            {ours && (
+              <Link href="/hq" className="mx-1 mt-2 flex h-12 items-center justify-center gap-1.5 rounded-2xl bg-black/[0.04] text-[15px] font-semibold active:scale-[0.98] dark:bg-white/[0.08]">
+                <Icon d="M14.5 5.5 8 12l6.5 6.5" />
+                Back to HQ
+              </Link>
+            )}
             <div className="mt-2 border-t border-line pt-2">
               <Suspense fallback={null}>
                 <DemoNote onDone={() => setMore(false)} />

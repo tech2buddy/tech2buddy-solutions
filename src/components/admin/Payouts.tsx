@@ -6,7 +6,8 @@ import { useMemo, useState } from "react";
 import { rand, useAdmin } from "@/lib/admin/store";
 import type { Order, PayMethod } from "@/lib/admin/types";
 import { to } from "@/lib/admin/place";
-import { Card, Empty, Page, ScrollArea, Stat } from "./ui";
+import { Card, Empty, Page } from "./ui";
+import { Figures, useMore } from "./views";
 
 /**
  * What PayFast pays into the bank, week by week: sales, minus PayFast's fees and refunds.
@@ -35,7 +36,7 @@ const day = (d: Date) => d.toLocaleDateString("en-ZA", { day: "numeric", month: 
 
 export default function Payouts() {
   const { orders } = useAdmin();
-  const [open, setOpen] = useState<number | null>(0);
+  const [open, setOpen] = useState<number | null>(null);
   const [now] = useState(() => Date.now());
 
   const payouts = useMemo<Payout[]>(() => {
@@ -57,27 +58,36 @@ export default function Payouts() {
       });
   }, [orders, now]);
 
+  const { shown, more } = useMore(payouts, 8);
   const next = payouts.find((p) => !p.paid);
   const month = payouts.filter((p) => p.paid && now - p.date.getTime() < 30 * 86_400_000);
   const offline = orders.filter((o) => !fees[o.payMethod] && o.payment !== "pending" && now - new Date(o.createdAt).getTime() < 30 * 86_400_000);
 
   return (
-    <Page title="Payouts" sub="What PayFast pays into your bank. Demo figures with estimated fees until PayFast is connected.">
-      <div className="a-stagger mb-4 grid grid-cols-2 gap-3 lg:grid-cols-3 [&>*:last-child]:col-span-2 lg:[&>*:last-child]:col-span-1">
-        <Stat label="Next payout" value={next ? rand(next.net) : "R0"} sub={next ? `on ${day(next.date)}` : "Nothing waiting"} />
-        <Stat label="Paid out, last 30 days" value={rand(sum(month.map((p) => p.net)))} sub={`${month.length} payout${month.length === 1 ? "" : "s"}`} />
-        <Stat label="PayFast fees, last 30 days" value={rand(sum(month.map((p) => p.fees)))} sub="Estimated, incl. VAT" />
-      </div>
+    <Page title="Payouts" sub="What PayFast pays into your bank. Demo figures for now.">
+      <Figures
+        className="mb-3 md:mb-4"
+        items={[
+          { label: "Next payout", value: next ? rand(next.net) : "R0", sub: next ? `on ${day(next.date)}` : "Nothing waiting" },
+          { label: "Paid out, 30 days", value: rand(sum(month.map((p) => p.net))), sub: `${month.length} payout${month.length === 1 ? "" : "s"}` },
+          { label: "PayFast fees, 30 days", value: rand(sum(month.map((p) => p.fees))), sub: "Estimated, with VAT" },
+        ]}
+      />
 
       <Card flush>
         {payouts.length === 0 ? (
           <Empty>No PayFast payments yet.</Empty>
         ) : (
-          <ScrollArea>
+          <>
             <ul className="divide-y divide-[var(--line)]">
-              {payouts.map((p, i) => (
+              {shown.map((p, i) => (
                 <li key={p.date.getTime()}>
-                  <button type="button" onClick={() => setOpen(open === i ? null : i)} aria-expanded={open === i} className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-black/[0.025] md:px-5">
+                  <button
+                    type="button"
+                    onClick={() => setOpen(open === i ? null : i)}
+                    aria-expanded={open === i}
+                    className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-black/[0.025] md:px-5"
+                  >
                     <span className="min-w-0 flex-1">
                       <span className="block text-[14px] font-medium">{day(p.date)}</span>
                       <span className="block text-[12.5px] text-muted">
@@ -110,12 +120,14 @@ export default function Payouts() {
                 </li>
               ))}
             </ul>
-          </ScrollArea>
+            {more}
+          </>
         )}
       </Card>
       {offline.length > 0 && (
         <p className="mt-3 text-[12.5px] text-muted">
-          {offline.length} sale{offline.length === 1 ? "" : "s"} in the last 30 days were paid in cash, by card machine or straight EFT ({rand(sum(offline.map((o) => o.total)))}). They don&apos;t go through PayFast.
+          {offline.length} sale{offline.length === 1 ? "" : "s"} in the last 30 days were paid in cash, by card machine or straight EFT ({rand(sum(offline.map((o) => o.total)))}). They don&apos;t go
+          through PayFast.
         </p>
       )}
     </Page>

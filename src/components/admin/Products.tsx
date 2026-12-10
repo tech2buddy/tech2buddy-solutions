@@ -4,38 +4,15 @@ import { Locked, usePlan } from "./Plan";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
-import {
-  deleteCategory,
-  lowStock,
-  onSale,
-  rand,
-  saveCategory,
-  setProductStatus,
-  useAdmin,
-} from "@/lib/admin/store";
+import { deleteCategory, lowStock, onSale, rand, saveCategory, setProductStatus, useAdmin } from "@/lib/admin/store";
 import type { AdminProduct, Category } from "@/lib/admin/types";
 import { to } from "@/lib/admin/place";
 import { exportProducts, ImportDialog } from "./ProductCsv";
 import { StockHistory } from "./StockHistory";
-import {
-  ActionSheet,
-  BarIcon,
-  Btn,
-  Card,
-  Empty,
-  ScrollArea,
-  Field,
-  inputCls,
-  Modal,
-  Page,
-  Pill,
-  plus,
-  Tabs,
-  Thumb,
-} from "./ui";
+import { ActionSheet, BarIcon, Btn, Card, Empty, Field, inputCls, Modal, Page, Pill, plus, Tabs, Thumb } from "./ui";
+import { useMore } from "./views";
 
-type View =
-  "all" | "active" | "draft" | "archived" | "specials" | "stock" | "history" | "categories";
+type View = "all" | "active" | "draft" | "archived" | "specials" | "stock" | "history" | "categories";
 
 function StockText({ p }: { p: AdminProduct }) {
   const n = p.variants?.length;
@@ -50,12 +27,7 @@ function StockText({ p }: { p: AdminProduct }) {
         {of}
       </span>
     );
-  if (p.stock <= 0)
-    return (
-      <span className="font-medium text-[#b42318] dark:text-[#ffb4ab]">
-        Sold out{of}
-      </span>
-    );
+  if (p.stock <= 0) return <span className="font-medium text-[#b42318] dark:text-[#ffb4ab]">Sold out{of}</span>;
   if (p.stock <= p.lowStockAt)
     return (
       <span className="font-medium text-[#8a5300] dark:text-[#fcd34d]">
@@ -69,14 +41,7 @@ function StockText({ p }: { p: AdminProduct }) {
   );
 }
 
-const statusPill = (s: AdminProduct["status"]) =>
-  s === "active" ? (
-    <Pill tone="green">Active</Pill>
-  ) : s === "draft" ? (
-    <Pill tone="blue">Draft</Pill>
-  ) : (
-    <Pill>Archived</Pill>
-  );
+const statusPill = (s: AdminProduct["status"]) => (s === "active" ? <Pill tone="green">Active</Pill> : s === "draft" ? <Pill tone="blue">Draft</Pill> : <Pill>Archived</Pill>);
 
 export default function Products() {
   const { products, categories } = useAdmin();
@@ -89,40 +54,23 @@ export default function Products() {
   const { has } = usePlan();
   const [picked, setPicked] = useState<string[]>([]);
 
-  const tests: Record<
-    Exclude<View, "categories" | "history">,
-    (p: AdminProduct) => boolean
-  > = {
+  const tests: Record<Exclude<View, "categories" | "history">, (p: AdminProduct) => boolean> = {
     all: (p) => p.status !== "archived",
     active: (p) => p.status === "active",
     draft: (p) => p.status === "draft",
     archived: (p) => p.status === "archived",
-    specials: (p) =>
-      !!p.compareAt && p.compareAt > p.price && p.status !== "archived",
+    specials: (p) => !!p.compareAt && p.compareAt > p.price && p.status !== "archived",
     stock: (p) => p.status === "active" && lowStock(p),
   };
-  const setView = (v: View) => (
-    router.replace(
-      v === "all" ? to("/products") : to(`/products?view=${v}`),
-      { scroll: false },
-    ),
-    setPicked([])
-  );
-  const catName = (id: string) =>
-    categories.find((c) => c.id === id)?.name ?? "No category";
+  const setView = (v: View) => (window.history.replaceState(null, "", v === "all" ? to("/products") : to(`/products?view=${v}`)), setPicked([]));
+  const catName = (id: string) => categories.find((c) => c.id === id)?.name ?? "No category";
 
   const term = q.trim().toLowerCase();
   const list =
     view === "categories" || view === "history"
       ? []
-      : products.filter(
-          (p) =>
-            tests[view](p) &&
-            (!cat || p.category === cat) &&
-            (!term ||
-              p.name.toLowerCase().includes(term) ||
-              p.code.toLowerCase().includes(term)),
-        );
+      : products.filter((p) => tests[view](p) && (!cat || p.category === cat) && (!term || p.name.toLowerCase().includes(term) || p.code.toLowerCase().includes(term)));
+  const { shown, more } = useMore(list, 12);
   const all = list.length > 0 && list.every((p) => picked.includes(p.code));
 
   return (
@@ -200,19 +148,8 @@ export default function Products() {
           />
           {view !== "categories" && view !== "history" && (
             <div className="flex gap-2">
-              <input
-                className={inputCls}
-                placeholder="Search products"
-                value={q}
-                onChange={(e) => setQ(e.target.value)}
-                aria-label="Search products"
-              />
-              <select
-                className={`${inputCls} !w-[38%] shrink-0 sm:!w-48`}
-                value={cat}
-                onChange={(e) => setCat(e.target.value)}
-                aria-label="Category"
-              >
+              <input className={inputCls} placeholder="Search products" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search products" />
+              <select className={`${inputCls} !w-[38%] shrink-0 sm:!w-48`} value={cat} onChange={(e) => setCat(e.target.value)} aria-label="Category">
                 <option value="">Category</option>
                 {categories.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -230,30 +167,9 @@ export default function Products() {
                   Bulk edit
                 </Btn>
               )}
-              <Btn
-                onClick={() => (
-                  setProductStatus(picked, "active"),
-                  setPicked([])
-                )}
-              >
-                Make active
-              </Btn>
-              <Btn
-                onClick={() => (
-                  setProductStatus(picked, "draft"),
-                  setPicked([])
-                )}
-              >
-                Hide (draft)
-              </Btn>
-              <Btn
-                onClick={() => (
-                  setProductStatus(picked, "archived"),
-                  setPicked([])
-                )}
-              >
-                Archive
-              </Btn>
+              <Btn onClick={() => (setProductStatus(picked, "active"), setPicked([]))}>Make active</Btn>
+              <Btn onClick={() => (setProductStatus(picked, "draft"), setPicked([]))}>Hide (draft)</Btn>
+              <Btn onClick={() => (setProductStatus(picked, "archived"), setPicked([]))}>Archive</Btn>
             </div>
           )}
         </div>
@@ -261,87 +177,61 @@ export default function Products() {
         {view === "categories" ? (
           <Categories />
         ) : view === "history" ? (
-          has("stockHistory") ? <StockHistory /> : <div className="p-4"><Locked feature="stockHistory">See every stock change: sold, received, returned, counted. Part of Grow, from R149 a month.</Locked></div>
+          has("stockHistory") ? (
+            <StockHistory />
+          ) : (
+            <div className="p-4">
+              <Locked feature="stockHistory">See every stock change: sold, received, returned, counted. Part of Grow, from R149 a month.</Locked>
+            </div>
+          )
         ) : list.length === 0 ? (
-          <Empty>
-            {view === "specials"
-              ? "No specials running. Open a product and set a “was” price to start one."
-              : "No products here."}
-          </Empty>
+          <Empty>{view === "specials" ? "No specials running. Open a product and set a “was” price to start one." : "No products here."}</Empty>
         ) : (
-          <ScrollArea>
+          <>
             <ul className="divide-y divide-[var(--line)]">
-              <li className="sticky top-0 z-[1] hidden items-center gap-3 bg-white px-4 py-2 text-[12.5px] text-muted md:flex md:px-5">
-                <input
-                  type="checkbox"
-                  aria-label="Select all"
-                  checked={all}
-                  onChange={() => setPicked(all ? [] : list.map((p) => p.code))}
-                />
+              <li className="hidden items-center gap-3 px-4 py-2 text-[12.5px] text-muted md:flex md:px-5">
+                <input type="checkbox" aria-label="Select all" checked={all} onChange={() => setPicked(all ? [] : list.map((p) => p.code))} />
                 <span className="ml-[52px] flex-1">Product</span>
                 <span className="w-24">Status</span>
                 <span className="w-28">Stock</span>
                 <span className="w-28">Category</span>
                 <span className="w-24 text-right">Price</span>
               </li>
-              {list.map((p) => (
-                <li
-                  key={p.code}
-                  className="flex items-center gap-3 px-4 py-2.5 hover:bg-black/[0.025] md:px-5"
-                >
+              {shown.map((p) => (
+                <li key={p.code} className="flex items-center gap-3 px-4 py-2.5 hover:bg-black/[0.025] md:px-5">
                   <input
                     type="checkbox"
                     aria-label={`Select ${p.name}`}
                     checked={picked.includes(p.code)}
-                    onChange={() =>
-                      setPicked((x) =>
-                        x.includes(p.code)
-                          ? x.filter((c) => c !== p.code)
-                          : [...x, p.code],
-                      )
-                    }
+                    onChange={() => setPicked((x) => (x.includes(p.code) ? x.filter((c) => c !== p.code) : [...x, p.code]))}
                   />
-                  <Link
-                    href={to(`/products/edit?code=${encodeURIComponent(p.code)}`)}
-                    className="flex min-w-0 flex-1 items-center gap-3"
-                  >
+                  <Link href={to(`/products/edit?code=${encodeURIComponent(p.code)}`)} className="flex min-w-0 flex-1 items-center gap-3">
                     <Thumb image={p.image} name={p.name} />
                     <span className="min-w-0">
-                      <span className="block truncate text-[14px] font-medium">
-                        {p.name}
-                      </span>
+                      <span className="block truncate text-[14px] font-medium">{p.name}</span>
                       <span className="block truncate text-[12.5px] text-muted md:hidden">
-                        {statusPill(p.status)} <StockText p={p} />
+                        {p.status !== "active" && statusPill(p.status)} <StockText p={p} />
                       </span>
-                      <span className="hidden text-[12.5px] text-muted md:block">
-                        {p.code}
-                      </span>
+                      <span className="hidden text-[12.5px] text-muted md:block">{p.code}</span>
                     </span>
                   </Link>
-                  <span className="hidden w-24 md:block">
-                    {statusPill(p.status)}
-                  </span>
+                  <span className="hidden w-24 md:block">{statusPill(p.status)}</span>
                   <span className="hidden w-28 text-[13.5px] md:block">
                     <StockText p={p} />
                   </span>
-                  <span className="hidden w-28 truncate text-[13.5px] text-muted md:block">
-                    {catName(p.category)}
-                  </span>
-                  <span className="w-24 text-right text-[14px]">
+                  <span className="hidden w-28 truncate text-[13.5px] text-muted md:block">{catName(p.category)}</span>
+                  <span className="shrink-0 text-right text-[14px] md:w-24">
                     <span className="font-medium">
                       {p.variants?.length ? "from " : ""}
                       {rand(p.price)}
                     </span>
-                    {onSale(p) && (
-                      <span className="block text-[12px] text-muted line-through">
-                        {rand(p.compareAt!)}
-                      </span>
-                    )}
+                    {onSale(p) && <span className="block text-[12px] text-muted line-through">{rand(p.compareAt!)}</span>}
                   </span>
                 </li>
               ))}
             </ul>
-          </ScrollArea>
+            {more}
+          </>
         )}
       </Card>
       {importing && <ImportDialog onClose={() => setImporting(false)} />}
@@ -353,85 +243,42 @@ function Categories() {
   const { categories, products } = useAdmin();
   const [edit, setEdit] = useState<Category | null>(null);
   const [isNew, setIsNew] = useState(false);
-  const count = (id: string) =>
-    products.filter((p) => p.category === id && p.status !== "archived").length;
+  const count = (id: string) => products.filter((p) => p.category === id && p.status !== "archived").length;
 
   return (
     <>
-      <ScrollArea>
-        <ul className="divide-y divide-[var(--line)]">
-          {categories.map((c) => (
-            <li
-              key={c.id}
-              className="flex items-center gap-3 px-4 py-3 md:px-5"
-            >
-              <div className="min-w-0 flex-1">
-                <p className="text-[14px] font-medium">{c.name}</p>
-                <p className="truncate text-[12.5px] text-muted">
-                  {c.description || "No description"}
-                </p>
-              </div>
-              <span className="text-[13px] text-muted">
-                {count(c.id)} product{count(c.id) === 1 ? "" : "s"}
-              </span>
-              <Btn
-                variant="ghost"
-                onClick={() => (setIsNew(false), setEdit(c))}
-              >
-                Edit
-              </Btn>
-            </li>
-          ))}
-          <li className="flex items-center gap-3 px-4 py-3 md:px-5">
+      <ul className="divide-y divide-[var(--line)]">
+        {categories.map((c) => (
+          <li key={c.id} className="flex items-center gap-3 px-4 py-3 md:px-5">
             <div className="min-w-0 flex-1">
-              <p className="text-[14px] font-medium">Specials</p>
-              <p className="text-[12.5px] text-muted">
-                Automatic: every product with a “was” price running right now
-              </p>
+              <p className="text-[14px] font-medium">{c.name}</p>
+              <p className="truncate text-[12.5px] text-muted">{c.description || "No description"}</p>
             </div>
             <span className="text-[13px] text-muted">
-              {
-                products.filter((p) => onSale(p) && p.status === "active")
-                  .length
-              }{" "}
-              products
+              {count(c.id)} product{count(c.id) === 1 ? "" : "s"}
             </span>
+            <Btn variant="ghost" onClick={() => (setIsNew(false), setEdit(c))}>
+              Edit
+            </Btn>
           </li>
-        </ul>
-      </ScrollArea>
+        ))}
+        <li className="flex items-center gap-3 px-4 py-3 md:px-5">
+          <div className="min-w-0 flex-1">
+            <p className="text-[14px] font-medium">Specials</p>
+            <p className="text-[12.5px] text-muted">Automatic: every product with a “was” price running right now</p>
+          </div>
+          <span className="text-[13px] text-muted">{products.filter((p) => onSale(p) && p.status === "active").length} products</span>
+        </li>
+      </ul>
       <div className="border-t border-line p-3 md:p-4">
-        <Btn
-          onClick={() => (
-            setIsNew(true),
-            setEdit({ id: "", name: "", description: "" })
-          )}
-        >
-          Add category
-        </Btn>
+        <Btn onClick={() => (setIsNew(true), setEdit({ id: "", name: "", description: "" }))}>Add category</Btn>
       </div>
-      {edit && (
-        <CategoryDialog
-          c={edit}
-          isNew={isNew}
-          used={count(edit.id)}
-          onClose={() => setEdit(null)}
-        />
-      )}
+      {edit && <CategoryDialog c={edit} isNew={isNew} used={count(edit.id)} onClose={() => setEdit(null)} />}
     </>
   );
 }
 
-function CategoryDialog({
-  c,
-  isNew,
-  used,
-  onClose,
-}: {
-  c: Category;
-  isNew: boolean;
-  used: number;
-  onClose: () => void;
-}) {
+function CategoryDialog({ c, isNew, used, onClose }: { c: Category; isNew: boolean; used: number; onClose: () => void }) {
   const { categories } = useAdmin();
   const [name, setName] = useState(c.name);
   const [description, setDescription] = useState(c.description);
@@ -455,11 +302,7 @@ function CategoryDialog({
               variant="danger"
               className="mr-auto"
               disabled={used > 0}
-              title={
-                used > 0
-                  ? "Move its products to another category first"
-                  : undefined
-              }
+              title={used > 0 ? "Move its products to another category first" : undefined}
               onClick={() => (deleteCategory(c.id), onClose())}
             >
               Delete
@@ -468,51 +311,22 @@ function CategoryDialog({
           <Btn variant="ghost" onClick={onClose}>
             Cancel
           </Btn>
-          <Btn
-            variant="primary"
-            disabled={!name.trim() || taken}
-            onClick={() => (
-              saveCategory(
-                { id, name: name.trim(), description: description.trim() },
-                isNew,
-              ),
-              onClose()
-            )}
-          >
+          <Btn variant="primary" disabled={!name.trim() || taken} onClick={() => (saveCategory({ id, name: name.trim(), description: description.trim() }, isNew), onClose())}>
             Save
           </Btn>
         </>
       }
     >
       <div className="space-y-3">
-        <Field
-          label="Name"
-          hint={
-            taken ? "There's already a category with this name." : undefined
-          }
-        >
-          <input
-            className={inputCls}
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="e.g. Gaming"
-            autoFocus
-          />
+        <Field label="Name" hint={taken ? "There's already a category with this name." : undefined}>
+          <input className={inputCls} value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Gaming" autoFocus />
         </Field>
-        <Field
-          label="Description"
-          hint="Shown at the top of the category in the shop."
-        >
-          <textarea
-            className={`${inputCls} h-20 py-2`}
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-          />
+        <Field label="Description" hint="Shown at the top of the category in the shop.">
+          <textarea className={`${inputCls} h-20 py-2`} value={description} onChange={(e) => setDescription(e.target.value)} />
         </Field>
         {!isNew && used > 0 && (
           <p className="text-[12.5px] text-muted">
-            To delete it, first move its {used} product{used === 1 ? "" : "s"}{" "}
-            to another category.
+            To delete it, first move its {used} product{used === 1 ? "" : "s"} to another category.
           </p>
         )}
       </div>

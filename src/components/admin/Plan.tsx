@@ -4,7 +4,7 @@ import { useState } from "react";
 import { sum } from "@/lib/money";
 import { saveSettings, rand, useAdmin } from "@/lib/admin/store";
 import { cheapest, featureName, hasFeature, monthCost, planFor, planOf, plans, type Feature, type PlanId } from "@/lib/admin/plans";
-import { Btn, Card, Page } from "./ui";
+import { Btn, Card, Page, Tabs } from "./ui";
 import { customTier } from "@/lib/admin/custom";
 import { to } from "@/lib/admin/place";
 import { waLink } from "@/lib/site";
@@ -59,6 +59,7 @@ export default function PlanPage() {
   const { settings, orders, products, staff, discounts } = useAdmin();
   const [now] = useState(() => Date.now());
   const plan = planOf(settings.plan);
+  const [look, setLook] = useState<PlanId>(plan.id); // the plan shown on phones
 
   // our fee is on online sales paid through the store, not cash or hand-made orders
   const month = orders.filter((o) => o.source !== "manual" && o.payment !== "pending" && o.payment !== "voided" && now - new Date(o.createdAt).getTime() < 30 * DAY);
@@ -72,7 +73,7 @@ export default function PlanPage() {
 
   return (
     <Page title="Plan" sub="Launch prices for the first 20 stores, locked for 12 months.">
-      <div className="space-y-4">
+      <div className="space-y-3 md:space-y-4">
         <Card>
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
@@ -82,7 +83,7 @@ export default function PlanPage() {
                 {plan.monthly ? `${rand(plan.monthly)} a month` : "Free"} {plan.feePct ? `+ ${plan.feePct}% per sale` : "· no fee per sale"}
               </p>
             </div>
-            <div className="text-right">
+            <div className="sm:text-right">
               <p className="text-[13px] text-muted">Last 30 days</p>
               <p className="mt-1 text-[22px] font-semibold tabular-nums">{rand(paid)}</p>
               <p className="text-[13px] text-muted">on {rand(sales)} of online sales</p>
@@ -107,13 +108,16 @@ export default function PlanPage() {
           </div>
         </Card>
 
+        <div className="lg:hidden">
+          <Tabs value={look} onChange={setLook} items={plans.map((p) => ({ v: p.id, label: p.name }))} />
+        </div>
         <div className="grid gap-3 lg:grid-cols-3">
           {plans.map((p, i) => {
             const prev = plans[i - 1];
             const added = p.features.filter((f) => !prev?.features.includes(f));
             const mine = p.id === plan.id;
             return (
-              <section key={p.id} className={`a-card flex flex-col rounded-[20px] p-5 ${mine ? "ring-2 ring-ink dark:ring-white" : ""}`}>
+              <section key={p.id} className={`a-card a-view flex-col rounded-[20px] p-5 ${look === p.id ? "flex" : "hidden lg:flex"} ${mine ? "ring-2 ring-ink dark:ring-white" : ""}`}>
                 <p className="text-[15px] font-semibold">{p.name}</p>
                 <p className="mt-3 flex items-baseline gap-1">
                   <span className="text-[34px] font-semibold leading-none tracking-tight">{p.monthly ? rand(p.monthly) : "R0"}</span>
@@ -152,7 +156,9 @@ export default function PlanPage() {
             <p className="text-[15px] font-semibold">
               {customTier.name} <span className="font-normal text-muted">· after Pro</span>
             </p>
-            <p className="mt-1 text-[13.5px] text-muted">{customTier.line} {customTier.points.join(". ")}.</p>
+            <p className="mt-1 text-[13.5px] text-muted">
+              {customTier.line} {customTier.points.join(". ")}.
+            </p>
           </div>
           <a
             href={waLink(customTier.ask)}
@@ -165,8 +171,8 @@ export default function PlanPage() {
         </section>
 
         <p className="px-1 text-[12.5px] text-muted">
-          Demo: switching is instant so you can see each plan. Once billing is connected, paid plans are charged monthly through PayFast and the fee per sale is taken automatically
-          with split payments. PayFast&apos;s own fees are separate.
+          Demo: switching is instant so you can see each plan. Once billing is connected, paid plans are charged monthly through PayFast and the fee per sale is taken automatically with split
+          payments. PayFast&apos;s own fees are separate.
         </p>
       </div>
     </Page>

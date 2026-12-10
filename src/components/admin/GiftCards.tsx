@@ -6,10 +6,10 @@ import { createGiftCard, dateTime, notify, rand, setGiftCardActive, useAdmin } f
 import type { GiftCard } from "@/lib/admin/types";
 import { to } from "@/lib/admin/place";
 import { BarIcon, Btn, Card, Empty, Field, inputCls, Modal, NumberInput, Page, plus, Switch } from "./ui";
+import { useMore } from "./views";
 import { Locked, usePlan } from "./Plan";
 
-const status = (c: GiftCard) =>
-  !c.active ? "Off" : c.expiresAt && new Date(c.expiresAt).getTime() < Date.now() ? "Expired" : c.balance <= 0 ? "Used up" : "Active";
+const status = (c: GiftCard) => (!c.active ? "Off" : c.expiresAt && new Date(c.expiresAt).getTime() < Date.now() ? "Expired" : c.balance <= 0 ? "Used up" : "Active");
 
 function GiftCardsBody() {
   const { giftCards } = useAdmin();
@@ -17,6 +17,7 @@ function GiftCardsBody() {
   const [open, setOpen] = useState<string | null>(null);
   const [made, setMade] = useState<GiftCard | null>(null);
   const card = giftCards.find((c) => c.id === open);
+  const { shown, more } = useMore(giftCards, 12);
   const out = giftCards.filter((c) => status(c) === "Active").reduce((t, c) => t + c.balance, 0);
 
   return (
@@ -36,7 +37,7 @@ function GiftCardsBody() {
           <Empty>No gift cards yet.</Empty>
         ) : (
           <ul className="divide-y divide-[var(--line)]">
-            {giftCards.map((c) => (
+            {shown.map((c) => (
               <li key={c.id}>
                 <button type="button" onClick={() => setOpen(c.id)} className="flex w-full items-center gap-3 px-4 py-3 text-left transition hover:bg-black/[0.03] md:px-5 dark:hover:bg-white/[0.04]">
                   <div className="min-w-0 flex-1">
@@ -55,14 +56,28 @@ function GiftCardsBody() {
             ))}
           </ul>
         )}
+        {more}
       </Card>
       <p className="mt-3 px-1 text-[12.5px] text-muted">
-        Use a gift card on an order from <Link href={to("/orders/new")} className="font-medium text-blue">Create order</Link>. Gift cards on the online shop arrive with the database.
+        Use a gift card on an order from{" "}
+        <Link href={to("/orders/new")} className="font-medium text-blue">
+          Create order
+        </Link>
+        . Gift cards on the online shop arrive with the database.
       </p>
 
       {creating && <CreateCard onClose={() => setCreating(false)} onMade={(c) => (setCreating(false), setMade(c))} />}
 
-      <Modal open={!!made} onClose={() => setMade(null)} title="Gift card created" footer={<Btn variant="primary" onClick={() => setMade(null)}>Done</Btn>}>
+      <Modal
+        open={!!made}
+        onClose={() => setMade(null)}
+        title="Gift card created"
+        footer={
+          <Btn variant="primary" onClick={() => setMade(null)}>
+            Done
+          </Btn>
+        }
+      >
         {made && (
           <div className="text-center">
             <p className="text-[13px] text-muted">Give this code to {made.to || "the customer"}</p>
@@ -137,7 +152,11 @@ function CreateCard({ onClose, onMade }: { onClose: () => void; onMade: (c: Gift
           <Btn variant="ghost" onClick={onClose}>
             Cancel
           </Btn>
-          <Btn variant="primary" disabled={!ok} onClick={() => onMade(createGiftCard({ amount: amount!, to: to.trim() || undefined, note: note.trim(), expiresAt: expires ? new Date(expires).toISOString() : undefined }))}>
+          <Btn
+            variant="primary"
+            disabled={!ok}
+            onClick={() => onMade(createGiftCard({ amount: amount!, to: to.trim() || undefined, note: note.trim(), expiresAt: expires ? new Date(expires).toISOString() : undefined }))}
+          >
             Create
           </Btn>
         </>

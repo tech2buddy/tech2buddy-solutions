@@ -3,29 +3,11 @@
 import Link from "next/link";
 import { Locked, usePlan } from "./Plan";
 import { useState } from "react";
-import {
-  deleteDiscount,
-  rand,
-  saveDiscount,
-  useAdmin,
-} from "@/lib/admin/store";
+import { deleteDiscount, rand, saveDiscount, useAdmin } from "@/lib/admin/store";
 import type { AdminState, Discount } from "@/lib/admin/types";
 import { to } from "@/lib/admin/place";
-import {
-  BarIcon,
-  Tabs,
-  Btn,
-  Card,
-  Empty,
-  ScrollArea,
-  Field,
-  inputCls,
-  Modal,
-  NumberInput,
-  Page,
-  Pill,
-  plus,
-} from "./ui";
+import { BarIcon, Tabs, Btn, Card, Empty, Field, inputCls, Modal, NumberInput, Page, Pill, plus } from "./ui";
+import { useMore } from "./views";
 
 function describe(d: Discount, s: AdminState) {
   const scope =
@@ -51,10 +33,8 @@ function state(d: Discount): {
 } {
   const now = Date.now();
   if (!d.active) return { label: "Off", tone: "grey" };
-  if (new Date(d.startsAt).getTime() > now)
-    return { label: "Scheduled", tone: "blue" };
-  if (d.endsAt && new Date(d.endsAt).getTime() < now)
-    return { label: "Ended", tone: "grey" };
+  if (new Date(d.startsAt).getTime() > now) return { label: "Scheduled", tone: "blue" };
+  if (d.endsAt && new Date(d.endsAt).getTime() < now) return { label: "Ended", tone: "grey" };
   if (d.limit && d.used >= d.limit) return { label: "Used up", tone: "grey" };
   return { label: "Active", tone: "green" };
 }
@@ -62,9 +42,8 @@ function state(d: Discount): {
 export default function Discounts() {
   const s = useAdmin();
   const { discounts } = s;
-  const [edit, setEdit] = useState<{ d: Discount; isNew: boolean } | null>(
-    null,
-  );
+  const [edit, setEdit] = useState<{ d: Discount; isNew: boolean } | null>(null);
+  const { shown, more } = useMore(discounts, 12);
   const fresh = (): Discount => ({
     id: `d${Date.now()}`,
     code: "",
@@ -87,20 +66,11 @@ export default function Discounts() {
           </Link>
         </>
       }
-      phoneAction={
-        <BarIcon
-          label="Create discount"
-          d={plus}
-          onClick={() => setEdit({ d: fresh(), isNew: true })}
-        />
-      }
+      phoneAction={<BarIcon label="Create discount" d={plus} onClick={() => setEdit({ d: fresh(), isNew: true })} />}
       actions={
         <>
           <Btn href={to("/gift-cards")}>Gift cards</Btn>
-          <Btn
-            variant="primary"
-            onClick={() => setEdit({ d: fresh(), isNew: true })}
-          >
+          <Btn variant="primary" onClick={() => setEdit({ d: fresh(), isNew: true })}>
             Create discount
           </Btn>
         </>
@@ -110,25 +80,18 @@ export default function Discounts() {
         {discounts.length === 0 ? (
           <Empty>No discount codes yet.</Empty>
         ) : (
-          <ScrollArea>
+          <>
             <ul className="divide-y divide-[var(--line)]">
-              {discounts.map((d) => {
+              {shown.map((d) => {
                 const st = state(d);
                 return (
                   <li key={d.id}>
-                    <button
-                      type="button"
-                      onClick={() => setEdit({ d, isNew: false })}
-                      className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-black/[0.025] md:px-5"
-                    >
+                    <button type="button" onClick={() => setEdit({ d, isNew: false })} className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-black/[0.025] md:px-5">
                       <div className="min-w-0 flex-1">
-                        <p className={`text-[14px] font-semibold ${d.auto ? "" : "font-mono"}`}>
-                          {d.code}
-                        </p>
+                        <p className={`text-[14px] font-semibold ${d.auto ? "" : "font-mono"}`}>{d.code}</p>
                         <p className="truncate text-[13px] text-muted">
                           {describe(d, s)}
-                          {d.endsAt &&
-                            ` · until ${new Date(d.endsAt).toLocaleDateString("en-ZA", { day: "numeric", month: "short" })}`}
+                          {d.endsAt && ` · until ${new Date(d.endsAt).toLocaleDateString("en-ZA", { day: "numeric", month: "short" })}`}
                         </p>
                       </div>
                       <span className="hidden text-[13px] text-muted sm:block">
@@ -140,30 +103,16 @@ export default function Discounts() {
                 );
               })}
             </ul>
-          </ScrollArea>
+            {more}
+          </>
         )}
       </Card>
-      {edit && (
-        <DiscountDialog
-          key={edit.d.id}
-          d={edit.d}
-          isNew={edit.isNew}
-          onClose={() => setEdit(null)}
-        />
-      )}
+      {edit && <DiscountDialog key={edit.d.id} d={edit.d} isNew={edit.isNew} onClose={() => setEdit(null)} />}
     </Page>
   );
 }
 
-function DiscountDialog({
-  d: start,
-  isNew,
-  onClose,
-}: {
-  d: Discount;
-  isNew: boolean;
-  onClose: () => void;
-}) {
+function DiscountDialog({ d: start, isNew, onClose }: { d: Discount; isNew: boolean; onClose: () => void }) {
   const s = useAdmin();
   const { discounts } = s;
   const [d, setD] = useState(start);
@@ -172,8 +121,7 @@ function DiscountDialog({
   const codesOn = discounts.filter((x) => x.id !== d.id && !x.auto && x.active).length;
   const overCodes = !d.auto && d.active && plan.codes !== undefined && codesOn >= plan.codes;
   const locked = (d.auto && !has("automaticDiscounts")) || (d.kind === "bxgy" && !has("buyXGetY"));
-  const set = <K extends keyof Discount>(k: K, v: Discount[K]) =>
-    setD((x) => ({ ...x, [k]: v }));
+  const set = <K extends keyof Discount>(k: K, v: Discount[K]) => setD((x) => ({ ...x, [k]: v }));
   const code = d.auto ? d.code.trim() : d.code.trim().toUpperCase();
   const taken = discounts.some((x) => x.id !== d.id && !x.auto && !d.auto && x.code === code);
   const ok =
@@ -193,22 +141,14 @@ function DiscountDialog({
       footer={
         <>
           {!isNew && (
-            <Btn
-              variant="danger"
-              className="mr-auto"
-              onClick={() => (deleteDiscount(d.id), onClose())}
-            >
+            <Btn variant="danger" className="mr-auto" onClick={() => (deleteDiscount(d.id), onClose())}>
               Delete
             </Btn>
           )}
           <Btn variant="ghost" onClick={onClose}>
             Cancel
           </Btn>
-          <Btn
-            variant="primary"
-            disabled={!ok}
-            onClick={() => (saveDiscount({ ...d, code }, isNew), onClose())}
-          >
+          <Btn variant="primary" disabled={!ok} onClick={() => (saveDiscount({ ...d, code }, isNew), onClose())}>
             Save
           </Btn>
         </>
@@ -234,34 +174,12 @@ function DiscountDialog({
             <input className={inputCls} value={d.code} onChange={(e) => set("code", e.target.value)} placeholder="e.g. Free delivery over R1 000" autoFocus={isNew} />
           </Field>
         ) : (
-        <Field
-          label="Code"
-          hint={
-            taken
-              ? "That code already exists."
-              : "Letters and numbers, 3–20 characters. Shoppers type this at checkout."
-          }
-        >
-          <div className="flex gap-2">
-            <input
-              className={`${inputCls} font-mono uppercase`}
-              value={d.code}
-              onChange={(e) => set("code", e.target.value)}
-              placeholder="e.g. WINTER15"
-              autoFocus={isNew}
-            />
-            <Btn
-              onClick={() =>
-                set(
-                  "code",
-                  `T2B${Math.random().toString(36).slice(2, 7).toUpperCase()}`,
-                )
-              }
-            >
-              Generate
-            </Btn>
-          </div>
-        </Field>
+          <Field label="Code" hint={taken ? "That code already exists." : "Letters and numbers, 3–20 characters. Shoppers type this at checkout."}>
+            <div className="flex gap-2">
+              <input className={`${inputCls} font-mono uppercase`} value={d.code} onChange={(e) => set("code", e.target.value)} placeholder="e.g. WINTER15" autoFocus={isNew} />
+              <Btn onClick={() => set("code", `T2B${Math.random().toString(36).slice(2, 7).toUpperCase()}`)}>Generate</Btn>
+            </div>
+          </Field>
         )}
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label="Type">
@@ -307,60 +225,27 @@ function DiscountDialog({
             <NumberInput blankZero value={d.minSpend} onChange={(v) => set("minSpend", v ?? 0)} placeholder="0" />
           </Field>
           <Field label="Total uses allowed" hint="Empty = unlimited">
-            <input
-              className={inputCls}
-              inputMode="numeric"
-              value={d.limit ?? ""}
-              onChange={(e) =>
-                set(
-                  "limit",
-                  e.target.value
-                    ? Math.max(1, Math.floor(Number(e.target.value) || 1))
-                    : undefined,
-                )
-              }
-            />
+            <input className={inputCls} inputMode="numeric" value={d.limit ?? ""} onChange={(e) => set("limit", e.target.value ? Math.max(1, Math.floor(Number(e.target.value) || 1)) : undefined)} />
           </Field>
           <Field label="Starts">
-            <input
-              type="date"
-              className={inputCls}
-              value={d.startsAt.slice(0, 10)}
-              onChange={(e) =>
-                e.target.value &&
-                set("startsAt", new Date(e.target.value).toISOString())
-              }
-            />
+            <input type="date" className={inputCls} value={d.startsAt.slice(0, 10)} onChange={(e) => e.target.value && set("startsAt", new Date(e.target.value).toISOString())} />
           </Field>
           <Field label="Ends" hint="Empty = no end date">
             <input
               type="date"
               className={inputCls}
               value={d.endsAt?.slice(0, 10) ?? ""}
-              onChange={(e) =>
-                set(
-                  "endsAt",
-                  e.target.value
-                    ? new Date(e.target.value + "T23:59:59").toISOString()
-                    : undefined,
-                )
-              }
+              onChange={(e) => set("endsAt", e.target.value ? new Date(e.target.value + "T23:59:59").toISOString() : undefined)}
             />
           </Field>
         </div>
         {d.kind !== "free_shipping" && <Scope d={d} s={s} set={set} />}
         <label className="flex items-center gap-2 text-[14px]">
-          <input
-            type="checkbox"
-            checked={d.active}
-            onChange={(e) => set("active", e.target.checked)}
-          />{" "}
-          Turned on
+          <input type="checkbox" checked={d.active} onChange={(e) => set("active", e.target.checked)} /> Turned on
         </label>
         {code && (
           <p className="rounded-xl bg-surface px-3 py-2 text-[13px]">
-            <span className={`font-semibold ${d.auto ? "" : "font-mono"}`}>{code}</span>:{" "}
-            {describe(d, s)}.
+            <span className={`font-semibold ${d.auto ? "" : "font-mono"}`}>{code}</span>: {describe(d, s)}.
           </p>
         )}
       </div>

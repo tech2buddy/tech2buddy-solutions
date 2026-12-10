@@ -35,7 +35,8 @@ export function Page({
   /** Plain title for the phone top bar when `title` isn't plain text. */
   short?: string;
   sub?: React.ReactNode;
-  back?: { href: string; label: string };
+  /** `narrow`: only on phones and tablets, where the page shows one part at a time. */
+  back?: { href: string; label: string; narrow?: boolean };
   actions?: React.ReactNode;
   /** One small action for the phone top bar; when given, `actions` only show on computers. */
   phoneAction?: React.ReactNode;
@@ -148,7 +149,7 @@ export function Page({
         {back && (
           <Link
             href={back.href}
-            className="-ml-1 mb-2 hidden h-8 items-center gap-1 rounded-lg px-1 text-[13px] font-medium text-muted transition hover:text-ink md:inline-flex"
+            className={`-ml-1 mb-2 hidden h-8 items-center gap-1 rounded-lg px-1 text-[13px] font-medium text-muted transition hover:text-ink md:inline-flex ${back.narrow ? "lg:!hidden" : ""}`}
           >
             <svg
               viewBox="0 0 16 16"

@@ -3,38 +3,42 @@
 import { useState } from "react";
 import { adjustStock, ago, dateTime, useAdmin } from "@/lib/admin/store";
 import type { AdminProduct, StockReason } from "@/lib/admin/types";
-import { Btn, Empty, Field, inputCls, Modal, ScrollArea, Tabs } from "./ui";
+import { Btn, Empty, Field, inputCls, Modal, Tabs } from "./ui";
+import { useMore } from "./views";
 
 /** Every change to stock with its reason, newest first: sold, received, returned, damaged, counted. */
 export function StockHistory({ code, limit }: { code?: string; limit?: number }) {
   const { stockLog } = useAdmin();
   const list = stockLog.filter((m) => !code || m.code === code).slice(0, limit ?? 300);
+  const { shown, more } = useMore(list, code ? 6 : 12);
   if (!list.length) return <Empty>{code ? "No stock changes yet. They'll show here as items sell, arrive or get counted." : "No stock changes yet."}</Empty>;
-  const rows = (
-    <ul className="divide-y divide-[var(--line)]">
-      {list.map((m, i) => (
-        <li key={`${m.at}${m.sku ?? m.code}${i}`} className={`flex items-center gap-3 py-2.5 ${code ? "" : "px-4 md:px-5"}`}>
-          <span className={`w-12 shrink-0 text-right text-[14px] font-semibold tabular-nums ${m.change > 0 ? "text-[#1a7f37] dark:text-[#4ade80]" : ""}`}>
-            {m.change > 0 ? "+" : "−"}
-            {Math.abs(m.change)}
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block truncate text-[14px] font-medium">{code ? m.reason : m.name}</span>
-            <span className="block truncate text-[12.5px] text-muted">
-              {code ? (m.sku ? `${m.name.split(" – ")[1]} · ` : "") : `${m.reason} · `}
-              {m.note ? `${m.note} · ` : ""}
-              {m.by}
+  return (
+    <>
+      <ul className="divide-y divide-[var(--line)]">
+        {shown.map((m, i) => (
+          <li key={`${m.at}${m.sku ?? m.code}${i}`} className={`flex items-center gap-3 py-2.5 ${code ? "" : "px-4 md:px-5"}`}>
+            <span className={`w-12 shrink-0 text-right text-[14px] font-semibold tabular-nums ${m.change > 0 ? "text-[#1a7f37] dark:text-[#4ade80]" : ""}`}>
+              {m.change > 0 ? "+" : "−"}
+              {Math.abs(m.change)}
             </span>
-          </span>
-          <span className="shrink-0 text-right text-[12.5px] text-muted">
-            <span className="block text-ink">{m.after} after</span>
-            <span title={dateTime(m.at)}>{ago(m.at)}</span>
-          </span>
-        </li>
-      ))}
-    </ul>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-[14px] font-medium">{code ? m.reason : m.name}</span>
+              <span className="block truncate text-[12.5px] text-muted">
+                {code ? (m.sku ? `${m.name.split(" – ")[1]} · ` : "") : `${m.reason} · `}
+                {m.note ? `${m.note} · ` : ""}
+                {m.by}
+              </span>
+            </span>
+            <span className="shrink-0 text-right text-[12.5px] text-muted">
+              <span className="block text-ink">{m.after} after</span>
+              <span title={dateTime(m.at)}>{ago(m.at)}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+      {more}
+    </>
   );
-  return code ? <div className="a-scroll -mx-1 max-h-[300px] overflow-y-auto px-1">{rows}</div> : <ScrollArea>{rows}</ScrollArea>;
 }
 
 const reasons: { v: StockReason; label: string; sign: 1 | -1 | 0 }[] = [

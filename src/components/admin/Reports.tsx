@@ -5,7 +5,8 @@ import { useState } from "react";
 import { fileName, rand, useAdmin } from "@/lib/admin/store";
 import { accountantCsv, profitReport } from "@/lib/admin/reports";
 import { to } from "@/lib/admin/place";
-import { BarIcon, Btn, Card, download, Empty, Page, ScrollArea, Stat } from "./ui";
+import { BarIcon, Btn, Card, download, Empty, Page } from "./ui";
+import { Figures, listCls } from "./views";
 import { Locked, usePlan } from "./Plan";
 
 /** The last 12 months, newest first, as [start, end) times. */
@@ -14,7 +15,12 @@ function months(now: number) {
   return Array.from({ length: 12 }, (_, i) => {
     const start = new Date(d.getFullYear(), d.getMonth() - i, 1);
     const end = new Date(d.getFullYear(), d.getMonth() - i + 1, 1);
-    return { key: `${start.getFullYear()}-${String(start.getMonth() + 1).padStart(2, "0")}`, label: start.toLocaleDateString("en-ZA", { month: "long", year: "numeric" }), from: start.getTime(), to: end.getTime() };
+    return {
+      key: `${start.getFullYear()}-${String(start.getMonth() + 1).padStart(2, "0")}`,
+      label: start.toLocaleDateString("en-ZA", { month: "long", year: "numeric" }),
+      from: start.getTime(),
+      to: end.getTime(),
+    };
   });
 }
 
@@ -43,7 +49,12 @@ function ReportsBody() {
       actions={<Btn onClick={exportCsv}>Download for accountant</Btn>}
     >
       <div className="mb-4 flex items-center gap-2">
-        <select className="h-10 rounded-xl bg-black/[0.045] px-3 text-[15px] font-medium dark:bg-white/[0.08] md:h-9 md:text-[14px]" value={key} onChange={(e) => setKey(e.target.value)} aria-label="Month">
+        <select
+          className="h-10 rounded-xl bg-black/[0.045] px-3 text-[15px] font-medium dark:bg-white/[0.08] md:h-9 md:text-[14px]"
+          value={key}
+          onChange={(e) => setKey(e.target.value)}
+          aria-label="Month"
+        >
           {all.map((x) => (
             <option key={x.key} value={x.key}>
               {x.label}
@@ -55,12 +66,15 @@ function ReportsBody() {
         </span>
       </div>
 
-      <div className="a-stagger mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat label="Sales (items)" value={rand(r.sales)} sub={r.refunds ? `after ${rand(r.refunds)} refunds` : "after discounts"} />
-        <Stat label="Cost of items" value={rand(r.cost)} sub="today's cost prices" />
-        <Stat label="Gross profit" value={rand(r.profit)} />
-        <Stat label="Margin" value={`${r.margin}%`} sub="of sales" />
-      </div>
+      <Figures
+        className="mb-3 md:mb-4"
+        items={[
+          { label: "Sales (items)", value: rand(r.sales), sub: r.refunds ? `after ${rand(r.refunds)} refunds` : "after discounts" },
+          { label: "Cost of items", value: rand(r.cost), sub: "today's cost prices" },
+          { label: "Gross profit", value: rand(r.profit), sub: "before fees" },
+          { label: "Margin", value: `${r.margin}%`, sub: "of sales" },
+        ]}
+      />
 
       {r.missingCost.length > 0 && (
         <p className="mb-4 rounded-2xl bg-[#fff1d6] p-3 text-[13.5px] text-[#8a5300] dark:bg-[#fbbf72]/15 dark:text-[#fcd34d]">
@@ -76,8 +90,24 @@ function ReportsBody() {
         {r.rows.length === 0 ? (
           <Empty>No sales this month.</Empty>
         ) : (
-          <ScrollArea>
-            <table className="w-full min-w-[560px] text-[14px]">
+          <>
+            <ul className={`${listCls} md:hidden`}>
+              {r.rows.map((p) => (
+                <li key={p.code} className="flex min-h-[60px] items-center gap-3 px-4 py-2.5">
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[15px] font-medium">{p.name}</span>
+                    <span className="block truncate text-[13px] text-muted">
+                      {p.qty} sold for {rand(p.sales)}
+                    </span>
+                  </span>
+                  <span className="shrink-0 text-right">
+                    <span className="block text-[15px] font-semibold tabular-nums">{rand(p.profit)}</span>
+                    <span className="block text-[13px] text-muted">profit</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <table className="hidden w-full text-[14px] md:table">
               <thead>
                 <tr className="text-left text-[12.5px] text-muted">
                   <th className="px-4 py-2 font-medium md:px-5">Product</th>
@@ -102,7 +132,7 @@ function ReportsBody() {
                 ))}
               </tbody>
             </table>
-          </ScrollArea>
+          </>
         )}
       </Card>
       <p className="mt-3 px-1 text-[12.5px] text-muted">

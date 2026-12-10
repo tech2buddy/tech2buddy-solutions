@@ -25,7 +25,7 @@ const pages = [
   { label: "Analytics", href: to("/analytics") },
   { label: "Payouts", href: to("/payouts") },
   { label: "Settings", href: to("/settings") },
-  { label: "Customer emails", href: to("/settings#emails") },
+  { label: "Customer emails", href: to("/settings?view=messages") },
 ];
 
 type Hit = { group: string; label: string; sub?: string; href: string; image?: string };

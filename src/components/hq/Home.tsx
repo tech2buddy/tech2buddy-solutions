@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import Hero from "@/components/admin/Hero";
 import { Card, Chevron, Page, Tabs } from "@/components/admin/ui";
 import { cutOf, planIncome, salesOf, standing, waiting } from "@/lib/hq/figures";
 import { launchCount, launchList } from "@/lib/hq/launch";
 import { useHq, useHqRole } from "@/lib/hq/store";
 import { rand, sum } from "@/lib/money";
 import { ago } from "@/lib/when";
-import Hero from "./Hero";
 import { useOurStore } from "./OurStore";
 import { Figures, listCls, Row, StandingPill, useNow, type Figure } from "./parts";
 
@@ -57,7 +57,7 @@ export default function Home() {
   return (
     <Page home title="All stores">
       <div className="grid gap-3 md:gap-4 lg:grid-cols-[1.45fr_1fr]">
-        <Hero sold={sold} dayName={dayName} />
+        <Hero label="Sold by all stores" sold={sold} dayName={dayName} />
         <Card title="To do" flush>
           {todos.length ? (
             <>

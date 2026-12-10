@@ -123,7 +123,7 @@ export function dailySessions(orders: Order[], days: number) {
     const d = new Date();
     d.setHours(0, 0, 0, 0);
     d.setDate(d.getDate() - i);
-    const key = d.toISOString().slice(0, 10);
+    const key = d.toLocaleDateString("en-CA"); // 2026-12-10, the local day (not UTC, which is still yesterday at midnight here)
     const todays = orders.filter((o) => o.status !== "cancelled" && new Date(o.createdAt).toDateString() === d.toDateString());
     const n = todays.length;
     const sessions = Math.round(55 + n * 38 + r() * 40);

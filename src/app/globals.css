@@ -532,10 +532,10 @@ html.dark .a-card { box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.08); }
   .a-stagger > *, .a-digit, .a-grow, .admin-sheet { animation: none; }
   .a-press, .a-seg-pill { transition: none; }
 }
-/* HQ: one slim scrollbar that keeps its place, so nothing jumps when a page or tab is short */
-html:has(.hq-root) { scrollbar-gutter: stable; scrollbar-width: thin; scrollbar-color: rgba(0, 0, 0, 0.22) transparent; }
-html.dark:has(.hq-root) { scrollbar-color: rgba(255, 255, 255, 0.25) transparent; }
-/* HQ: what's under a tab fades in when you pick it */
+/* Admin and HQ: one slim scrollbar that keeps its place, so nothing jumps when a page or tab is short */
+html:has(.panel-root) { scrollbar-gutter: stable; scrollbar-width: thin; scrollbar-color: rgba(0, 0, 0, 0.22) transparent; }
+html.dark:has(.panel-root) { scrollbar-color: rgba(255, 255, 255, 0.25) transparent; }
+/* Admin and HQ: what's under a tab fades in when you pick it */
 .a-view { animation: admin-in 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 @media (prefers-reduced-motion: reduce) { .a-view { animation: none; } }
 /* Admin: slim scrollbars inside cards */
