@@ -10,6 +10,7 @@ import { percentOf, sum } from "../money";
 export type PlanId = "start" | "grow" | "pro";
 
 export type Feature =
+  | "themes"
   | "ownDomain"
   | "removeBranding"
   | "eftAndCash"
@@ -44,7 +45,7 @@ export type Plan = {
   features: Feature[];
 };
 
-const grow: Feature[] = ["ownDomain", "eftAndCash", "whatsappAlerts", "courierRates", "automaticDiscounts", "buyXGetY", "abandoned", "variants", "stockHistory", "analytics"];
+const grow: Feature[] = ["themes", "ownDomain", "eftAndCash", "whatsappAlerts", "courierRates", "automaticDiscounts", "buyXGetY", "abandoned", "variants", "stockHistory", "analytics"];
 
 export const plans: Plan[] = [
   { id: "start", name: "Start", monthly: 0, feePct: 3, products: 25, staff: 1, codes: 1, pitch: "Open a store for free. Pay only when you sell.", features: [] },
@@ -61,6 +62,7 @@ export const plans: Plan[] = [
 
 /** What each feature is called on the Plan page and in upgrade prompts. */
 export const featureName: Record<Feature, string> = {
+  themes: "All 4 themes and every section",
   ownDomain: "Your own domain",
   removeBranding: "No “Powered by Tech2Buddy”",
   eftAndCash: "EFT and cash on collection",

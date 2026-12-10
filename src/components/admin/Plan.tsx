@@ -5,6 +5,8 @@ import { sum } from "@/lib/money";
 import { saveSettings, rand, useAdmin } from "@/lib/admin/store";
 import { cheapest, featureName, hasFeature, monthCost, planFor, planOf, plans, type Feature, type PlanId } from "@/lib/admin/plans";
 import { Btn, Card, Page } from "./ui";
+import { customTier } from "@/lib/admin/custom";
+import { waLink } from "@/lib/site";
 
 const DAY = 86_400_000;
 
@@ -143,6 +145,23 @@ export default function PlanPage() {
             );
           })}
         </div>
+
+        <section className="a-card flex flex-col gap-4 rounded-[20px] p-5 sm:flex-row sm:items-center">
+          <div className="min-w-0 flex-1">
+            <p className="text-[15px] font-semibold">
+              {customTier.name} <span className="font-normal text-muted">· after Pro</span>
+            </p>
+            <p className="mt-1 text-[13.5px] text-muted">{customTier.line} {customTier.points.join(". ")}.</p>
+          </div>
+          <a
+            href={waLink(customTier.ask)}
+            target="_blank"
+            rel="noreferrer"
+            className="a-press inline-flex h-10 shrink-0 items-center justify-center rounded-full bg-black/[0.06] px-4 text-[14px] font-semibold dark:bg-white/[0.12] md:h-9 md:text-[13.5px]"
+          >
+            Talk to us
+          </a>
+        </section>
 
         <p className="px-1 text-[12.5px] text-muted">
           Demo: switching is instant so you can see each plan. Once billing is connected, paid plans are charged monthly through PayFast and the fee per sale is taken automatically

@@ -6,6 +6,7 @@ import Button from "./Button";
 import { FadeUp } from "./Reveal";
 import Swipe from "./Swipe";
 import { waLink } from "@/lib/site";
+import { customTier } from "@/lib/admin/custom";
 import {
   cheapest,
   featureName,
@@ -45,7 +46,7 @@ const everyPlan = [
 
 // the comparison table, in the order a seller thinks about it
 const groups: { title: string; rows: Feature[] }[] = [
-  { title: "Your store", rows: ["ownDomain", "removeBranding", "variants"] },
+  { title: "Your store", rows: ["themes", "ownDomain", "removeBranding", "variants"] },
   { title: "Getting paid", rows: ["eftAndCash", "cardMachine", "giftCards"] },
   {
     title: "Orders and delivery",
@@ -363,6 +364,23 @@ export default function StorePlans() {
           </FadeUp>
         ))}
       </Swipe>
+      <FadeUp className="mt-3 md:mt-4">
+        <div className="flex flex-col gap-5 rounded-[28px] bg-[#0b0d1a] p-6 text-white md:flex-row md:items-center md:gap-10 md:p-8">
+          <div className="min-w-0 flex-1">
+            <p className="text-[15px] font-semibold text-white/60">After Pro</p>
+            <h3 className="mt-1 text-[28px] font-semibold leading-tight tracking-[-0.03em] md:text-[32px]">
+              {customTier.name}. {customTier.line}
+            </h3>
+            <p className="mt-3 max-w-[620px] text-[15px] leading-relaxed text-white/70">{customTier.pitch}</p>
+          </div>
+          <div className="shrink-0 md:text-right">
+            <p className="text-[15px] font-semibold">{customTier.price}</p>
+            <Button href={waLink(customTier.ask)} external variant="light" arrow className="mt-3">
+              Talk to us
+            </Button>
+          </div>
+        </div>
+      </FadeUp>
       <p className="mt-4 text-[14px] text-muted">
         Opening soon to a first group of sellers. Month to month, no setup fees,
         change plans any time.

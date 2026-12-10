@@ -42,6 +42,7 @@ export const pageNeeds: [string, Permission][] = [
   ["/admin/discounts", "discounts"],
   ["/admin/gift-cards", "discounts"],
   ["/admin/customers", "customers"],
+  ["/admin/design", "content"],
   ["/admin/content", "content"],
   ["/admin/analytics", "analytics"],
   ["/admin/reports", "reports"],

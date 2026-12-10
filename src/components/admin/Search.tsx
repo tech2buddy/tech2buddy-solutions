@@ -19,6 +19,7 @@ const pages = [
   { label: "Stock history", href: "/admin/products?view=history" },
   { label: "Discounts", href: "/admin/discounts" },
   { label: "Customers", href: "/admin/customers" },
+  { label: "Design your shop", href: "/admin/design" },
   { label: "Content", href: "/admin/content" },
   { label: "Analytics", href: "/admin/analytics" },
   { label: "Payouts", href: "/admin/payouts" },
