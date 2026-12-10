@@ -541,3 +541,7 @@ html.dark:has(.panel-root) { scrollbar-color: rgba(255, 255, 255, 0.25) transpar
 /* Admin: slim scrollbars inside cards */
 .a-scroll { scrollbar-width: thin; scrollbar-color: rgba(0, 0, 0, 0.18) transparent; }
 html.dark .a-scroll { scrollbar-color: rgba(255, 255, 255, 0.22) transparent; }
+/* HQ's PIN box shakes its head at a wrong PIN */
+@keyframes pin-shake { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
+.pin-shake { animation: pin-shake 0.36s ease-in-out; }
+@media (prefers-reduced-motion: reduce) { .pin-shake { animation: none; } }
